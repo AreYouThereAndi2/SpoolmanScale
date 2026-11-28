@@ -411,6 +411,12 @@ void netLoop() {
             WiFi.localIP().toString().c_str(), WiFi.RSSI());
     s_upSince = millis();
     startMdns();
+    // The clock, only for "created" and "last used" of the API keys.
+    static bool s_ntp = false;
+    if (!s_ntp) {
+      s_ntp = true;
+      configTime(0, 0, "pool.ntp.org", "time.google.com");
+    }
   } else if (!up && s_wasUp) {
     s_downSince = millis();
   }

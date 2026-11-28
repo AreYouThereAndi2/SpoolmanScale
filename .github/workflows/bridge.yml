@@ -7,11 +7,11 @@ name: Druckbruecke
 on:
   push:
     branches: ['**']
-    paths: ['bridge/**', '.github/workflows/bridge.yml']
+    paths: ['bridge/**', 'docs/druckbruecke-api.md', 'test/test_bridge_*.py', '.github/workflows/bridge.yml']
     # Path filters are not evaluated for tags, so a tag always builds.
     tags: ['bridge-v*']
   pull_request:
-    paths: ['bridge/**', '.github/workflows/bridge.yml']
+    paths: ['bridge/**', 'docs/druckbruecke-api.md', 'test/test_bridge_*.py', '.github/workflows/bridge.yml']
   workflow_dispatch:
 
 concurrency:
@@ -42,8 +42,20 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install PlatformIO
-        run: pip install --upgrade platformio
+      - name: Install PlatformIO and the checkers
+        run: pip install --upgrade platformio pyyaml openapi-spec-validator
+      - name: Host tests (raster, font, barcodes, documents, TSPL)
+        run: python3 test/test_bridge_raster.py
+      - name: Check openapi.yaml
+        run: |
+          python3 -c "import yaml; yaml.safe_load(open('bridge/openapi.yaml'))"
+          openapi-spec-validator bridge/openapi.yaml
+          VERSION=$(sed -nE 's/^#define[[:space:]]+BRIDGE_VERSION[[:space:]]+"([^"]+)".*/\1/p' bridge/src/bridge.h)
+          SPEC=$(python3 -c "import yaml; print(yaml.safe_load(open('bridge/openapi.yaml'))['info']['version'])")
+          if [ "$SPEC" != "$VERSION" ]; then
+            echo "::error::bridge/openapi.yaml says $SPEC, bridge.h says $VERSION"
+            exit 1
+          fi
       - name: Read version from bridge.h
         id: version
         run: |

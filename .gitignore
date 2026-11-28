@@ -54,4 +54,7 @@ images/images_not_for_github/
 # the label printer. Its build output stays out like the scale's.
 !bridge/
 !bridge/**
+# Its API description (German).
+!docs/
+!docs/**
 bridge/.pio/
