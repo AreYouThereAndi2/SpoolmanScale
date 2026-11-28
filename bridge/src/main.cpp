@@ -4,9 +4,12 @@
 #include <Arduino.h>
 
 #include "bridge.h"
+#include "keys.h"
+#include "media.h"
 #include "net.h"
 #include "printer.h"
 #include "raw_port.h"
+#include "scratch.h"
 #include "web.h"
 
 // How often the free heap goes to the log. Without PSRAM it is the number to
@@ -20,9 +23,11 @@ void setup() {
   delay(200);
   logLine("%s %s, reset reason %d", BRIDGE_NAME, BRIDGE_VERSION, (int)esp_reset_reason());
   configLoad();
-  logLine("Printer: %s, hostname %s, API key %s",
-          cfg.printerAddr.isEmpty() ? "none" : cfg.printerAddr.c_str(), cfg.hostname.c_str(),
-          cfg.apiKey.isEmpty() ? "off" : "on");
+  keysBegin();
+  mediaBegin();
+  scratchBegin();
+  logLine("Printer: %s, hostname %s", cfg.printerAddr.isEmpty() ? "none" : cfg.printerAddr.c_str(),
+          cfg.hostname.c_str());
   // Bluetooth first: its controller memory is taken in one block, which is
   // easier before WiFi has spread its buffers over the heap.
   printerBegin();
@@ -36,6 +41,7 @@ void loop() {
   netLoop();
   webLoop();
   printerLoop();
+  keysLoop();
   if (millis() - s_heapLog > HEAP_LOG_MS) {
     s_heapLog = millis();
     logLine("Heap: %u free, %u min, %u largest block", (unsigned)ESP.getFreeHeap(),

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Druckbrücke</title>
+<!-- The bridge's own page, at "/" and as the setup page of the access point.
+     Everything inline (no internet in setup mode). tools/prebuild.py packs it
+     gzipped into the firmware. -->
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--fg:#1d2330;--mut:#6b7280;--line:#e2e5ea;--acc:#2563eb;--ok:#15803d;--bad:#b91c1c}
+@media(prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2128;--fg:#e8eaee;--mut:#9aa1ad;--line:#2d333c;--acc:#60a5fa;--ok:#4ade80;--bad:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 12px}
+h2{font-size:16px;margin:0 0 10px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+label{display:block;margin:8px 0 3px;color:var(--mut);font-size:13px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--fg);font:inherit}
+input[type=checkbox]{width:auto;margin-right:6px}
+button{padding:9px 14px;border:0;border-radius:7px;background:var(--acc);color:#fff;font:inherit;cursor:pointer;margin:10px 8px 0 0}
+button.sec{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+button.sm{padding:4px 9px;margin:0 0 0 6px;font-size:13px}
+button:disabled{opacity:.5;cursor:default}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut);font-size:13px}
+.msg{margin-top:8px;min-height:1.2em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+ul.list{list-style:none;margin:8px 0 0;padding:0}
+ul.list li{padding:8px 10px;border:1px solid var(--line);border-radius:7px;margin-bottom:6px;cursor:pointer}
+ul.list li.sel{border-color:var(--acc);outline:1px solid var(--acc)}
+ul.rows li{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:default}
+.secret{font-family:ui-monospace,monospace;padding:8px;border:1px dashed var(--acc);border-radius:7px;overflow-wrap:anywhere}
+progress{width:100%;margin-top:8px}
+code{font-size:13px}
+</style></head><body><main>
+<h1>Druckbrücke</h1>
+
+<section><h2>Status</h2><dl>
+<dt>Drucker</dt><dd id="s_pr">-</dd>
+<dt>Verbindung</dt><dd id="s_conn">-</dd>
+<dt>Akku</dt><dd id="s_bat">-</dd>
+<dt>Rolle</dt><dd id="s_media">-</dd>
+<dt>Letzter Auftrag</dt><dd id="s_last">-</dd>
+<dt>Aufträge</dt><dd id="s_jobs">-</dd>
+<dt>WLAN</dt><dd id="s_wifi">-</dd>
+<dt>Firmware</dt><dd id="s_fw">-</dd>
+</dl></section>
+
+<section><h2>Eingelegte Rolle</h2>
+<label for="l_sel">Rolle im Drucker</label><select id="l_sel"></select>
+<p class="mut" id="l_info"></p>
+<div class="grid">
+<div id="l_gapw"><label for="l_gap">Lücke (mm)</label><input id="l_gap" type="number" step="0.1" min="0" max="20"></div>
+<div id="l_feedw"><label for="l_feed">Vorschub danach (mm)</label><input id="l_feed" type="number" step="0.5" min="0" max="50"></div>
+<div><label for="l_den">Druckdichte (0–15)</label><input id="l_den" type="number" min="0" max="15"></div>
+<div><label for="l_spd">Geschwindigkeit (leer = Drucker)</label><input id="l_spd" type="number" min="1" max="15"></div>
+<div><label for="l_rot">Drehung</label><select id="l_rot"></select></div>
+<div><label for="l_off">Versatz in Punkten (leer = mittig)</label><input id="l_off" type="number" min="0" max="376"></div>
+</div>
+<label><input type="checkbox" id="l_hs">Status vor jedem Auftrag abfragen (wie die Hersteller-App)</label>
+<button id="l_save">Speichern</button><button id="l_cal" class="sec">Rolle einmessen</button><button id="l_test" class="sec">Testdruck</button>
+<div class="msg" id="m_l"></div></section>
+
+<section><h2>Rollen verwalten</h2>
+<ul class="list rows" id="r_list"></ul>
+<p class="mut" id="r_title">Neue Rolle anlegen</p>
+<div class="grid">
+<div style="grid-column:1/3"><label for="r_name">Name</label><input id="r_name" maxlength="32"></div>
+<div><label for="r_kind">Art</label><select id="r_kind"><option value="label">Etiketten (mit Lücke)</option><option value="continuous">Endlos (Kassenrolle)</option></select></div>
+<div><label for="r_w">Breite (mm)</label><input id="r_w" type="number" step="0.1" min="10" max="120"></div>
+<div id="r_lw"><label for="r_l">Länge (mm)</label><input id="r_l" type="number" step="0.1" min="5" max="300"></div>
+<div id="r_gw"><label for="r_gap">Lücke (mm)</label><input id="r_gap" type="number" step="0.1" min="0" max="20" value="3"></div>
+<div id="r_fw"><label for="r_feed">Vorschub danach (mm)</label><input id="r_feed" type="number" step="0.5" min="0" max="50" value="5"></div>
+<div><label for="r_den">Druckdichte (0–15)</label><input id="r_den" type="number" min="0" max="15" value="10"></div>
+<div><label for="r_spd">Geschwindigkeit (leer = Drucker)</label><input id="r_spd" type="number" min="1" max="15"></div>
+<div><label for="r_rot">Drehung</label><select id="r_rot"></select></div>
+<div><label for="r_off">Versatz in Punkten (leer = mittig)</label><input id="r_off" type="number" min="0" max="376"></div>
+</div>
+<label><input type="checkbox" id="r_hs" checked>Status vor jedem Auftrag abfragen</label>
+<button id="r_save">Anlegen</button><button id="r_new" class="sec">Neu</button>
+<div class="msg" id="m_r"></div></section>
+
+<section><h2>Drucker wählen</h2>
+<p class="mut">Drucker einschalten und in die Nähe stellen, dann suchen. Die Suche dauert etwa 10 Sekunden.</p>
+<button id="b_scan" class="sec">Drucker suchen</button>
+<ul class="list" id="l_bt"></ul>
+<label for="i_addr">Adresse</label><input id="i_addr" placeholder="80:52:D3:F8:B9:BC" autocomplete="off">
+<label for="i_name">Name</label><input id="i_name" placeholder="PM240" autocomplete="off">
+<label for="i_pin">PIN</label><input id="i_pin" value="0000" autocomplete="off">
+<button id="b_save">Speichern</button><button id="b_forget" class="sec">Drucker vergessen</button>
+<div class="msg" id="m_pr"></div></section>
+
+<section><h2>WLAN</h2>
+<button id="b_wscan" class="sec">Netzwerke suchen</button>
+<ul class="list" id="l_wifi"></ul>
+<label for="i_ssid">Netzwerk (SSID)</label><input id="i_ssid" autocomplete="off">
+<label for="i_pass">Passwort</label><input id="i_pass" type="password" autocomplete="off">
+<button id="b_wsave">Verbinden</button>
+<div class="msg" id="m_wifi"></div></section>
+
+<section><h2>API-Schlüssel</h2>
+<p class="mut" id="k_hint"></p>
+<ul class="list rows" id="k_list"></ul>
+<div class="grid">
+<div><label for="k_name">Name</label><input id="k_name" maxlength="32" placeholder="z. B. Waage"></div>
+<div><label for="k_scope">Darf</label><select id="k_scope"><option value="print">drucken (print)</option><option value="admin">alles (admin)</option></select></div>
+</div>
+<button id="k_add">Schlüssel anlegen</button>
+<div id="k_new" hidden><p class="mut">Neuer Schlüssel – nur jetzt sichtbar, bitte gleich kopieren:</p><div class="secret" id="k_secret"></div><button id="k_copy" class="sec">Kopieren</button></div>
+<div class="msg" id="m_k"></div></section>
+
+<section><h2>Einstellungen</h2>
+<label for="i_host">Hostname (ohne .local)</label><input id="i_host" autocomplete="off">
+<button id="b_set">Speichern</button><button id="b_logout" class="sec">Schlüssel in diesem Browser vergessen</button>
+<div class="msg" id="m_set"></div></section>
+
+<section><h2>Firmware aktualisieren</h2>
+<input type="file" id="i_fw" accept=".bin">
+<button id="b_fw">Hochladen</button>
+<progress id="p_fw" max="100" value="0" hidden></progress>
+<div class="msg" id="m_fw"></div></section>
+<p class="mut"><a href="/api">API-Beschreibung</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let key='';try{key=localStorage.getItem('bridgeKey')||''}catch(e){}
+let filled=false,media=[],loaded='',editId=null,keysOn=false;
+function setKey(k){key=k;try{localStorage.setItem('bridgeKey',k)}catch(e){}}
+function msg(id,t,ok){const m=$(id);m.textContent=t;m.className='msg '+(ok===true?'ok':ok===false?'bad':'')}
+async function api(path,opt,retry){
+ opt=opt||{};opt.headers=opt.headers||{};if(key)opt.headers['X-Api-Key']=key;
+ const r=await fetch(path,opt);
+ if((r.status===401||r.status===403)&&!retry){const k=prompt(r.status===403?'Dafür braucht es einen Admin-Schlüssel:':'API-Schlüssel (Admin) der Druckbrücke:');if(k){setKey(k.trim());return api(path,opt,true)}}
+ let j={};try{j=await r.json()}catch(e){j={ok:false,error:'HTTP '+r.status}}
+ j.status=r.status;return j;
+}
+function jpost(path,body,method){return api(path,{method:method||'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+const ERR={'busy':'Gerade belegt (anderer Auftrag oder Suche).','no printer':'Kein Drucker gewählt.','connect failed':'Drucker nicht erreichbar. Eingeschaltet? In Reichweite? PIN richtig?','write failed':'Übertragung abgebrochen.','api key':'API-Schlüssel falsch.','scope':'Der Schlüssel darf das nicht (Admin nötig).','printer not ready':'Drucker meldet „nicht bereit“ (Papier? Deckel?).','media mismatch':'Diese Rolle ist nicht eingelegt.','does not fit':'Passt nicht auf das Etikett.','too many':'Zu viele Einträge.','last admin key':'Der letzte Admin-Schlüssel kann nicht weg, solange es andere gibt.','admin key first':'Der erste Schlüssel muss ein Admin-Schlüssel sein.','exists':'Diese Kennung gibt es schon.','read-only':'Bei eingebauten Rollen sind Name und Größe fest.','not a label roll':'Einmessen geht nur bei Etiketten.'};
+function err(j){let t=ERR[j.error]||j.error||'Fehler';if(j.field)t+=' ('+j.field+')';return t}
+function ago(s,up){const d=up-s;return d<60?'vor '+d+' s':d<3600?'vor '+Math.round(d/60)+' min':'vor '+Math.round(d/3600)+' h'}
+function mm(v){return v===null||v===undefined?'':String(v).replace('.',',')}
+function num(id){const v=$(id).value.trim();return v===''?null:Number(v)}
+function rotOpts(sel,cont){const o=cont?[0,180]:[0,90,180,270];const cur=sel.value;sel.innerHTML='';for(const r of o){const e=document.createElement('option');e.value=r;e.textContent=r+'°';sel.appendChild(e)}if(o.includes(Number(cur)))sel.value=cur}
+function sizeText(m){return m.kind==='label'?mm(m.width_mm)+' × '+mm(m.length_mm)+' mm, Etiketten':mm(m.width_mm)+' mm, endlos'}
+async function status(){
+ if(document.hidden)return;
+ try{const j=await api('/api/status',{},true);if(!j.ok)return;
+ const p=j.printer;
+ $('s_pr').textContent=p.address?((p.name||'Drucker')+' ('+p.address+')'+(p.paired?', gekoppelt':'')):'keiner gewählt';
+ $('s_conn').textContent=j.busy?'druckt / sucht ...':p.connected?'verbunden':'getrennt (verbindet beim nächsten Auftrag)';
+ $('s_bat').textContent=p.battery===null?'unbekannt':p.battery+' %';
+ const md=j.media;$('s_media').textContent=md.name+' – Layout '+md.layout_w_dots+' × '+(md.layout_h_dots===null?'beliebig':md.layout_h_dots)+' Punkte';
+ const l=j.last;
+ $('s_last').textContent=l?((l.ok?'OK':'Fehler: '+err(l))+', '+l.bytes+' Bytes, '+l.ms+' ms, '+ago(l.at,j.uptime)):'noch keiner';
+ $('s_jobs').textContent=j.jobs;
+ const w=j.wifi;
+ $('s_wifi').textContent=(w.ssid?w.ssid+', '+w.ip+' ('+w.rssi+' dBm), '+j.hostname+'.local':'nicht verbunden')+(w.ap?' | Einrichtungs-WLAN '+w.ap_name+' aktiv':'');
+ $('s_fw').textContent=j.name+' '+j.version+' · Speicher frei '+Math.round(j.heap/1024)+' kB';
+ keysOn=j.keys>0;
+ $('k_hint').textContent=keysOn?'':'Noch kein Schlüssel: Jeder im WLAN kann drucken und alles einstellen. Den ersten Schlüssel als Admin anlegen; dieser Browser merkt ihn sich.';
+ if(md.loaded!==loaded&&media.length)loadMedia();
+ if(!filled){filled=true;$('i_host').value=j.hostname;
+  if(p.address){$('i_addr').value=p.address;$('i_name').value=p.name}
+  if(!w.ssid)$('b_wscan').click()}
+ }catch(e){}
+}
+// ---- rolls
+async function loadMedia(){
+ const j=await api('/api/media');if(!j.ok){msg('m_l',err(j),false);return}
+ media=j.media;loaded=j.loaded;
+ const s=$('l_sel');s.innerHTML='';
+ for(const m of media){const o=document.createElement('option');o.value=m.id;o.textContent=m.name+(m.builtin?'':' (eigene)');s.appendChild(o)}
+ s.value=loaded;showLoaded();listRolls();
+}
+function cur(){return media.find(m=>m.id===loaded)}
+function showLoaded(){const m=cur();if(!m)return;const c=m.kind==='continuous';
+ $('l_info').textContent=sizeText(m)+' · Layout '+m.layout_w_dots+' × '+(c?'beliebig':m.layout_h_dots)+' Punkte · Kennung '+m.id;
+ $('l_gapw').hidden=c;$('l_feedw').hidden=!c;$('l_cal').hidden=c;
+ $('l_gap').value=m.gap_mm===null?'':m.gap_mm;$('l_feed').value=m.feed_mm===null?'':m.feed_mm;
+ $('l_den').value=m.density;$('l_spd').value=m.speed===null?'':m.speed;
+ rotOpts($('l_rot'),c);$('l_rot').value=m.rotation;$('l_off').value=m.x_offset_auto?'':m.x_offset_dots;$('l_hs').checked=m.handshake}
+$('l_sel').onchange=async()=>{const id=$('l_sel').value;const j=await jpost('/api/media/loaded',{id});
+ if(j.ok){loaded=j.loaded;showLoaded();msg('m_l','Eingelegt: '+cur().name,true);status()}else{$('l_sel').value=loaded;msg('m_l',err(j),false)}};
+$('l_save').onclick=async()=>{const m=cur();const b={density:num('l_den'),speed:num('l_spd'),rotation:Number($('l_rot').value),x_offset_dots:num('l_off'),handshake:$('l_hs').checked};
+ if(m.kind==='label')b.gap_mm=num('l_gap');else b.feed_mm=num('l_feed');
+ const j=await jpost('/api/media/'+m.id,b,'PUT');if(j.ok){msg('m_l','Gespeichert.',true);loadMedia()}else msg('m_l',err(j),false)};
+$('l_cal').onclick=async()=>{const b=$('l_cal');b.disabled=true;msg('m_l','Messe ein (der Drucker schiebt Etiketten vor) ...');
+ try{const j=await api('/api/media/'+loaded+'/calibrate',{method:'POST'});
+ msg('m_l',j.ok?'Gesendet. Antwort des Druckers: '+(j.reply_hex?j.reply_text+' ('+j.reply_hex+')':'keine'):err(j),j.ok)}catch(e){msg('m_l','Keine Antwort',false)}b.disabled=false;status()};
+$('l_test').onclick=async()=>{const b=$('l_test');b.disabled=true;msg('m_l','Drucke ...');
+ try{const j=await api('/api/test?media='+encodeURIComponent(loaded),{method:'POST'});msg('m_l',j.ok?'Gedruckt: '+j.bytes+' Bytes in '+j.ms+' ms':err(j),j.ok)}catch(e){msg('m_l','Keine Antwort',false)}
+ b.disabled=false;status()};
+function listRolls(){const ul=$('r_list');ul.innerHTML='';
+ for(const m of media){const li=document.createElement('li');const t=document.createElement('span');t.textContent=m.name+' – '+sizeText(m)+(m.builtin?' (eingebaut)':'');li.appendChild(t);
+  const d=document.createElement('span');
+  const e=document.createElement('button');e.className='sec sm';e.textContent='Bearbeiten';e.onclick=()=>editRoll(m);d.appendChild(e);
+  const x=document.createElement('button');x.className='sec sm';x.textContent=m.builtin?'Zurücksetzen':'Löschen';
+  x.onclick=async()=>{if(!confirm(m.builtin?'„'+m.name+'“ auf die Werkseinstellung zurücksetzen?':'„'+m.name+'“ löschen?'))return;
+   const j=m.builtin?await api('/api/media/'+m.id+'/reset',{method:'POST'}):await api('/api/media/'+m.id,{method:'DELETE'});
+   msg('m_r',j.ok?'Erledigt.':err(j),j.ok);loadMedia()};d.appendChild(x);li.appendChild(d);ul.appendChild(li)}}
+function kindChanged(){const c=$('r_kind').value==='continuous';$('r_lw').hidden=c;$('r_gw').hidden=c;$('r_fw').hidden=!c;rotOpts($('r_rot'),c)}
+$('r_kind').onchange=kindChanged;
+function editRoll(m){editId=m?m.id:null;$('r_title').textContent=m?'Rolle „'+m.name+'“ bearbeiten':'Neue Rolle anlegen';$('r_save').textContent=m?'Speichern':'Anlegen';
+ const f=m||{name:'',kind:'label',width_mm:50,length_mm:30,gap_mm:3,feed_mm:5,density:10,speed:null,rotation:0,x_offset_auto:true,handshake:true,builtin:false};
+ $('r_name').value=f.name;$('r_kind').value=f.kind;$('r_w').value=f.width_mm;$('r_l').value=f.length_mm===null?'':f.length_mm;
+ $('r_gap').value=f.gap_mm===null?3:f.gap_mm;$('r_feed').value=f.feed_mm===null?5:f.feed_mm;$('r_den').value=f.density;$('r_spd').value=f.speed===null?'':f.speed;
+ kindChanged();$('r_rot').value=f.rotation;$('r_off').value=f.x_offset_auto?'':f.x_offset_dots;$('r_hs').checked=f.handshake;
+ for(const id of['r_name','r_kind','r_w','r_l'])$(id).disabled=!!f.builtin;if(m)$('r_name').focus()}
+$('r_new').onclick=()=>editRoll(null);
+$('r_save').onclick=async()=>{const c=$('r_kind').value==='continuous';const m=editId&&media.find(x=>x.id===editId);
+ const b={density:num('r_den'),speed:num('r_spd'),rotation:Number($('r_rot').value),x_offset_dots:num('r_off'),handshake:$('r_hs').checked};
+ if(!m||!m.builtin){b.name=$('r_name').value.trim();b.kind=$('r_kind').value;b.width_mm=num('r_w');if(!c)b.length_mm=num('r_l')}
+ if(c)b.feed_mm=num('r_feed');else b.gap_mm=num('r_gap');
+ const j=editId?await jpost('/api/media/'+editId,b,'PUT'):await jpost('/api/media',b);
+ if(j.ok){msg('m_r',(editId?'Gespeichert: ':'Angelegt: ')+j.name+' (Kennung '+j.id+')',true);editRoll(null);loadMedia()}else msg('m_r',err(j),false)};
+// ---- printer
+$('b_scan').onclick=async()=>{const b=$('b_scan');b.disabled=true;msg('m_pr','Suche läuft (etwa 10 s) ...');$('l_bt').innerHTML='';
+ try{const j=await api('/api/scan');
+  if(!j.ok){msg('m_pr',err(j),false)}else{
+  j.devices.sort((a,b)=>(b.rssi||-999)-(a.rssi||-999));
+  for(const d of j.devices){const li=document.createElement('li');li.textContent=(d.name||'(ohne Namen)')+'  '+d.address+(d.rssi!==null?'  '+d.rssi+' dBm':'');
+   li.onclick=()=>{for(const x of $('l_bt').children)x.className='';li.className='sel';$('i_addr').value=d.address;$('i_name').value=d.name||''};
+   $('l_bt').appendChild(li)}
+  msg('m_pr',j.devices.length?'Drucker antippen, dann Speichern.':'Nichts gefunden. Drucker an?',j.devices.length>0)}
+ }catch(e){msg('m_pr','Keine Antwort',false)}
+ b.disabled=false};
+async function savePrinter(body){
+ try{const j=await jpost('/api/printer',body);msg('m_pr',j.ok?'Gespeichert.':err(j),j.ok)}catch(e){msg('m_pr','Keine Antwort',false)}
+ status()}
+$('b_save').onclick=()=>savePrinter({address:$('i_addr').value.trim().toUpperCase(),name:$('i_name').value.trim(),pin:$('i_pin').value.trim()||'0000'});
+$('b_forget').onclick=()=>{if(confirm('Drucker vergessen und Kopplung löschen?')){$('i_addr').value='';$('i_name').value='';savePrinter({address:''})}};
+// ---- WLAN
+$('b_wscan').onclick=async()=>{const b=$('b_wscan');b.disabled=true;msg('m_wifi','Suche ...');$('l_wifi').innerHTML='';
+ try{const j=await api('/api/wifi/scan');
+  if(!j.ok){msg('m_wifi',err(j),false)}else{
+  for(const n of j.networks){const li=document.createElement('li');li.textContent=n.ssid+'  '+n.rssi+' dBm'+(n.open?'  offen':'');
+   li.onclick=()=>{for(const x of $('l_wifi').children)x.className='';li.className='sel';$('i_ssid').value=n.ssid;$('i_pass').focus()};
+   $('l_wifi').appendChild(li)}
+  msg('m_wifi',j.networks.length?'':'Keine Netzwerke gefunden.')}
+ }catch(e){msg('m_wifi','Keine Antwort',false)}
+ b.disabled=false};
+$('b_wsave').onclick=async()=>{const s=$('i_ssid').value;if(!s){msg('m_wifi','Bitte ein Netzwerk wählen.',false);return}
+ try{const j=await jpost('/api/wifi',{ssid:s,pass:$('i_pass').value});
+ msg('m_wifi',j.ok?'Gespeichert. Die Druckbrücke verbindet sich jetzt mit "'+s+'". Die neue Adresse steht gleich oben unter Status, solange dieses Gerät noch verbunden ist.':err(j),j.ok)}catch(e){msg('m_wifi','Keine Antwort',false)}};
+// ---- keys
+function when(t){return t?new Date(t).toLocaleString('de-DE'):'–'}
+async function loadKeys(){const j=await api('/api/keys');const ul=$('k_list');ul.innerHTML='';if(!j.ok){msg('m_k',err(j),false);return}
+ for(const k of j.keys){const li=document.createElement('li');const t=document.createElement('span');
+  t.textContent=k.name+' – '+(k.scopes.includes('admin')?'Admin':'Drucken')+' · angelegt '+when(k.created)+' · zuletzt '+when(k.last_used);li.appendChild(t);
+  const x=document.createElement('button');x.className='sec sm';x.textContent='Löschen';
+  x.onclick=async()=>{if(!confirm('Schlüssel „'+k.name+'“ löschen? Wer ihn benutzt, kommt dann nicht mehr herein.'))return;
+   const r=await api('/api/keys/'+k.id,{method:'DELETE'});msg('m_k',r.ok?'Gelöscht.':err(r),r.ok);loadKeys();status()};
+  li.appendChild(x);ul.appendChild(li)}}
+$('k_add').onclick=async()=>{const name=$('k_name').value.trim();if(!name){msg('m_k','Bitte einen Namen eingeben.',false);return}
+ const scope=$('k_scope').value;const first=!keysOn;
+ const j=await jpost('/api/keys',{name,scopes:[scope]});
+ if(!j.ok){msg('m_k',err(j),false);return}
+ $('k_new').hidden=false;$('k_secret').textContent=j.key;$('k_name').value='';
+ // The first admin key: this browser keeps it, or the page would lock itself out.
+ if(scope==='admin'&&(first||!key))setKey(j.key);
+ msg('m_k','Angelegt.',true);loadKeys();status()};
+$('k_copy').onclick=async()=>{const t=$('k_secret').textContent;try{await navigator.clipboard.writeText(t);msg('m_k','Kopiert.',true)}catch(e){
+ const r=document.createRange();r.selectNodeContents($('k_secret'));const s=getSelection();s.removeAllRanges();s.addRange(r);msg('m_k','Markiert – bitte mit Strg+C kopieren.')}};
+// ---- settings
+$('b_set').onclick=async()=>{const h=$('i_host').value.trim().toLowerCase();
+ try{const j=await jpost('/api/settings',{hostname:h});
+ msg('m_set',j.ok?'Gespeichert. Erreichbar unter http://'+h+'.local/':j.error==='hostname'?'Hostname: nur a-z, 0-9 und -, höchstens 32 Zeichen.':err(j),j.ok)}catch(e){msg('m_set','Keine Antwort',false)}
+ status()};
+$('b_logout').onclick=()=>{setKey('');msg('m_set','Vergessen.',true)};
+$('b_fw').onclick=()=>{const f=$('i_fw').files[0];if(!f){msg('m_fw','Bitte eine .bin-Datei wählen.',false);return}
+ const fd=new FormData();fd.append('firmware',f,f.name);const x=new XMLHttpRequest();const p=$('p_fw');p.hidden=false;p.value=0;
+ x.open('POST','/update');if(key)x.setRequestHeader('X-Api-Key',key);
+ x.upload.onprogress=e=>{if(e.lengthComputable)p.value=e.loaded*100/e.total};
+ x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}
+  if(x.status===200&&j.ok){msg('m_fw','Fertig. Die Druckbrücke startet neu ...',true);setTimeout(()=>location.reload(),8000)}
+  else msg('m_fw','Fehlgeschlagen: '+(err(j)||x.status),false)};
+ x.onerror=()=>msg('m_fw','Verbindung abgebrochen',false);
+ msg('m_fw','Lade hoch ...');x.send(fd)};
+rotOpts($('l_rot'),false);editRoll(null);
+// Status every 5 s, not while the tab is hidden.
+status().then(()=>{loadMedia();if(keysOn&&key||!keysOn)loadKeys()});setInterval(status,5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)status()});
+</script></body></html>

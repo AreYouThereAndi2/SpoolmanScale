@@ -11,11 +11,15 @@ static const char* NVS_NS = "bridge";
 
 void configLoad() {
   Preferences p;
+  // Opened for writing once, so the namespace exists: a read-only open of a
+  // namespace that was never written logs "nvs_open failed: NOT_FOUND" on
+  // every boot of a fresh board.
+  p.begin(NVS_NS, false);
+  p.end();
   p.begin(NVS_NS, true);
   cfg.ssid        = p.getString("ssid", "");
   cfg.pass        = p.getString("pass", "");
   cfg.hostname    = p.getString("host", DEFAULT_HOSTNAME);
-  cfg.apiKey      = p.getString("key", "");
   cfg.printerAddr = p.getString("bt_addr", "");
   cfg.printerName = p.getString("bt_name", "");
   cfg.printerPin  = p.getString("bt_pin", DEFAULT_PRINTER_PIN);
@@ -46,12 +50,10 @@ void configSavePrinter(const String& addr, const String& name, const String& pin
   p.end();
 }
 
-void configSaveSettings(const String& apiKey, const String& hostname) {
-  cfg.apiKey   = apiKey;
+void configSaveHostname(const String& hostname) {
   cfg.hostname = hostname;
   Preferences p;
   p.begin(NVS_NS, false);
-  p.putString("key", apiKey);
   p.putString("host", hostname);
   p.end();
 }

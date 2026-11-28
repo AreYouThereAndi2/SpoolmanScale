@@ -13,7 +13,7 @@
 // How long the link stays up after a job. Long enough for a batch of labels
 // sent one by one, short enough that the printer can go back to sleep.
 #define LINK_IDLE_MS    60000
-// From the end of the connect to the last byte out, per job.
+// Longest time without progress while a job is written.
 #define JOB_TIMEOUT_MS  30000
 // Bytes per write() call. BluetoothSerial copies every call into a heap
 // packet and queues up to 32 of them: 512 keeps that under 16 kB of a heap
@@ -26,6 +26,14 @@
 // What the vendor app asks before a job (HCI snoop, 16.11.2026).
 static const char BATTERY_QUERY[] = "BATTERY?\r\n";
 static const char BATTERY_REPLY[] = "BATTERY ";
+static const char CONFIG_QUERY[]  = "CONFIG?\r\n";
+// Before every job (Labelife does the same): ESC ! ? asks for the status,
+// one byte, 00 = ready; ESC ! o answers 16 bytes of unknown meaning.
+static const uint8_t STATUS_QUERY[] = { 0x1B, '!', '?', '\r', '\n' };
+static const uint8_t INFO_QUERY[]   = { 0x1B, '!', 'o', '\r', '\n' };
+#define CONNECT_SETTLE_MS 400
+#define STATUS_WAIT_MS    1000
+#define INFO_WAIT_MS      500
 
 static BluetoothSerial bt;
 static SemaphoreHandle_t s_lock = nullptr;
@@ -72,7 +80,16 @@ static uint32_t s_jobs     = 0;
 // after the word counts only when it is a plausible percentage.
 static uint8_t s_batMatch = 0;
 
+// What the printer said lately, for the job task to read (status byte of the
+// handshake, the answer to a gap detection). Written on the Bluetooth task.
+#define RX_CAP 64
+static uint8_t s_rx[RX_CAP];
+static size_t  s_rxLen = 0;
+
 static void onBtData(const uint8_t* data, size_t len) {
+  portENTER_CRITICAL(&s_mux);
+  for (size_t i = 0; i < len && s_rxLen < RX_CAP; i++) s_rx[s_rxLen++] = data[i];
+  portEXIT_CRITICAL(&s_mux);
   char hex[3 * 24 + 1];
   size_t h = 0;
   for (size_t i = 0; i < len && i < 24; i++) h += snprintf(hex + h, sizeof(hex) - h, "%02X ", data[i]);
@@ -89,6 +106,8 @@ static void onBtData(const uint8_t* data, size_t len) {
         logLine("BT: battery %u %%", (unsigned)b);
       } else {
         s_battery = -1;
+        // The PM240 answers "BATTERY u\0\r\n": 0x75 means something,
+        // but not a percentage. Logged raw, reported as unknown.
         logLine("BT: battery reply not understood (0x%02X)", b);
       }
       continue;
@@ -156,9 +175,13 @@ static bool connectPrinter() {
       s_wasUp = true;
       s_lastUse = millis();
       logLine("BT: connected in %lu ms", (unsigned long)(millis() - t0));
-      // Asked, not awaited: the answer comes in on the Bluetooth task while
-      // the job is already on its way.
+      // What the vendor app asks right after connecting. The answers are
+      // only logged (and the battery picked out); a short wait keeps them
+      // apart from the status byte of the handshake that follows.
       bt.write((const uint8_t*)BATTERY_QUERY, sizeof(BATTERY_QUERY) - 1);
+      bt.write((const uint8_t*)CONFIG_QUERY, sizeof(CONFIG_QUERY) - 1);
+      bt.flush();
+      delay(CONNECT_SETTLE_MS);
       return true;
     }
     logLine("BT: connect failed after %lu ms", (unsigned long)(millis() - t0));
@@ -181,6 +204,95 @@ static bool isBonded(const String& address) {
     if (BTAddress(list[i]).equals(want)) return true;
   }
   return false;
+}
+
+// ---------------------------------------------------------------- receive
+
+static void rxClear() {
+  portENTER_CRITICAL(&s_mux);
+  s_rxLen = 0;
+  portEXIT_CRITICAL(&s_mux);
+}
+
+// Waits until at least "want" bytes came in or waitMs passed; copies what is
+// there. A little longer once something came, so a reply in two packets
+// arrives whole.
+static size_t rxWait(uint8_t* out, size_t cap, size_t want, uint32_t waitMs) {
+  const uint32_t t0 = millis();
+  size_t n = 0;
+  for (;;) {
+    portENTER_CRITICAL(&s_mux);
+    n = s_rxLen;
+    portEXIT_CRITICAL(&s_mux);
+    if (n >= want || millis() - t0 >= waitMs) break;
+    delay(10);
+  }
+  portENTER_CRITICAL(&s_mux);
+  n = s_rxLen < cap ? s_rxLen : cap;
+  memcpy(out, s_rx, n);
+  portEXIT_CRITICAL(&s_mux);
+  return n;
+}
+
+static volatile int s_lastStatus = -1;
+
+// Called with s_lock held and the link up. JOB_NOT_READY when the printer
+// answers ESC ! ? with anything but 00; no answer at all is logged and the
+// job goes on (the PM240 answered every time in the capture, other
+// printers may not).
+static JobStatus handshake() {
+  uint8_t buf[RX_CAP];
+  rxClear();
+  bt.write(STATUS_QUERY, sizeof(STATUS_QUERY));
+  size_t n = rxWait(buf, sizeof(buf), 1, STATUS_WAIT_MS);
+  if (n == 0) {
+    logLine("BT: no answer to the status query, printing anyway");
+    s_lastStatus = -1;
+  } else {
+    s_lastStatus = buf[0];
+    if (buf[0] != 0) {
+      logLine("BT: printer not ready, status 0x%02X (%u bytes)", buf[0], (unsigned)n);
+      return JOB_NOT_READY;
+    }
+  }
+  rxClear();
+  bt.write(INFO_QUERY, sizeof(INFO_QUERY));
+  n = rxWait(buf, sizeof(buf), 16, INFO_WAIT_MS);
+  logLine("BT: info query answered with %u bytes", (unsigned)n);
+  return JOB_OK;
+}
+
+int printerLastStatus() {
+  return s_lastStatus;
+}
+
+size_t printerReadReply(uint8_t* out, size_t cap, uint32_t waitMs) {
+  // Whatever arrives within waitMs, at most cap bytes. The job lock is
+  // held by the caller.
+  const uint32_t t0 = millis();
+  size_t last = 0;
+  uint32_t lastChange = t0;
+  for (;;) {
+    portENTER_CRITICAL(&s_mux);
+    const size_t n = s_rxLen;
+    portEXIT_CRITICAL(&s_mux);
+    if (n != last) {
+      last = n;
+      lastChange = millis();
+    }
+    // Done when the time is up, or half a second after the last byte.
+    if (millis() - t0 >= waitMs || (n > 0 && millis() - lastChange > 500) || n >= cap) break;
+    delay(20);
+  }
+  portENTER_CRITICAL(&s_mux);
+  const size_t n = s_rxLen < cap ? s_rxLen : cap;
+  memcpy(out, s_rx, n);
+  portEXIT_CRITICAL(&s_mux);
+  return n;
+}
+
+void printerRxClear() {
+  rxClear();
 }
 
 // ---------------------------------------------------------------- public
@@ -235,7 +347,7 @@ static void recordLast(JobStatus st, size_t bytes, uint32_t ms) {
   portEXIT_CRITICAL(&s_mux);
 }
 
-JobStatus jobBegin() {
+JobStatus jobBegin(bool withHandshake) {
   if (!s_lock) return JOB_CONNECT_FAILED;
   if (xSemaphoreTake(s_lock, 0) != pdTRUE) return JOB_BUSY;
   // Read under the lock: the printer settings change only while it is held.
@@ -255,7 +367,19 @@ JobStatus jobBegin() {
     xSemaphoreGive(s_lock);
     return JOB_CONNECT_FAILED;
   }
+  if (withHandshake) {
+    const JobStatus hs = handshake();
+    if (hs != JOB_OK) {
+      const uint32_t ms = millis() - s_jobStart;
+      recordLast(hs, 0, ms);
+      s_lastUse = millis();
+      s_busy = false;
+      xSemaphoreGive(s_lock);
+      return hs;
+    }
+  }
   s_deadline = millis() + JOB_TIMEOUT_MS;
+  logLine("Job: start, heap %u free, %u largest", (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMaxAllocHeap());
   return JOB_OK;
 }
 
@@ -269,6 +393,9 @@ bool jobWrite(const uint8_t* data, size_t len) {
       data += n;
       len -= n;
       s_jobBytes += n;
+      // 30 s without progress, not 30 s in all: a long receipt streams for
+      // longer than that while the printer holds the link back.
+      s_deadline = millis() + JOB_TIMEOUT_MS;
     } else if (!linkUp()) {
       logLine("Job: link lost after %u bytes", (unsigned)s_jobBytes);
       s_jobFailed = true;
@@ -301,26 +428,27 @@ JobResult jobEnd(bool aborted) {
   }
   const JobResult r = { st, s_jobBytes, millis() - s_jobStart };
   recordLast(st, r.bytes, r.ms);
-  logLine("Job: %s, %u bytes in %lu ms", st == JOB_OK ? "ok" : jobErrorText(st), (unsigned)r.bytes,
-          (unsigned long)r.ms);
+  logLine("Job: %s, %u bytes in %lu ms, heap %u free, %u largest", st == JOB_OK ? "ok" : jobErrorText(st),
+          (unsigned)r.bytes, (unsigned long)r.ms, (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMaxAllocHeap());
   s_lastUse = millis();
   s_busy = false;
   xSemaphoreGive(s_lock);
   return r;
 }
 
-JobResult printBuffer(const uint8_t* data, size_t len) {
-  const JobStatus st = jobBegin();
+JobResult printBuffer(const uint8_t* data, size_t len, bool withHandshake) {
+  const JobStatus st = jobBegin(withHandshake);
   if (st != JOB_OK) return { st, 0, 0 };
   jobWrite(data, len);
   return jobEnd(false);
 }
 
-String buildTestLabel(const String& ip, const String& host) {
+String buildTextTestLabel(const String& ip, const String& host) {
+  // The v0.1.0 test label, for debugging only (/api/test?text=1): it uses
+  // the printer's built-in fonts, and the PM240 printed nothing from it on
+  // a real board. The normal test label is a bitmap (jobs.cpp).
   // 50 x 30 mm at 203 dpi: 400 x 240 dots, of which the 384 dot head sees
-  // the middle. Built-in fonts only, so no bitmap is needed; they are plain
-  // ASCII, which is why the label says "Druckbruecke" without the umlaut.
-  // Font "4" is 24 x 32 dots: 15 characters fill 360 of the 384.
+  // the middle. Font "4" is 24 x 32 dots.
   String j;
   j.reserve(400);
   j += "SIZE 50 mm,30 mm\r\n";
@@ -345,6 +473,7 @@ int jobHttpStatus(JobStatus s) {
     case JOB_CONNECT_FAILED: return 502;
     case JOB_WRITE_FAILED:   return 502;
     case JOB_ABORTED:        return 400;
+    case JOB_NOT_READY:      return 503;
   }
   return 500;
 }
@@ -357,6 +486,7 @@ const char* jobErrorText(JobStatus s) {
     case JOB_CONNECT_FAILED: return "connect failed";
     case JOB_WRITE_FAILED:   return "write failed";
     case JOB_ABORTED:        return "aborted";
+    case JOB_NOT_READY:      return "printer not ready";
   }
   return "error";
 }

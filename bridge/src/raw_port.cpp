@@ -3,6 +3,7 @@
 #include <WiFi.h>
 
 #include "bridge.h"
+#include "media.h"
 #include "printer.h"
 
 #define RAW_PORT        9100
@@ -23,7 +24,10 @@ static void rawTask(void*) {
       continue;
     }
     const String from = c.remoteIP().toString();
-    const JobStatus st = jobBegin();
+    // Raw TSPL from the client; the handshake as the loaded roll says.
+    MediaProfile m;
+    mediaLoaded(&m);
+    const JobStatus st = jobBegin(m.handshake);
     if (st != JOB_OK) {
       // No status channel in this protocol: closing is the answer. CUPS
       // retries a refused job by itself.

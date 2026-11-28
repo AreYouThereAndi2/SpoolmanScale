@@ -15,7 +15,9 @@
 // Shown in /api/status, the page and to ESP Web Tools. CI compares a
 // bridge-v* tag against BRIDGE_VERSION, so the two cannot drift apart.
 #define BRIDGE_NAME    "Druckbrücke"
-#define BRIDGE_VERSION "0.1.0"
+#define BRIDGE_VERSION "0.2.0"
+// The API generation in /api/status ("api"); clients tell v0.1.0 by its absence.
+#define BRIDGE_API     "0.2"
 
 // Defaults for a fresh board.
 #define DEFAULT_HOSTNAME    "printbridge"
@@ -27,7 +29,6 @@ struct BridgeConfig {
   String ssid;
   String pass;
   String hostname;
-  String apiKey;
   String printerAddr;   // "80:52:D3:F8:B9:BC", "" when none is chosen
   String printerName;
   String printerPin;
@@ -38,7 +39,7 @@ extern BridgeConfig cfg;
 void configLoad();
 void configSaveWifi(const String& ssid, const String& pass);
 void configSavePrinter(const String& addr, const String& name, const String& pin);
-void configSaveSettings(const String& apiKey, const String& hostname);
+void configSaveHostname(const String& hostname);
 
 // 1..32 of a-z, 0-9 and '-', not starting or ending with '-': what mDNS and
 // DHCP accept as a host label without surprises.
