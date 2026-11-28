@@ -1701,6 +1701,27 @@ enum StringID {
   STR_WIFI_PREF_KEEP,
   STR_WIFI_SAVED_NONE,
 
+  // The rolls of a print bridge from v0.2.0 on (services/print_bridge.h):
+  // the print card's errors, the printer screen's row, the browser's field,
+  // and the optional lines of a larger spool label
+  STR_PRN_ERR_BRIDGE_MEDIA,   // %s: the roll's name
+  STR_PRN_ERR_BRIDGE_SCOPE,
+  STR_PRN_ERR_BRIDGE_LARGE,
+  STR_PRN_ERR_BRIDGE_NO_ROLL,
+  STR_PRN_ROLL,
+  STR_PRN_ROLL_RECEIPT,
+  STR_PRN_ROLL_HELP,
+  STR_W_P_ROLL,
+  STR_W_P_ROLL_HINT,
+  STR_W_P_ROLL_LOADED,        // %s: the roll's name
+  STR_W_P_ROLL_SIZE,          // {w} x {h} in mm, filled by the page
+  STR_W_P_ROLL_ADMIN,
+  STR_W_P_ROLL_LEGACY,
+  STR_LBL_L_NOZZLE,
+  STR_LBL_L_BED,
+  STR_LBL_L_NET,
+  STR_LBL_L_EMPTY,
+
   STR_COUNT
 };
 

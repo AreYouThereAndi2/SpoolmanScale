@@ -107,10 +107,14 @@ static String stateJson() {
   j += String((unsigned)labelPrinterContentX(c));
   j += F(",\"cw\":");
   j += String((unsigned)labelPrinterDotsForMm(c.media_width_mm));
-  j += F("},\"lastTest\":");
-  const int last = printerLastTestResult();
-  if (last < 0) j += F("null");
-  else { j += '"'; j += jsonText(T(last)); j += '"'; }
+  // The bridge's rolls as the last check or print found them.
+  j += F("},\"media\":");
+  if (labelPrinterViaBridge(c.model) && c.bridge_host[0]) printBridgeMediaJson(c.bridge_host, j);
+  else j += F("null");
+  j += F(",\"lastTest\":");
+  const char* last = printerLastTestText();
+  if (!last[0]) j += F("null");
+  else { j += '"'; j += jsonText(last); j += '"'; }
   j += '}';
   return j;
 }
@@ -194,7 +198,15 @@ static String body() {
   h += T(STR_W_SAVE);
   h += F("</button><button id='bc' class='quiet'>");
   h += T(STR_W_P_BRIDGE_CHECK);
-  h += F("</button></div><span class='msg' id='bb-s'></span></div></div>");
+  h += F("</button></div><span class='msg' id='bb-s'></span></div>");
+  // The loaded roll of a bridge with rolls: the list is filled by the script
+  // from the check's answer; a pick loads it on the bridge.
+  h += F("<div class='field' id='mr-f' style='display:none'><label for='mr'>");
+  h += T(STR_W_P_ROLL);
+  h += F("</label><select id='mr'></select><span class='hint' id='mr-z'></span>"
+         "<span class='hint'>");
+  h += T(STR_W_P_ROLL_HINT);
+  h += F("</span><span class='msg' id='mr-s'></span></div></div>");
 
   // ---- the BLE device, for every other model -------------------------------
   h += F("<div id='bd'><div class='field'><label>");
@@ -214,7 +226,7 @@ static String body() {
   h += T(STR_W_P_SCAN_HINT);
   h += F("</span></div><span class='msg' id='dv-s'></span></div></div>");
 
-  h += F("<div class='field'><label>");
+  h += F("<div class='field' id='ps-f'><label>");
   h += T(STR_PRN_MEDIA);
   h += F("</label><select id='ps'>");
   {
@@ -368,6 +380,12 @@ static String body() {
   h += jsStr(T(STR_W_P_BRIDGE_CHECKING));
   h += F(",pm240:");
   h += String((int)LP_MODEL_PM240);
+  h += F(",rollSize:");
+  h += jsStr(T(STR_W_P_ROLL_SIZE));
+  h += F(",receipt:");
+  h += jsStr(T(STR_PRN_ROLL_RECEIPT));
+  h += F(",legacy:");
+  h += jsStr(T(STR_W_P_ROLL_LEGACY));
   h += F("};"
          "let timer=0;"
          // The device rows, from the JSON: createElement and textContent,
@@ -409,6 +427,12 @@ static String body() {
          "$('pc').style.display=d.printer.configured?'':'none';"
          "$('pm').value=String(d.printer.model);"
          "$('ps').value=d.printer.w+'x'+d.printer.h;"
+         // With rolls the bridge's loaded one decides the size and the place
+         // on the head: no stock to pick, no offset to set here.
+         "const md=br?d.media:null,rl=!!(md&&md.state==='ready');"
+         "$('ps-f').style.display=rl?'none':'';"
+         "if(rl)$('pc').style.display='none';"
+         "roll(md);"
          "$('lt').textContent=d.lastTest||'';"
          "$('sc').disabled=!d.ble||d.stuck||d.scanning;"
          "$('tb').disabled=br?!d.printer.configured:(!d.ble||d.stuck||!d.printer.configured);"
@@ -435,6 +459,20 @@ static String body() {
          "b.classList.toggle('on',a==='left'?p.off===p.min:a==='right'?p.off===p.max:p.off===0);"
          "b.disabled=fixed;});"
          "x.disabled=fixed;$('xm').disabled=fixed||p.off<=p.min;$('xp').disabled=fixed||p.off>=p.max;}"
+         // The roll list, by name with its size; the loaded one selected.
+         "function rollSize(m){return m.cont?P.receipt:P.rollSize.replace('{w}',mm(m.w)).replace('{h}',mm(m.h));}"
+         "function roll(md){"
+         "const f=$('mr-f'),sel=$('mr'),z=$('mr-z');"
+         "if(!md||md.state==='unknown'){f.style.display='none';return;}"
+         "f.style.display='';"
+         "if(md.state==='legacy'){sel.style.display='none';z.textContent=P.legacy;return;}"
+         "sel.style.display='';"
+         "if(document.activeElement!==sel){sel.textContent='';"
+         "md.list.forEach(function(m){const o=document.createElement('option');"
+         "o.value=m.id;o.textContent=m.name+'  ('+rollSize(m)+')';sel.appendChild(o);});"
+         "sel.value=md.loaded;}"
+         "const cur=md.list.find(function(m){return m.id===md.loaded;});"
+         "z.textContent=cur?rollSize(cur):'';}"
          "function setOff(v){postFlash('/api/printer/offset',String(v),'xo-s',3000).then(load);}"
          "function load(){getJson('/api/printer').then(function(d){if(d)paint(d);});}"
          // The box already shows what was asked for, so a failure has to put
@@ -470,10 +508,15 @@ static String body() {
          "postFlash('/api/printer/bridge',body,'bb-s',4000).then(function(r){"
          "if(r.ok){keyDirty=false;$('bk').value='';}load();});});"
          // Asked again until the scale's worker has the bridge's answer.
-         "function bridgeCheck(n){getJson('/api/printer/bridge').then(function(d){"
-         "if(d&&d.pending&&n<20){setTimeout(function(){bridgeCheck(n+1);},700);return;}"
-         "if(!d){flash('bb-s',WS.err,true);return;}"
-         "flash('bb-s',d.msg||WS.err,!d.ok);});}"
+         "function bridgeCheck(n,id){id=id||'bb-s';getJson('/api/printer/bridge').then(function(d){"
+         "if(d&&d.pending&&n<20){setTimeout(function(){bridgeCheck(n+1,id);},700);return;}"
+         "if(!d){flash(id,WS.err,true);return;}"
+         "flash(id,d.msg||WS.err,!d.ok);load();});}"
+         "$('mr').addEventListener('change',function(){"
+         "flash('mr-s',P.checking,false);"
+         "post('/api/printer/bridge/loaded',$('mr').value).then(function(r){"
+         "if(!r.ok){flash('mr-s',r.text||WS.err,true);load();return;}"
+         "setTimeout(function(){bridgeCheck(0,'mr-s');},700);});});"
          "$('bc').addEventListener('click',function(){"
          "flash('bb-s',P.checking,false);"
          "post('/api/printer/bridge/check','').then(function(r){"
@@ -560,8 +603,62 @@ static void routes(WebServer &srv) {
     }
     srv.send(202, "application/json", "{\"pending\":true}");
   });
+  // Loads another roll on the bridge, on the web worker as the check. The
+  // bridge wants a key with the admin scope for it; the page polls GET.
+  srv.on("/api/printer/bridge/loaded", HTTP_POST, [&srv]() {
+    if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_PRINTER))) return;
+    const LabelPrinterConfig c = labelPrinterLoadConfig();
+    if (!c.bridge_host[0]) { srv.send(409, "text/plain", T(STR_PRN_ERR_NO_PRINTER)); return; }
+    const String id = srv.arg("plain");
+    // The bridge's slugs, [a-z0-9-]: nothing else goes into its JSON.
+    bool ok = id.length() > 0 && id.length() < PB_MEDIA_ID_LEN;
+    for (size_t i = 0; ok && i < id.length(); i++) {
+      const char ch = id[i];
+      ok = (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '-';
+    }
+    if (!ok) { srv.send(400, "text/plain", T(STR_PRN_ERR_BRIDGE_NO_ROLL)); return; }
+    if (webJobState() == WJS_DONE) webJobTake();
+    String arg = c.bridge_host;
+    arg += '\n';
+    arg += c.bridge_key;
+    arg += '\n';
+    arg += id;
+    if (!webJobStart(WJ_BRIDGE_LOADED, arg.c_str(), false)) {
+      srv.send(409, "text/plain", T(STR_W_P_BRIDGE_JOB_BUSY));
+      return;
+    }
+    logSDf("Web: print bridge roll -> %s", id.c_str());
+    srv.send(202, "application/json", "{\"pending\":true}");
+  });
+
   srv.on("/api/printer/bridge", HTTP_GET, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_PRINTER))) return;
+    if (webJobKind() == WJ_BRIDGE_LOADED && webJobState() == WJS_DONE) {
+      const int code = webJobResult().code;
+      webJobTake();
+      const LabelPrinterConfig c = labelPrinterLoadConfig();
+      String msg;
+      bool ok = false;
+      PrintBridgeMedia m;
+      if (code == 200 && printBridgeLoadedMedia(c.bridge_host, &m)) {
+        ok = true;
+        char b[PB_MEDIA_NAME_LEN + 48];
+        snprintf(b, sizeof(b), T(STR_W_P_ROLL_LOADED), m.name);
+        msg = b;
+      } else if (code <= 0) msg = T(STR_PRN_ERR_BRIDGE_UNREACH);
+      else if (code == 401) msg = T(STR_PRN_ERR_BRIDGE_AUTH);
+      else if (code == 403) msg = T(STR_W_P_ROLL_ADMIN);
+      else if (code == 404) msg = T(STR_PRN_ERR_BRIDGE_NO_ROLL);
+      else msg = T(STR_PRN_ERR_BRIDGE_REFUSED);
+      logSDf("Web: print bridge roll -> %d", code);
+      String j = F("{\"pending\":false,\"ok\":");
+      j += ok ? F("true") : F("false");
+      j += F(",\"msg\":\"");
+      j += jsonText(msg.c_str());
+      j += F("\"}");
+      srv.send(200, "application/json", j);
+      return;
+    }
     if (webJobKind() != WJ_BRIDGE_STATUS || webJobState() == WJS_RUNNING) {
       srv.send(200, "application/json", "{\"pending\":true}");
       return;
@@ -596,6 +693,28 @@ static void routes(WebServer &srv) {
         }
       }
       if (st.busy) { msg += F(". "); msg += T(STR_PRN_ERR_BRIDGE_BUSY); }
+      // The roll it has loaded, which is what the next label is laid out for.
+      const LabelPrinterConfig c = labelPrinterLoadConfig();
+      PrintBridgeMedia m;
+      if (printBridgeLoadedMedia(c.bridge_host, &m)) {
+        uint16_t w = 0, h = 0;
+        char b[PB_MEDIA_NAME_LEN + 64];
+        snprintf(b, sizeof(b), T(STR_W_P_ROLL_LOADED), m.name);
+        msg += F(". ");
+        msg += b;
+        if (m.roll.continuous) { msg += F(", "); msg += T(STR_PRN_ROLL_RECEIPT); }
+        else if (labelLayoutForRoll(m.roll, &w, &h)) {
+          snprintf(b, sizeof(b), ", %u x %u mm", (unsigned)(w / LABEL_DOTS_PER_MM),
+                   (unsigned)(h / LABEL_DOTS_PER_MM));
+          msg += b;
+        }
+      } else if (!st.api) {
+        msg += F(". ");
+        msg += T(STR_W_P_ROLL_LEGACY);
+      } else {
+        msg += F(". ");
+        msg += T(STR_PRN_ERR_BRIDGE_NO_ROLL);
+      }
     }
     logSDf("Web: print bridge check -> %d %s", st.http, ok ? "ok" : "not ready");
     String j = F("{\"pending\":false,\"ok\":");

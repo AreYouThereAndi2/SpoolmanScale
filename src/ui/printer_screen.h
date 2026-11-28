@@ -17,6 +17,6 @@
 void buildPrinterScreen();
 void closePrinterScreen();
 void handlePrinterDeferredActions();
-// What the last test print came back with, as a StringID, or -1 for none
-// since boot. The browser page shows it; the device shows a popup.
-int printerLastTestResult();
+// What the last test print came back with, as text, "" for none since boot.
+// The browser page shows it; the device shows the print card.
+const char* printerLastTestText();

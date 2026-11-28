@@ -114,5 +114,31 @@ Der Eintrag **PM240 (druckt nicht über BLE)** bleibt in der Liste, damit Waagen
 - „Druckbrücke: Drucker nicht erreichbar“: Die Brücke kommt nicht an den Drucker. Drucker an? Hält das Handy noch die Verbindung?
 - „Druckbrücke: API-Schlüssel falsch“: Den Schlüssel in der Weboberfläche der Waage neu eintragen.
 - „Druckbrücke beschäftigt“: Ein anderer Auftrag läuft, gleich noch einmal versuchen.
+- „Druckbrücke: andere Rolle eingelegt (…)“: Seit die Waage zuletzt gefragt hat, wurde auf der Brücke eine andere Rolle gewählt. Die Waage hat die Liste neu geholt; einfach noch einmal drucken, dann passt das Etikett zur neuen Rolle.
+- „Druckbrücke: Schlüssel darf nicht drucken“: Der eingetragene Schlüssel hat auf der Brücke weder `print` noch `admin`. Auf der Brücke einen Schlüssel mit `print` anlegen und hier eintragen.
+- „Druckbrücke: Etikett größer als die eingelegte Rolle“: Die Rolle auf der Brücke wurde geändert, während gedruckt wurde. Noch einmal drucken.
+- „Druckbrücke: eingelegte Rolle unbekannt“: Die Brücke nennt keine eingelegte Rolle, die die Waage kennt. Auf der Brücke eine Rolle wählen.
 
-**Noch nicht am Gerät getestet.** Wenn etwas schiefgeht, bitte das Log schicken, die Zeilen beginnen mit `TSPL:` und `Bridge:`. Druck verschoben oder leer: Lücke (6 mm) und Dichte (10) sind die Werte der App für die 50 x 30-mm-Rolle. Andere Rollen brauchen eventuell andere Werte.
+### Rollen (ab Druckbrücke v0.2.0)
+
+Ab v0.2.0 kennt die Druckbrücke **Rollen**: für jede Etikettensorte Breite, Länge, Lücke, Dichte, die Lage auf dem Kopf und wie das Etikett gelesen wird. **Welche Rolle eingelegt ist, wird an der Brücke gewählt** (auf ihrer Seite, oder in der Weboberfläche der Waage, siehe unten). Die Waage fragt vor dem Druck `GET /api/media` (die Antwort gilt eine Minute), legt das Etikett in der Größe der eingelegten Rolle an, so wie man es liest, und schickt es als Bild an `POST /api/print/bitmap?media=<Rolle>`. Drehen, Lücke, Dichte und die Lage auf dem Kopf erledigt die Brücke. Die Einstellungen „Etikett“ und „Druckposition“ der Waage spielen dann keine Rolle und werden ausgeblendet.
+
+| Rolle | Etikett, wie man es liest | Aufbau auf der Waage |
+|---|---|---|
+| TYPONOS 50 × 30 | 48 × 30 mm (384 × 240 Punkte: die 48 mm, die der Kopf erreicht) | wie bisher: Hersteller, Materialband, Name, vier Zeilen links, QR-Code rechts |
+| Dymo 99012 (36 × 89) | quer, 89 × 36 mm (712 × 288 Punkte; die Brücke dreht um 90°) | QR-Code in eigener Spalte rechts (25 mm), daneben Kopf und bis zu fünf Zeilen in größerer Schrift |
+| Dymo 99015 (54 × 70) | hoch, 48 × 70 mm (384 × 560 Punkte; der Kopf ist 48 mm breit) | größere Schrift, bis zu sieben Zeilen über die ganze Breite, QR-Code (25 mm) darunter |
+| Kassenrolle 50 mm | 48 × 30 mm (384 × 240 Punkte) | wie TYPONOS 50 × 30; die Brücke schiebt danach zum Abreißen vor |
+| eigene Rollen | in ihrer Größe, so groß der Speicher erlaubt (rund 330 000 Punkte, z. B. 48 × 100 mm) | ab 300 Punkten in beide Richtungen größere Schrift, ab mehr Fläche als 50 × 30 weitere Zeilen, ab doppelt so breit wie hoch der QR-Code in eigener Spalte |
+
+Weitere Zeilen auf größeren Etiketten, in dieser Reihenfolge, soweit Platz ist und der Server die Angabe hat: Düsen- und Betttemperatur (Spoolman), Nettogewicht des Filaments, Gewicht der leeren Spule, Artikelnummer. Sie machen den QR-Code nie kleiner, als er ohne sie wäre.
+
+**Kassenrolle:** Auf Endlospapier hat ein Etikett keine Länge; die Waage druckt das Spulenetikett dort 30 mm lang, wie auf der TYPONOS-Rolle.
+
+**Eigene Rollen** (andere Breiten, andere Längen, andere Drehung) werden auf der Seite der Brücke angelegt; die Waage übernimmt ihre Größe beim nächsten „Verbindung prüfen“ oder spätestens nach einer Minute.
+
+**In der Weboberfläche → Drucker:** Nach **Verbindung prüfen** steht unter den Feldern der Brücke **Eingelegte Rolle** mit Name und Etikettengröße. Dort kann man auch die eingelegte Rolle wechseln (`POST /api/media/loaded`). Das braucht einen Schlüssel mit dem Recht `admin`; mit einem reinen Druckschlüssel sagt die Seite „Schlüssel darf keine Rolle wählen“. Auf der Waage zeigt die Zeile **Eingelegte Rolle** im Druckerbildschirm den Namen und die Größe; ein Tipp erklärt, wo sie gewechselt wird. Der Testdruck nimmt immer die eingelegte Rolle.
+
+**Ältere Brücke (v0.1.0):** Sie kennt keine Rollen (`GET /api/media` gibt 404, `GET /api/status` hat kein Feld `api`). Die Waage druckt dann wie bisher den TSPL-Auftrag für 50 × 30 mm, Etikett und Druckposition stellt man an der Waage ein.
+
+**Noch nicht am Gerät getestet.** Wenn etwas schiefgeht, bitte das Log schicken, die Zeilen beginnen mit `TSPL:`, `Bridge:`, `Printer:` und `Label:`. Druck verschoben oder leer: Lücke (6 mm) und Dichte (10) sind die Werte der App für die 50 x 30-mm-Rolle. Andere Rollen brauchen eventuell andere Werte.

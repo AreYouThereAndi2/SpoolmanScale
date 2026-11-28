@@ -158,6 +158,10 @@ static LabelPrinterConfig normalized(const LabelPrinterConfig& in) {
   c.address[sizeof(c.address) - 1] = '\0';
   c.bridge_host[sizeof(c.bridge_host) - 1] = '\0';
   c.bridge_key[sizeof(c.bridge_key) - 1] = '\0';
+  // The roll's layout is for one print, never part of what is kept.
+  c.layout_w = c.layout_h = 0;
+  c.media_id[0] = '\0';
+  c.media_continuous = false;
   if (c.x_offset > LP_OFFSET_RIGHT) c.x_offset = LP_OFFSET_RIGHT;
   if (c.x_offset < LP_OFFSET_LEFT)  c.x_offset = LP_OFFSET_LEFT;
   if (mediaFits(use, s_want_w, s_want_l)) {
@@ -271,6 +275,13 @@ uint16_t labelPrinterRasterWidth(LabelPrinterModel model, uint16_t media_width_m
 // the fixed wall of the roll holder (30.09.2026). Where the roll runs is how
 // it sits in the holder, not the model, so it is a setting of its own.
 void labelPrinterOffsetRange(const LabelPrinterConfig& c, int16_t* min, int16_t* max) {
+  // A bridge with rolls places the label on the head itself, from the roll's
+  // own offset: the scale's label starts at the row's first dot.
+  if (c.layout_w) {
+    if (min) *min = 0;
+    if (max) *max = 0;
+    return;
+  }
   const uint16_t row = labelPrinterRasterWidth(c.model, c.media_width_mm);
   const uint16_t content = labelPrinterDotsForMm(c.media_width_mm);
   const int16_t slack = content < row ? int16_t(row - content) : 0;
@@ -289,6 +300,58 @@ uint16_t labelPrinterContentX(const LabelPrinterConfig& c) {
   int16_t lo;
   labelPrinterOffsetRange(c, &lo, nullptr);
   return uint16_t(labelPrinterOffset(c) - lo);
+}
+
+bool labelPrinterLayout(const LabelPrinterConfig& c, LabelLayout* out) {
+  if (!out) return false;
+  *out = LabelLayout{};
+  if (c.layout_w) {
+    if (c.layout_w > LABEL_RASTER_MAX_W || !c.layout_h) return false;
+    const uint16_t row = (c.layout_w + 7) & ~uint16_t(7);
+    out->content_w = c.layout_w;
+    out->height = c.layout_h;
+    out->row_w = row < LABEL_RASTER_MIN_W ? LABEL_RASTER_MIN_W : row;
+    out->x0 = 0;
+    return true;
+  }
+  out->content_w = labelPrinterDotsForMm(c.media_width_mm);
+  out->height = labelPrinterDotsForMm(c.media_length_mm);
+  out->row_w = labelPrinterRasterWidth(c.model, c.media_width_mm);
+  out->x0 = labelPrinterContentX(c);
+  return out->row_w && out->height && out->content_w <= out->row_w;
+}
+
+LabelPrintResult labelPrinterPrepare(LabelPrinterConfig* c, BleProgressFn progress) {
+  if (!c) return LP_NO_PRINTER;
+  c->layout_w = c->layout_h = 0;
+  c->media_id[0] = '\0';
+  c->media_continuous = false;
+  if (!labelPrinterViaBridge(c->model) || !c->bridge_host[0]) return LP_OK;
+  bool fresh = false;
+  PrintBridgeMediaState st = printBridgeMediaState(c->bridge_host, &fresh);
+  if (!fresh) {
+    const int code = printBridgeFetchMedia(c->bridge_host, c->bridge_key, progress);
+    if (code == 401) return LP_BRIDGE_AUTH;
+    if (code == 403) return LP_BRIDGE_SCOPE;
+    st = printBridgeMediaState(c->bridge_host, nullptr);
+    // Never heard from: nothing to print on. Heard from before, the roll it
+    // had is still the best guess, and the print says whether it is there.
+    if (st == PBM_UNKNOWN) return code <= 0 ? LP_BRIDGE_UNREACHABLE : LP_BRIDGE_REFUSED;
+  }
+  if (st == PBM_LEGACY) return LP_OK;
+  PrintBridgeMedia m;
+  uint16_t w = 0, h = 0;
+  if (!printBridgeLoadedMedia(c->bridge_host, &m) || !labelLayoutForRoll(m.roll, &w, &h)) {
+    logSDf("Printer: the bridge's loaded roll is unknown or unusable");
+    return LP_BRIDGE_NO_ROLL;
+  }
+  c->layout_w = w;
+  c->layout_h = h;
+  snprintf(c->media_id, sizeof(c->media_id), "%s", m.id);
+  c->media_continuous = m.roll.continuous;
+  logSDf("Printer: bridge roll %s '%s', label %ux%u dots%s", m.id, m.name, (unsigned)w,
+         (unsigned)h, m.roll.continuous ? " (receipt roll, 30 mm)" : "");
+  return LP_OK;
 }
 
 // The renderer works in whole dots from the same conversion, so the content
@@ -319,6 +382,9 @@ static LabelPrintResult bridgeResult(PrintBridgeResult r) {
     case PB_PRINTER_FAILED:return LP_BRIDGE_PRINTER;
     case PB_AUTH:          return LP_BRIDGE_AUTH;
     case PB_BUSY:          return LP_BRIDGE_BUSY;
+    case PB_MEDIA_MISMATCH:return LP_BRIDGE_MEDIA;
+    case PB_SCOPE:         return LP_BRIDGE_SCOPE;
+    case PB_TOO_LARGE:     return LP_BRIDGE_TOO_LARGE;
     default:               return LP_BRIDGE_REFUSED;
   }
 }
@@ -328,6 +394,13 @@ LabelPrintResult labelPrinterPrint(const LabelPrinterConfig& c, const LabelRaste
   const LabelPrinterProfile& p = labelPrinterProfile(c.model);
   if (p.model == LP_MODEL_NONE || !labelPrinterConfigured(c)) return LP_NO_PRINTER;
   if (!labelRasterValid(image)) return LP_BAD_RASTER;
+  // A bridge with rolls: the picture for the loaded roll, which the bridge
+  // checks against it itself.
+  if (p.via_bridge && c.layout_w) {
+    if (image.content_width != c.layout_w || image.height != c.layout_h) return LP_MEDIA_MISMATCH;
+    return bridgeResult(printBridgePrintBitmap(c.bridge_host, c.bridge_key, c.media_id, image,
+                                               progress));
+  }
   if (image.width > p.max_raster_width) return LP_TOO_WIDE;
   if (!labelPrinterRasterFits(c.model, image, c.media_width_mm, c.media_length_mm))
     return LP_MEDIA_MISMATCH;
@@ -372,6 +445,21 @@ int labelPrintResultString(LabelPrintResult r) {
     case LP_BRIDGE_AUTH:        return STR_PRN_ERR_BRIDGE_AUTH;
     case LP_BRIDGE_BUSY:        return STR_PRN_ERR_BRIDGE_BUSY;
     case LP_BRIDGE_REFUSED:     return STR_PRN_ERR_BRIDGE_REFUSED;
+    case LP_BRIDGE_MEDIA:       return STR_PRN_ERR_BRIDGE_MEDIA;
+    case LP_BRIDGE_SCOPE:       return STR_PRN_ERR_BRIDGE_SCOPE;
+    case LP_BRIDGE_TOO_LARGE:   return STR_PRN_ERR_BRIDGE_LARGE;
+    case LP_BRIDGE_NO_ROLL:     return STR_PRN_ERR_BRIDGE_NO_ROLL;
     default:                    return STR_PRN_ERR_WRITE;
   }
+}
+
+void labelPrintResultText(LabelPrintResult r, char* out, size_t n) {
+  if (!out || !n) return;
+  if (r == LP_BRIDGE_MEDIA) {
+    char name[PB_MEDIA_NAME_LEN];
+    printBridgeMismatchName(name, sizeof(name));
+    snprintf(out, n, T(STR_PRN_ERR_BRIDGE_MEDIA), name);
+    return;
+  }
+  copyT(out, n, labelPrintResultString(r));
 }

@@ -3766,6 +3766,49 @@ const char* const STRINGS[][3] = {
     "Pour l'oublier, choisissez un autre réseau." },  // STR_WIFI_PREF_KEEP
   { "Noch kein Netz gespeichert.", "No network saved yet.",
     "Aucun réseau connu." },  // STR_WIFI_SAVED_NONE
+  { "Druckbrücke: andere Rolle eingelegt (%s).",
+    "Print bridge: another roll is loaded (%s).",
+    "Pont : autre rouleau chargé (%s)." },  // STR_PRN_ERR_BRIDGE_MEDIA
+  { "Druckbrücke: Schlüssel darf nicht drucken.",
+    "Print bridge: the key may not print.",
+    "Pont : la clé n'a pas le droit d'imprimer." },  // STR_PRN_ERR_BRIDGE_SCOPE
+  { "Druckbrücke: Etikett größer als die eingelegte Rolle.",
+    "Print bridge: the label is larger than the loaded roll.",
+    "Pont : étiquette plus grande que le rouleau chargé." },  // STR_PRN_ERR_BRIDGE_LARGE
+  { "Druckbrücke: eingelegte Rolle unbekannt. Auf der Brücke eine Rolle wählen.",
+    "Print bridge: loaded roll unknown. Choose a roll on the bridge.",
+    "Pont : rouleau chargé inconnu. Choisir un rouleau sur le pont." },  // STR_PRN_ERR_BRIDGE_NO_ROLL
+  { "Eingelegte Rolle",
+    "Loaded roll",
+    "Rouleau chargé" },  // STR_PRN_ROLL
+  { "Kassenrolle, Etikett 30 mm",
+    "receipt roll, label 30 mm",
+    "caisse, étiquette 30 mm" },  // STR_PRN_ROLL_RECEIPT
+  { "Die Druckbrücke weiß, welche Rolle eingelegt ist, und die Waage druckt das Etikett in deren Größe. Gewählt wird die Rolle auf der Seite der Brücke oder im Browser der Waage auf der Seite Drucker. Auf einer Kassenrolle wird das Etikett 30 mm lang.",
+    "The print bridge knows which roll is loaded, and the scale prints the label at its size. The roll is chosen on the bridge's page or in the scale's browser, on the Printer page. On a receipt roll the label is 30 mm long.",
+    "Le pont sait quel rouleau est chargé et la balance imprime l'étiquette à sa taille. Le rouleau se choisit sur la page du pont ou au navigateur de la balance, page Imprimante. Sur un rouleau de caisse, l'étiquette fait 30 mm." },  // STR_PRN_ROLL_HELP
+  { "Eingelegte Rolle",
+    "Loaded roll",
+    "Rouleau chargé" },  // STR_W_P_ROLL
+  { "Das Etikett wird in der Größe dieser Rolle gedruckt, die Brücke dreht es passend. Die Rolle wechseln braucht einen Schlüssel mit Admin-Recht; eigene Rollen werden auf der Seite der Brücke angelegt.",
+    "The label is printed at this roll's size; the bridge turns it to fit. Changing the roll needs a key with the admin scope; custom rolls are created on the bridge's page.",
+    "L'étiquette s'imprime à la taille de ce rouleau ; le pont la tourne. Changer de rouleau demande une clé admin ; les rouleaux perso se créent sur la page du pont." },  // STR_W_P_ROLL_HINT
+  { "Eingelegt: %s",
+    "Loaded: %s",
+    "Chargé : %s" },  // STR_W_P_ROLL_LOADED
+  { "Etikett {w} x {h} mm",
+    "label {w} x {h} mm",
+    "étiquette {w} x {h} mm" },  // STR_W_P_ROLL_SIZE
+  { "Druckbrücke: Schlüssel darf keine Rolle wählen. Dafür einen Schlüssel mit Admin-Recht eintragen.",
+    "Print bridge: the key may not choose a roll. Enter a key with the admin scope for that.",
+    "Pont : la clé ne peut pas choisir de rouleau. Saisir pour cela une clé admin." },  // STR_W_P_ROLL_ADMIN
+  { "Diese Druckbrücke kennt keine Rollen (v0.1): gedruckt wird 50 x 30 mm wie bisher.",
+    "This print bridge knows no rolls (v0.1): it prints 50 x 30 mm as before.",
+    "Ce pont ne connaît pas les rouleaux (v0.1) : impression 50 x 30 mm comme avant." },  // STR_W_P_ROLL_LEGACY
+  { "Düse",      "Nozzle",      "Buse" },  // STR_LBL_L_NOZZLE
+  { "Bett",      "Bed",         "Lit" },  // STR_LBL_L_BED
+  { "Netto",     "Net",         "Net" },  // STR_LBL_L_NET
+  { "Leerspule", "Empty spool", "Bobine vide" },  // STR_LBL_L_EMPTY
 };
 
 StringID tagWriteResultString(uint8_t code) {
