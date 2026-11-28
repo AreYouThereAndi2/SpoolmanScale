@@ -19,6 +19,7 @@
 #include "services/label_printer.h"
 #include "services/f2b_api.h"
 #include "services/label_render.h"
+#include "services/print_bridge.h"
 #include "ui/info_popup.h"
 #include "ui/print_card.h"
 #include "ui/printer_offset_screen.h"
@@ -43,30 +44,37 @@ struct SpiRamAllocator : ArduinoJson::Allocator {
   }
 };
 
-static int s_last_test = -1;
+// The verdict of the last test print, as text: it may name the bridge's roll.
+static char s_last_test[160] = "";
+// Which state of the bridge's roll list the screen was built with.
+static uint32_t s_built_gen = 0;
 
 // A label that needs no spool, the test label or the calibration page, under
-// the print card; the verdict is kept for the browser's last-print line.
+// the print card; the verdict is kept for the browser's last-print line. On
+// a bridge with rolls it is laid out for the roll that is loaded.
 static void printFixedLabel(bool (*render)(const LabelPrinterConfig&, LabelRaster*),
                             const char* what) {
   printerOffsetFlush();
-  const LabelPrinterConfig c = labelPrinterLoadConfig();
+  LabelPrinterConfig c = labelPrinterLoadConfig();
   LabelPrintResult result = LP_NO_PRINTER;
   if (labelPrinterConfigured(c)) {
     if (!labelPrinterViaBridge(c.model) && !bleEnabled()) result = LP_BLE_OFF;
     else {
       printCardShow();
-      LabelRaster raster{};
-      if (!render(c, &raster)) result = LP_BAD_RASTER;
-      else result = labelPrinterPrint(c, raster, printCardTick);
-      labelRasterFree(&raster);
+      result = labelPrinterPrepare(&c, printCardTick);
+      if (result == LP_OK) {
+        LabelRaster raster{};
+        if (!render(c, &raster)) result = LP_BAD_RASTER;
+        else result = labelPrinterPrint(c, raster, printCardTick);
+        labelRasterFree(&raster);
+      }
     }
   }
   logSDf("Printer: %s result=%d", what, (int)result);
-  s_last_test = labelPrintResultString(result);
+  labelPrintResultText(result, s_last_test, sizeof(s_last_test));
   printCardResult(result);
 }
-int printerLastTestResult() { return s_last_test; }
+const char* printerLastTestText() { return s_last_test; }
 
 void closePrinterScreen() {
   if (scr_printer) { lv_obj_del(scr_printer); scr_printer = nullptr; }
@@ -99,16 +107,20 @@ static void nextMedia(LabelPrinterConfig& c) {
   }
 }
 
-// The label's date, asked of the backend once per print: the scan keeps only
-// the last use. The first use where the backend records one (Spoolman), else
+// The label's date and the filament's temperatures, asked of the backend
+// once per print: the scan keeps only the last use. The first use where the backend records one (Spoolman), else
 // the day the spool was added. ISO as the servers send it, the date part only.
-static void labelDateFor(int spool_id, SpoolLabelData* d) {
+static void labelFactsFor(int spool_id, SpoolLabelData* d) {
   SpiRamAllocator alloc;
   JsonDocument doc(&alloc);
   if (backendGetSpoolJson(backendBaseUrl(), spool_id, doc, LABEL_DATE_TIMEOUT_MS) != 200) {
     logSDf("Printer: no date for spool #%d, the label goes without", spool_id);
     return;
   }
+  // What the filament prints at, where the backend keeps it (Spoolman's
+  // settings_*; shown only on a label with room).
+  d->nozzle_c = doc["filament"]["settings_extruder_temp"] | 0;
+  d->bed_c = doc["filament"]["settings_bed_temp"] | 0;
   const char* first = doc["first_used"] | "";
   const char* added = doc["registered"] | "";
   const char* iso = first[0] ? first : added;
@@ -134,6 +146,18 @@ void buildPrinterScreen() {
   const LabelPrinterProfile& p = labelPrinterProfile(c.model);
   const bool have = labelPrinterConfigured(c);
   lv_obj_t *list = buildOptionList(scr_printer);
+
+  // A bridge with rolls: the roll it has loaded stands in for the stock, and
+  // the place on the head is the roll's, set on the bridge. Asked for in the
+  // background when the screen's knowledge is older than a minute; the
+  // screen is built again when the answer is in.
+  bool fresh = false;
+  const PrintBridgeMediaState roll_state =
+      p.via_bridge && have ? printBridgeMediaState(c.bridge_host, &fresh) : PBM_UNKNOWN;
+  PrintBridgeMedia roll{};
+  const bool rolls = roll_state == PBM_READY && printBridgeLoadedMedia(c.bridge_host, &roll);
+  if (p.via_bridge && have && !fresh) printBridgeMediaRefreshAsync(c.bridge_host, c.bridge_key);
+  s_built_gen = printBridgeMediaGeneration();
 
   // The print bridge in place of the device: its address is typed in the
   // browser, the one place with a keyboard fit for a host name, so the row
@@ -171,6 +195,24 @@ void buildPrinterScreen() {
       printer_cycle_model_pending = true;
     }, LV_EVENT_CLICKED, NULL); }
 
+  // The bridge's loaded roll, by name and size; a tap says where it is
+  // changed. The "?" says what a dryer does to thermal paper.
+  if (rolls) { char buf_t[40]; copyT(buf_t, sizeof(buf_t), STR_PRN_ROLL);
+    uint16_t w = 0, h = 0;
+    char buf_s[PB_MEDIA_NAME_LEN + 32];
+    if (roll.roll.continuous)
+      snprintf(buf_s, sizeof(buf_s), "%s  \xE2\x80\xA2  %s", roll.name, T(STR_PRN_ROLL_RECEIPT));
+    else if (labelLayoutForRoll(roll.roll, &w, &h))
+      snprintf(buf_s, sizeof(buf_s), "%s  \xE2\x80\xA2  %u x %u mm", roll.name,
+               (unsigned)(w / LABEL_DOTS_PER_MM), (unsigned)(h / LABEL_DOTS_PER_MM));
+    else snprintf(buf_s, sizeof(buf_s), "%s", roll.name);
+    lv_obj_t *help = nullptr;
+    lv_obj_t *btn = makeListBtn(list, LV_SYMBOL_IMAGE, buf_t, buf_s, false,
+                                p.direct_thermal ? &help : nullptr);
+    if (help) lv_obj_add_event_cb(help, infoPopupEventCb, LV_EVENT_CLICKED,
+                                  INFO_POPUP_ARG(STR_PRN_MEDIA, STR_PRN_HEAT_HELP));
+    lv_obj_add_event_cb(btn, infoPopupEventCb, LV_EVENT_CLICKED,
+                        INFO_POPUP_ARG(STR_PRN_ROLL, STR_PRN_ROLL_HELP)); } else
   // The label stock, cycled with a tap through what the model takes. On
   // thermal paper its "?" says what a dryer does to it.
   { char buf_t[40]; copyT(buf_t, sizeof(buf_t), STR_PRN_MEDIA);
@@ -202,7 +244,7 @@ void buildPrinterScreen() {
   // middle, which one. Only with a printer: the offset is kept per device
   // (its address is the key), and without one a value set here was reported
   // saved and was 0 again after a restart.
-  if (have) { char buf_t[40]; copyT(buf_t, sizeof(buf_t), STR_W_P_CAL_TITLE);
+  if (have && !rolls) { char buf_t[40]; copyT(buf_t, sizeof(buf_t), STR_W_P_CAL_TITLE);
     int16_t lo, hi;
     labelPrinterOffsetRange(c, &lo, &hi);
     const int off = labelPrinterOffset(c);
@@ -249,6 +291,14 @@ static void rebuild() {
 void handlePrinterDeferredActions() {
   printCardLoop();
   printerOffsetTick();
+  // The bridge's roll list changed (the background ask came back, or the
+  // browser loaded another roll): the open screen shows the new one.
+  if (scr_printer && !lv_obj_has_flag(scr_printer, LV_OBJ_FLAG_HIDDEN) &&
+      printBridgeMediaGeneration() != s_built_gen) {
+    const LabelPrinterConfig pc = labelPrinterLoadConfig();
+    if (labelPrinterViaBridge(pc.model)) rebuild();
+    else s_built_gen = printBridgeMediaGeneration();
+  }
   if (show_printer_offset_pending) {
     show_printer_offset_pending = false;
     buildPrinterOffsetScreen();
@@ -287,17 +337,17 @@ void handlePrinterDeferredActions() {
   if (print_spool_label_pending) {
     print_spool_label_pending = false;
     printerOffsetFlush();
-    const LabelPrinterConfig c = labelPrinterLoadConfig();
+    LabelPrinterConfig c = labelPrinterLoadConfig();
     LabelPrintResult result = LP_NO_PRINTER;
     if (!(sm_found && sm_id > 0)) {
       showInfoPopup(STR_PRN_TITLE, STR_PRN_ERR_NO_SPOOL, INFO_WARN);
       return;
     }
+    // What the scan left in the globals, as the backend named it.
+    SpoolLabelData spool{};
     if (!labelPrinterConfigured(c)) result = LP_NO_PRINTER;
     else if (!labelPrinterViaBridge(c.model) && !bleEnabled()) result = LP_BLE_OFF;
     else {
-      // What the scan left in the globals, as the backend named it.
-      SpoolLabelData spool{};
       spool.id = sm_id;
       snprintf(spool.name, sizeof(spool.name), "%s", sm_filament_name);
       snprintf(spool.vendor, sizeof(spool.vendor), "%s", sm_vendor_g);
@@ -306,17 +356,28 @@ void handlePrinterDeferredActions() {
       snprintf(spool.material, sizeof(spool.material), "%s",
                sm_material_global[0] ? sm_material_global : g_tag.material);
       snprintf(spool.color, sizeof(spool.color), "%s", sm_color_global);
-      labelDateFor(sm_id, &spool);
+      // For a label with room: what stays true of the spool.
+      spool.net_g = sm_total > 0 ? (int)(sm_total + 0.5f) : 0;
+      spool.spool_g = sm_spool_weight > 0 ? (int)(sm_spool_weight + 0.5f) : 0;
+      snprintf(spool.article, sizeof(spool.article), "%s", sm_article_nr);
+      labelFactsFor(sm_id, &spool);
       printCardShow();
+      // The bridge's loaded roll decides the size, where it keeps rolls.
+      result = labelPrinterPrepare(&c, printCardTick);
+    }
+    if (result == LP_OK) {
       LabelRaster raster{};
       // The label in the layout arranged on the phone, when filament_to_bambuddy
-      // keeps the same BamBuddy spools; else the scale's own.
+      // keeps the same BamBuddy spools; else the scale's own. Asked for the
+      // roll's size in reading orientation where the bridge has one.
       bool drawn = false;
       if (g_f2b_url[0] && backendIsBamBuddy()) {
         uint8_t* bits = nullptr;
         size_t len = 0;
         uint16_t w = 0, h = 0;
-        if (f2bFetchLabel(sm_id, c.media_width_mm, c.media_length_mm, &bits, &len, &w, &h) == 200)
+        const uint16_t want_w = c.layout_w ? c.layout_w / LABEL_DOTS_PER_MM : c.media_width_mm;
+        const uint16_t want_l = c.layout_w ? c.layout_h / LABEL_DOTS_PER_MM : c.media_length_mm;
+        if (f2bFetchLabel(sm_id, want_w, want_l, &bits, &len, &w, &h) == 200)
           drawn = labelRasterFromBits(c, bits, w, h, &raster);
         if (bits) heap_caps_free(bits);
         if (!drawn) labelRasterFree(&raster);

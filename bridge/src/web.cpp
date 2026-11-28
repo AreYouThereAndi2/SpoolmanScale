@@ -4,21 +4,64 @@
 #include <Update.h>
 #include <WebServer.h>
 #include <WiFi.h>
+#include <errno.h>
+#include <lwip/sockets.h>
+#include <uri/UriBraces.h>
 
+#include "assets_gz.h"
 #include "bridge.h"
+#include "jobs.h"
+#include "keys.h"
+#include "media.h"
 #include "net.h"
 #include "printer.h"
-#include "web_page.h"
 
 // The largest job /api/print takes. The body is streamed to the printer as it
 // arrives, so this is a sanity limit, not a buffer: a 50 x 30 mm label is
 // about 12 kB, a 100 x 150 mm one about 70 kB.
 #define MAX_JOB_BYTES (256 * 1024)
+// /api/print/bitmap: a 2 m receipt at 384 dots is 96 kB.
+#define MAX_BITMAP_BYTES (128 * 1024)
+// A client that takes nothing for this long is dropped (a phone that left
+// the setup access point, a tab that was closed).
+#define SEND_STALL_MS 3000
+#define SEND_PIECE 1436
 
 static WebServer server(80);
 static uint32_t  s_restartAt = 0;
 
-// ---------------------------------------------------------------- helpers
+// ---------------------------------------------------------------- sending
+
+// Writes the body straight to the socket, in pieces of one TCP segment,
+// without blocking: NetworkClient::write() retries a full send buffer ten
+// times a second apart and logs every try, which held the loop for 10 s
+// per write when a phone had gone away. Here a client that takes nothing
+// for SEND_STALL_MS is closed instead.
+static bool sendRaw(const uint8_t* data, size_t len) {
+  NetworkClient& c = server.client();
+  const int fd = c.fd();
+  if (fd < 0) return false;
+  uint32_t last = millis();
+  while (len > 0) {
+    const size_t k = len < SEND_PIECE ? len : SEND_PIECE;
+    const int n = ::send(fd, data, k, MSG_DONTWAIT);
+    if (n > 0) {
+      data += n;
+      len -= n;
+      last = millis();
+      continue;
+    }
+    if (n < 0 && errno != EAGAIN && errno != EWOULDBLOCK) break;
+    if (millis() - last > SEND_STALL_MS) break;
+    delay(5);
+  }
+  if (len > 0) {
+    logLine("HTTP: client %s stopped taking data, closed", c.remoteIP().toString().c_str());
+    c.stop();
+    return false;
+  }
+  return true;
+}
 
 // Every answer carries this: the scale and the filament_to_bambuddy page call
 // from other origins, and a browser would otherwise hide the answer from them.
@@ -26,12 +69,50 @@ static void cors() {
   server.sendHeader("Access-Control-Allow-Origin", "*");
 }
 
-static void sendJson(int code, const JsonDocument& doc) {
-  String out;
-  serializeJson(doc, out);
+// Status line and headers through WebServer (small), the body through
+// sendRaw().
+static void beginBody(int code, const char* type, size_t len, bool gzip) {
   cors();
-  server.sendHeader("Cache-Control", "no-store");
-  server.send(code, "application/json", out);
+  server.sendHeader("Cache-Control", gzip ? "max-age=300" : "no-store");
+  if (gzip) server.sendHeader("Content-Encoding", "gzip");
+  server.setContentLength(len);
+  server.send(code, type, "");
+}
+
+static void sendBody(int code, const char* type, const uint8_t* data, size_t len, bool gzip) {
+  beginBody(code, type, len, gzip);
+  sendRaw(data, len);
+}
+
+// Collects output in 512 byte pieces for sendRaw(): JSON is written
+// straight out, never built as one String (the heap has no large blocks).
+class RawPrint : public Print {
+ public:
+  size_t write(uint8_t c) override { return write(&c, 1); }
+  size_t write(const uint8_t* d, size_t n) override {
+    for (size_t i = 0; i < n; i++) {
+      _buf[_n++] = d[i];
+      if (_n == sizeof(_buf)) flush();
+    }
+    return n;
+  }
+  void flush() override {
+    if (_n && _ok) _ok = sendRaw(_buf, _n);
+    _n = 0;
+  }
+  bool ok() const { return _ok; }
+
+ private:
+  uint8_t _buf[512];
+  size_t _n = 0;
+  bool _ok = true;
+};
+
+static void sendJson(int code, const JsonDocument& doc) {
+  beginBody(code, "application/json", measureJson(doc), false);
+  RawPrint out;
+  serializeJson(doc, out);
+  out.flush();
 }
 
 static void sendError(int code, const char* error) {
@@ -47,20 +128,16 @@ static void sendOk() {
   sendJson(200, doc);
 }
 
-// Compares in constant time, so the answer time does not tell how many
-// leading characters of a guess were right.
-static bool keyOk() {
-  if (cfg.apiKey.isEmpty()) return true;
-  const String got = server.header("X-Api-Key");
-  if (got.length() != cfg.apiKey.length()) return false;
-  uint8_t diff = 0;
-  for (size_t i = 0; i < got.length(); i++) diff |= (uint8_t)(got[i] ^ cfg.apiKey[i]);
-  return diff == 0;
+// ---------------------------------------------------------------- auth
+
+static int authCode(uint8_t scope) {
+  return keysCheck(server.header("X-Api-Key"), scope);
 }
 
-static bool requireKey() {
-  if (keyOk()) return true;
-  sendError(401, "api key");
+static bool require(uint8_t scope) {
+  const int c = authCode(scope);
+  if (c == 0) return true;
+  sendError(c, c == 401 ? "api key" : "scope");
   return false;
 }
 
@@ -74,7 +151,11 @@ static bool parseBody(JsonDocument& doc) {
 
 static void sendJobResult(const JobResult& r) {
   if (r.status != JOB_OK) {
-    sendError(jobHttpStatus(r.status), jobErrorText(r.status));
+    JsonDocument doc;
+    doc["ok"] = false;
+    doc["error"] = jobErrorText(r.status);
+    if (r.status == JOB_NOT_READY) doc["printer_status"] = printerLastStatus();
+    sendJson(jobHttpStatus(r.status), doc);
     return;
   }
   JsonDocument doc;
@@ -84,6 +165,30 @@ static void sendJobResult(const JobResult& r) {
   sendJson(200, doc);
 }
 
+// 404 "unknown media" / 409 "media mismatch" with the ids.
+static void sendMediaError(int code, const String& requested) {
+  JsonDocument doc;
+  doc["ok"] = false;
+  doc["error"] = code == 404 ? "unknown media" : "media mismatch";
+  doc["loaded"] = mediaLoadedId();
+  doc["requested"] = requested;
+  sendJson(code, doc);
+}
+
+static void sendReply(const JobReply& r, const MediaProfile& m, const String& requested) {
+  if (r.code == 409 && !strcmp(r.error, "media mismatch")) {
+    sendMediaError(409, requested);
+    return;
+  }
+  JsonDocument doc;
+  jobReplyJson(r, m, doc.to<JsonObject>());
+  sendJson(r.code, doc);
+}
+
+static String localIp() {
+  return netConnected() ? netIp() : WiFi.softAPIP().toString();
+}
+
 // ---------------------------------------------------------------- status
 
 static void handleStatus() {
@@ -91,13 +196,25 @@ static void handleStatus() {
   doc["ok"] = true;
   doc["name"] = BRIDGE_NAME;
   doc["version"] = BRIDGE_VERSION;
+  doc["api"] = BRIDGE_API;
   printerStatusJson(doc["printer"].to<JsonObject>());
   doc["busy"] = printerBusy();
   doc["jobs"] = printerJobCount();
   if (!printerLastJobJson(doc["last"].to<JsonObject>())) doc["last"] = nullptr;
+  MediaProfile m;
+  mediaLoaded(&m);
+  const MediaGeom g = mediaGeomOf(m);
+  JsonObject mo = doc["media"].to<JsonObject>();
+  mo["loaded"] = m.id;
+  mo["name"] = m.name;
+  mo["kind"] = m.kind == MEDIA_LABEL ? "label" : "continuous";
+  mo["layout_w_dots"] = g.layout_w;
+  if (m.kind == MEDIA_LABEL) mo["layout_h_dots"] = g.layout_h;
+  else mo["layout_h_dots"] = nullptr;
+  doc["keys"] = keysCount();
   // Beyond the spec, for the page: what it shows and fills in.
   doc["hostname"] = cfg.hostname;
-  doc["auth"] = !cfg.apiKey.isEmpty();
+  doc["auth"] = keysCount() > 0;
   doc["uptime"] = millis() / 1000;
   JsonObject w = doc["wifi"].to<JsonObject>();
   w["ssid"] = netSsid();
@@ -106,10 +223,11 @@ static void handleStatus() {
   w["ap"] = netPortalActive();
   w["ap_name"] = netPortalActive() ? netApName() : String("");
   doc["heap"] = ESP.getFreeHeap();
+  doc["heap_largest"] = ESP.getMaxAllocHeap();
   sendJson(200, doc);
 }
 
-// ---------------------------------------------------------------- print
+// ---------------------------------------------------------------- raw TSPL
 
 // The body of /api/print is not collected: WebServer hands it over in pieces
 // of up to 1436 bytes (its "raw" mode for bodies that are not forms), and each
@@ -134,9 +252,10 @@ static void printBody() {
       s_raw.started = true;
       const int len = server.clientContentLength();
       logLine("HTTP: print job, %d bytes from %s", len, server.client().remoteIP().toString().c_str());
-      if (!keyOk()) {
-        s_raw.code = 401;
-        s_raw.error = "api key";
+      const int auth = authCode(SCOPE_PRINT);
+      if (auth) {
+        s_raw.code = auth;
+        s_raw.error = auth == 401 ? "api key" : "scope";
       } else if (len <= 0) {
         s_raw.code = 400;
         s_raw.error = "empty";
@@ -144,7 +263,9 @@ static void printBody() {
         s_raw.code = 413;
         s_raw.error = "too large";
       } else {
-        const JobStatus st = jobBegin();
+        MediaProfile m;
+        mediaLoaded(&m);
+        const JobStatus st = jobBegin(m.handshake);
         if (st == JOB_OK) {
           s_raw.active = true;
         } else {
@@ -181,7 +302,7 @@ static void printBody() {
 static void handlePrint() {
   if (!s_raw.started) {
     // No Content-Length (chunked) or a form: nothing came through raw mode.
-    if (requireKey()) sendError(400, "empty");
+    if (require(SCOPE_PRINT)) sendError(400, "empty");
     return;
   }
   s_raw.started = false;
@@ -192,18 +313,427 @@ static void handlePrint() {
   }
 }
 
+// ---------------------------------------------------------------- bitmap
+
+// Errors found before the body is taken; the body is then read and dropped.
+struct PreCheck {
+  bool        started = false;
+  int         code = 0;
+  const char* error = "";
+  String      requested;
+  MediaProfile m;
+};
+static PreCheck s_pre;
+
+// Auth and media for a print request with a body. False with s_pre set when
+// it may not go ahead.
+static bool preCheck(bool mediaFromQuery) {
+  s_pre = PreCheck();
+  s_pre.started = true;
+  const int auth = authCode(SCOPE_PRINT);
+  if (auth) {
+    s_pre.code = auth;
+    s_pre.error = auth == 401 ? "api key" : "scope";
+    return false;
+  }
+  if (mediaFromQuery) {
+    s_pre.requested = server.arg("media");
+    const int mc = jobMedia(s_pre.requested, &s_pre.m);
+    if (mc) {
+      s_pre.code = mc;
+      s_pre.error = mc == 404 ? "unknown media" : "media mismatch";
+      return false;
+    }
+  }
+  return true;
+}
+
+static void sendPreError() {
+  if (s_pre.code == 404 || s_pre.code == 409) {
+    if (!strcmp(s_pre.error, "unknown media") || !strcmp(s_pre.error, "media mismatch")) {
+      sendMediaError(s_pre.code, s_pre.requested);
+      return;
+    }
+  }
+  sendError(s_pre.code, s_pre.error);
+}
+
+static void bitmapBody() {
+  if (!server.hasRaw()) return;
+  HTTPRaw& raw = server.raw();
+  switch (raw.status) {
+    case RAW_START: {
+      if (!preCheck(true)) break;
+      const int len = server.clientContentLength();
+      const int copies = server.hasArg("copies") ? server.arg("copies").toInt() : 1;
+      const int rw = server.header("X-Width").toInt();
+      const int rh = server.header("X-Height").toInt();
+      logLine("HTTP: bitmap, %d bytes, media %s, %d cop%s", len, s_pre.m.id, copies, copies == 1 ? "y" : "ies");
+      if (len <= 0) {
+        s_pre.code = 400;
+        s_pre.error = "empty";
+      } else if (len > MAX_BITMAP_BYTES) {
+        s_pre.code = 413;
+        s_pre.error = "too large";
+      } else if (copies < 1 || copies > 20) {
+        s_pre.code = 400;
+        s_pre.error = "copies";
+      } else if ((rw > 0) != (rh > 0)) {
+        s_pre.code = 400;
+        s_pre.error = "bad size";
+      } else {
+        bitmapStart(s_pre.m, copies, rw, rh, len);
+      }
+      break;
+    }
+    case RAW_WRITE:
+      if (s_pre.code == 0) bitmapData(raw.buf, raw.currentSize);
+      break;
+    case RAW_END:
+      if (s_pre.code == 0) bitmapEnd();
+      break;
+    case RAW_ABORTED:
+      if (s_pre.code == 0) bitmapAbort();
+      s_pre.started = false;
+      break;
+  }
+}
+
+static void handleBitmap() {
+  if (!s_pre.started) {
+    if (require(SCOPE_PRINT)) sendError(400, "empty");
+    return;
+  }
+  s_pre.started = false;
+  if (s_pre.code) {
+    sendPreError();
+    return;
+  }
+  sendReply(bitmapReply(), s_pre.m, s_pre.requested);
+}
+
+// ---------------------------------------------------------------- document
+
+static void documentBody() {
+  if (!server.hasRaw()) return;
+  HTTPRaw& raw = server.raw();
+  switch (raw.status) {
+    case RAW_START:
+      if (preCheck(false)) docBodyStart(server.clientContentLength());
+      break;
+    case RAW_WRITE:
+      if (s_pre.code == 0) docBodyData(raw.buf, raw.currentSize);
+      break;
+    case RAW_END:
+      if (s_pre.code == 0) docBodyEnd();
+      break;
+    case RAW_ABORTED:
+      if (s_pre.code == 0) docBodyAbort();
+      s_pre.started = false;
+      break;
+  }
+}
+
+// Rows of the preview as PBM, straight to the client.
+class PbmSink : public RowSink {
+ public:
+  explicit PbmSink(int w) : _rb(rowBytes(w)) {}
+  bool row(const uint8_t* bits) override { return _out.write(bits, _rb), _out.ok(); }
+  bool done() {
+    _out.flush();
+    return _out.ok();
+  }
+
+ private:
+  int _rb;
+  RawPrint _out;
+};
+
+static void runDocument(bool preview) {
+  if (!s_pre.started) {
+    if (require(SCOPE_PRINT)) sendError(400, "empty");
+    return;
+  }
+  s_pre.started = false;
+  if (s_pre.code) {
+    sendPreError();
+    return;
+  }
+  if (docBodyReply().code != 200) {
+    const JobReply& r = docBodyReply();
+    sendError(r.code, r.error);
+    return;
+  }
+  MediaProfile m;
+  int w = 0, h = 0;
+  const String requested = server.arg("media");
+  const JobReply prep = docPrepare(requested, &m, &w, &h);
+  if (prep.code != 200) {
+    docFinish();
+    sendReply(prep, m, requested.isEmpty() ? String(m.id) : requested);
+    return;
+  }
+  if (preview) {
+    char hdr[24];
+    const int hl = pbmWriteHeader(hdr, w, h);
+    server.sendHeader("X-Media", m.id);
+    beginBody(200, "image/x-portable-bitmap", (size_t)hl + (size_t)rowBytes(w) * h, false);
+    if (sendRaw((const uint8_t*)hdr, hl)) {
+      PbmSink sink(w);
+      if (!docPreview(sink) || !sink.done()) logLine("HTTP: preview cut short");
+    }
+    docFinish();
+    return;
+  }
+  const JobReply r = docPrint();
+  docFinish();
+  sendReply(r, m, requested);
+}
+
+static void handleDocument() {
+  runDocument(server.arg("preview") == "1" || server.arg("preview") == "true");
+}
+
+static void handlePreview() {
+  runDocument(true);
+}
+
+// ---------------------------------------------------------------- test
+
 static void handleTest() {
-  if (!requireKey()) return;
-  const String ip = netConnected() ? netIp() : WiFi.softAPIP().toString();
-  const String job = buildTestLabel(ip, cfg.hostname);
-  logLine("HTTP: test label");
-  sendJobResult(printBuffer((const uint8_t*)job.c_str(), job.length()));
+  if (!require(SCOPE_PRINT)) return;
+  const String requested = server.arg("media");
+  MediaProfile m;
+  const int mc = jobMedia(requested, &m);
+  if (mc) {
+    sendMediaError(mc, requested);
+    return;
+  }
+  const String ip = localIp();
+  if (server.arg("text") == "1") {
+    // Debug only: the v0.1.0 label with the printer's TEXT command.
+    const String job = buildTextTestLabel(ip, cfg.hostname);
+    logLine("HTTP: test label (TEXT)");
+    sendJobResult(printBuffer((const uint8_t*)job.c_str(), job.length(), m.handshake));
+    return;
+  }
+  logLine("HTTP: test label for %s", m.id);
+  sendReply(jobTestLabel(m, ip, cfg.hostname), m, requested);
+}
+
+// ---------------------------------------------------------------- media
+
+static void handleMediaList() {
+  if (!require(SCOPE_PRINT)) return;
+  // One profile at a time, measured first, so no large buffer is needed.
+  static const char HEAD1[] = "{\"ok\":true,\"loaded\":\"";
+  static const char HEAD2[] = "\",\"media\":[";
+  static const char TAIL[] = "]}";
+  const char* loaded = mediaLoadedId();
+  size_t len = strlen(HEAD1) + strlen(loaded) + strlen(HEAD2) + strlen(TAIL);
+  MediaProfile p;
+  int count = 0;
+  for (int i = 0; mediaAt(i, &p); i++, count++) {
+    JsonDocument d;
+    mediaToJson(p, d.to<JsonObject>());
+    len += measureJson(d) + (i ? 1 : 0);
+  }
+  beginBody(200, "application/json", len, false);
+  RawPrint out;
+  out.print(HEAD1);
+  out.print(loaded);
+  out.print(HEAD2);
+  for (int i = 0; i < count && mediaAt(i, &p); i++) {
+    JsonDocument d;
+    mediaToJson(p, d.to<JsonObject>());
+    if (i) out.print(',');
+    serializeJson(d, out);
+  }
+  out.print(TAIL);
+  out.flush();
+}
+
+static void sendProfile(int code, const MediaProfile& p) {
+  JsonDocument d;
+  JsonObject o = d.to<JsonObject>();
+  o["ok"] = true;
+  mediaToJson(p, o);
+  sendJson(code, d);
+}
+
+static void sendFieldError(int code, const char* error, const char* field) {
+  JsonDocument doc;
+  doc["ok"] = false;
+  doc["error"] = error;
+  if (field) doc["field"] = field;
+  sendJson(code, doc);
+}
+
+static bool findOr404(const String& id, MediaProfile* p) {
+  if (mediaFind(id.c_str(), p)) return true;
+  sendError(404, "unknown media");
+  return false;
+}
+
+static void handleMediaGet() {
+  if (!require(SCOPE_PRINT)) return;
+  MediaProfile p;
+  if (findOr404(server.pathArg(0), &p)) sendProfile(200, p);
+}
+
+static void handleMediaCreate() {
+  if (!require(SCOPE_ADMIN)) return;
+  JsonDocument doc;
+  if (!parseBody(doc)) return;
+  MediaProfile p;
+  memset(&p, 0, sizeof(p));
+  p.kind = MEDIA_LABEL;
+  p.gap10 = 30;
+  p.density = 10;
+  p.xOffset = -1;
+  p.feed10 = 50;
+  p.handshake = true;
+  if (doc["kind"] == "continuous") p.kind = MEDIA_CONTINUOUS;
+  const char* error = "";
+  const char* field = nullptr;
+  int c = mediaApplyJson(p, doc.as<JsonObjectConst>(), true, &error, &field);
+  if (c) {
+    sendFieldError(c, error, field);
+    return;
+  }
+  c = mediaCreate(p, &error);
+  if (c) {
+    sendError(c, error);
+    return;
+  }
+  sendProfile(201, p);
+}
+
+static void handleMediaUpdate() {
+  if (!require(SCOPE_ADMIN)) return;
+  JsonDocument doc;
+  if (!parseBody(doc)) return;
+  MediaProfile p;
+  if (!findOr404(server.pathArg(0), &p)) return;
+  const char* error = "";
+  const char* field = nullptr;
+  const int c = mediaApplyJson(p, doc.as<JsonObjectConst>(), false, &error, &field);
+  if (c) {
+    sendFieldError(c, error, field);
+    return;
+  }
+  if (!mediaUpdate(p)) {
+    sendError(507, "storage full");
+    return;
+  }
+  logLine("Media: \"%s\" changed", p.id);
+  sendProfile(200, p);
+}
+
+static void handleMediaDelete() {
+  if (!require(SCOPE_ADMIN)) return;
+  const int c = mediaDelete(server.pathArg(0).c_str());
+  if (c == 404) sendError(404, "unknown media");
+  else if (c == 409) sendError(409, "builtin");
+  else sendOk();
+}
+
+static void handleMediaReset() {
+  if (!require(SCOPE_ADMIN)) return;
+  MediaProfile p;
+  const int c = mediaReset(server.pathArg(0).c_str(), &p);
+  if (c == 404) sendError(404, "unknown media");
+  else if (c == 409) sendError(409, "not builtin");
+  else sendProfile(200, p);
+}
+
+static void handleMediaLoaded() {
+  if (!require(SCOPE_ADMIN)) return;
+  JsonDocument doc;
+  if (!parseBody(doc)) return;
+  const char* id = doc["id"] | "";
+  if (!mediaSetLoaded(id)) {
+    sendError(404, "unknown media");
+    return;
+  }
+  JsonDocument out;
+  out["ok"] = true;
+  out["loaded"] = mediaLoadedId();
+  sendJson(200, out);
+}
+
+static void handleMediaCalibrate() {
+  if (!require(SCOPE_ADMIN)) return;
+  const String id = server.pathArg(0);
+  MediaProfile m;
+  if (!mediaFind(id.c_str(), &m)) {
+    sendError(404, "unknown media");
+    return;
+  }
+  if (strcmp(m.id, mediaLoadedId()) != 0) {
+    sendMediaError(409, id);
+    return;
+  }
+  String hex, text;
+  const JobReply r = jobCalibrate(m, &hex, &text);
+  if (r.code != 200) {
+    sendReply(r, m, id);
+    return;
+  }
+  JsonDocument doc;
+  doc["ok"] = true;
+  doc["command"] = "GAPDETECT";
+  doc["reply_hex"] = hex;
+  doc["reply_text"] = text;
+  sendJson(200, doc);
+}
+
+// ---------------------------------------------------------------- keys
+
+static void handleKeysList() {
+  if (!require(SCOPE_ADMIN)) return;
+  JsonDocument doc;
+  doc["ok"] = true;
+  keysListJson(doc["keys"].to<JsonArray>());
+  sendJson(200, doc);
+}
+
+static void handleKeysCreate() {
+  if (!require(SCOPE_ADMIN)) return;
+  JsonDocument in;
+  if (!parseBody(in)) return;
+  JsonDocument out;
+  out["ok"] = true;
+  const char* error = "";
+  const int c = keysCreate(in.as<JsonObjectConst>(), out.as<JsonObject>(), &error);
+  if (c) sendError(c, error);
+  else sendJson(201, out);
+}
+
+static void handleKeysUpdate() {
+  if (!require(SCOPE_ADMIN)) return;
+  JsonDocument in;
+  if (!parseBody(in)) return;
+  JsonDocument out;
+  out["ok"] = true;
+  const char* error = "";
+  const int c = keysUpdate(server.pathArg(0).c_str(), in.as<JsonObjectConst>(), out.as<JsonObject>(), &error);
+  if (c) sendError(c, error);
+  else sendJson(200, out);
+}
+
+static void handleKeysDelete() {
+  if (!require(SCOPE_ADMIN)) return;
+  const char* error = "";
+  const int c = keysDelete(server.pathArg(0).c_str(), &error);
+  if (c) sendError(c, error);
+  else sendOk();
 }
 
 // ---------------------------------------------------------------- printer
 
 static void handleScan() {
-  if (!requireKey()) return;
+  if (!require(SCOPE_ADMIN)) return;
   JsonDocument doc;
   doc["ok"] = true;
   if (!printerScan(doc["devices"].to<JsonArray>())) {
@@ -214,7 +744,7 @@ static void handleScan() {
 }
 
 static void handlePrinter() {
-  if (!requireKey()) return;
+  if (!require(SCOPE_ADMIN)) return;
   JsonDocument doc;
   if (!parseBody(doc)) return;
   if (!doc["address"].is<const char*>()) {
@@ -249,19 +779,10 @@ static void handlePrinter() {
 // ---------------------------------------------------------------- settings
 
 static void handleSettings() {
-  if (!requireKey()) return;
+  if (!require(SCOPE_ADMIN)) return;
   JsonDocument doc;
   if (!parseBody(doc)) return;
-  String key = cfg.apiKey;
   String host = cfg.hostname;
-  if (doc["api_key"].is<const char*>()) {
-    key = doc["api_key"].as<String>();
-    key.trim();
-    if (key.length() > 64) {
-      sendError(400, "api_key");
-      return;
-    }
-  }
   if (doc["hostname"].is<const char*>()) {
     host = doc["hostname"].as<String>();
     host.trim();
@@ -271,10 +792,23 @@ static void handleSettings() {
       return;
     }
   }
+  if (doc["api_key"].is<const char*>()) {
+    // v0.1.0's single key: now the admin key "Standard".
+    String key = doc["api_key"].as<String>();
+    key.trim();
+    if (key.length() > 64) {
+      sendError(400, "api_key");
+      return;
+    }
+    const int c = keysSetLegacy(key);
+    if (c) {
+      sendError(c, c == 409 && !key.isEmpty() ? "too many" : "last admin key");
+      return;
+    }
+    logLine("Settings: API key \"Standard\" %s", key.isEmpty() ? "removed" : "set");
+  }
   const bool hostChanged = host != cfg.hostname;
-  const bool keyChanged = key != cfg.apiKey;
-  configSaveSettings(key, host);
-  if (keyChanged) logLine("Settings: API key %s", key.isEmpty() ? "removed" : "set");
+  if (hostChanged) configSaveHostname(host);
   // Answered first: the new mDNS name takes a moment, the page is waiting.
   sendOk();
   if (hostChanged) {
@@ -284,7 +818,7 @@ static void handleSettings() {
 }
 
 static void handleWifiScan() {
-  if (!requireKey()) return;
+  if (!require(SCOPE_ADMIN)) return;
   JsonDocument doc;
   doc["ok"] = true;
   netScanJson(doc["networks"].to<JsonArray>());
@@ -292,7 +826,7 @@ static void handleWifiScan() {
 }
 
 static void handleWifi() {
-  if (!requireKey()) return;
+  if (!require(SCOPE_ADMIN)) return;
   JsonDocument doc;
   if (!parseBody(doc)) return;
   const String ssid = doc["ssid"] | "";
@@ -310,6 +844,7 @@ static void handleWifi() {
 
 static bool   s_updAllowed = false;
 static bool   s_updSeen = false;
+static int    s_updAuth = 0;
 static String s_updError;
 
 static void updateBody() {
@@ -320,7 +855,8 @@ static void updateBody() {
     case UPLOAD_FILE_START:
       s_updSeen = true;
       s_updError = "";
-      s_updAllowed = keyOk();
+      s_updAuth = authCode(SCOPE_ADMIN);
+      s_updAllowed = s_updAuth == 0;
       if (!s_updAllowed) return;
       logLine("Update: %s", up.filename.c_str());
       if (!Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH)) s_updError = Update.errorString();
@@ -351,11 +887,11 @@ static void handleUpdate() {
   const bool seen = s_updSeen;
   s_updSeen = false;
   if (!seen) {
-    if (requireKey()) sendError(400, "no file");
+    if (require(SCOPE_ADMIN)) sendError(400, "no file");
     return;
   }
   if (!s_updAllowed) {
-    sendError(401, "api key");
+    sendError(s_updAuth, s_updAuth == 401 ? "api key" : "scope");
     return;
   }
   if (!s_updError.isEmpty()) {
@@ -376,8 +912,8 @@ static void handleNotFound() {
     // X-Api-Key. Chrome also asks before a public page reaches into the LAN
     // (Private Network Access); the extra header says yes to that.
     cors();
-    server.sendHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    server.sendHeader("Access-Control-Allow-Headers", "Content-Type, X-Api-Key");
+    server.sendHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    server.sendHeader("Access-Control-Allow-Headers", "Content-Type, X-Api-Key, X-Width, X-Height");
     server.sendHeader("Access-Control-Max-Age", "600");
     if (server.header("Access-Control-Request-Private-Network") == "true") {
       server.sendHeader("Access-Control-Allow-Private-Network", "true");
@@ -404,18 +940,43 @@ static void handleNotFound() {
 }
 
 static void handleRoot() {
-  server.sendHeader("Cache-Control", "no-store");
-  server.send_P(200, "text/html; charset=utf-8", WEB_PAGE, sizeof(WEB_PAGE) - 1);
+  sendBody(200, "text/html; charset=utf-8", WEB_PAGE_GZ, sizeof(WEB_PAGE_GZ), true);
+}
+
+static void handleApiPage() {
+  sendBody(200, "text/html; charset=utf-8", API_PAGE_GZ, sizeof(API_PAGE_GZ), true);
+}
+
+static void handleOpenApi() {
+  sendBody(200, "application/yaml; charset=utf-8", OPENAPI_GZ, sizeof(OPENAPI_GZ), true);
 }
 
 void webBegin() {
-  static const char* headers[] = { "X-Api-Key", "Access-Control-Request-Private-Network" };
+  static const char* headers[] = { "X-Api-Key", "Access-Control-Request-Private-Network", "X-Width", "X-Height" };
   server.collectHeaders(headers, sizeof(headers) / sizeof(headers[0]));
   server.on("/", HTTP_GET, handleRoot);
   server.on("/favicon.ico", HTTP_GET, []() { server.send(204); });
+  server.on("/api", HTTP_GET, handleApiPage);
+  server.on("/api/", HTTP_GET, handleApiPage);
+  server.on("/api/openapi.yaml", HTTP_GET, handleOpenApi);
   server.on("/api/status", HTTP_GET, handleStatus);
   server.on("/api/print", HTTP_POST, handlePrint, printBody);
+  server.on("/api/print/bitmap", HTTP_POST, handleBitmap, bitmapBody);
+  server.on("/api/print/document", HTTP_POST, handleDocument, documentBody);
+  server.on("/api/preview/document", HTTP_POST, handlePreview, documentBody);
   server.on("/api/test", HTTP_POST, handleTest);
+  server.on("/api/media", HTTP_GET, handleMediaList);
+  server.on("/api/media", HTTP_POST, handleMediaCreate);
+  server.on("/api/media/loaded", HTTP_POST, handleMediaLoaded);
+  server.on(UriBraces("/api/media/{}/reset"), HTTP_POST, handleMediaReset);
+  server.on(UriBraces("/api/media/{}/calibrate"), HTTP_POST, handleMediaCalibrate);
+  server.on(UriBraces("/api/media/{}"), HTTP_GET, handleMediaGet);
+  server.on(UriBraces("/api/media/{}"), HTTP_PUT, handleMediaUpdate);
+  server.on(UriBraces("/api/media/{}"), HTTP_DELETE, handleMediaDelete);
+  server.on("/api/keys", HTTP_GET, handleKeysList);
+  server.on("/api/keys", HTTP_POST, handleKeysCreate);
+  server.on(UriBraces("/api/keys/{}"), HTTP_PUT, handleKeysUpdate);
+  server.on(UriBraces("/api/keys/{}"), HTTP_DELETE, handleKeysDelete);
   server.on("/api/scan", HTTP_GET, handleScan);
   server.on("/api/printer", HTTP_POST, handlePrinter);
   server.on("/api/settings", HTTP_POST, handleSettings);

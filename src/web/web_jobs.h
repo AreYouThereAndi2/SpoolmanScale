@@ -36,7 +36,9 @@ enum WebJobKind : uint8_t {
   WJ_GH_LIST,     // the last few releases, for the version picker, TLS
   WJ_BAMBU_CATALOG, // BambuStudio's colour table, TLS, converted and stored
   WJ_NET_PROBE,    // timing requests to the backend, see web_net_probe.h
-  WJ_BRIDGE_STATUS // GET /api/status of the print bridge, 4 s; arg "host\nkey"
+  WJ_BRIDGE_STATUS, // GET /api/status of the print bridge, and its rolls from
+                    // v0.2.0 on, 4 s each; arg "host\nkey"
+  WJ_BRIDGE_LOADED  // POST /api/media/loaded, then the rolls; arg "host\nkey\nid"
 };
 
 enum WebJobState : uint8_t {
@@ -71,6 +73,7 @@ const WebJobResult& webJobResult();
 void webJobTake();
 
 // What the print bridge said, valid while a WJ_BRIDGE_STATUS result is DONE.
+// For WJ_BRIDGE_LOADED the result's code is the answer to the load.
 struct PrintBridgeStatus;
 const PrintBridgeStatus& webJobBridgeStatus();
 

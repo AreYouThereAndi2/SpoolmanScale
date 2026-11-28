@@ -1,0 +1,829 @@
+openapi: 3.1.0
+info:
+  title: Druckbrücke (print bridge)
+  version: 0.2.0
+  summary: WLAN to Bluetooth Classic bridge for the TYPONOS PM240 label printer.
+  description: |
+    ESP32 firmware that takes print jobs over HTTP (and raw TSPL on TCP port 9100)
+    and sends them to a TYPONOS PM240 (TSPL, 203 dpi, 384-dot head = 48 mm)
+    over Bluetooth Classic SPP.
+
+    All sizes in dots are at 203 dpi (8 dots per mm). Images are 1-bit, MSB first,
+    1 = black, rows padded to whole bytes, in READING orientation; the bridge
+    turns them for the loaded roll ("media profile").
+
+    Authentication: header `X-Api-Key`. Scopes: `print` (status, reading media,
+    every print endpoint) and `admin` (everything). While no key exists the
+    bridge is open. `GET /api/status`, `GET /api` and `GET /api/openapi.yaml`
+    are always open.
+
+    Every answer carries `Access-Control-Allow-Origin: *`. JSON errors look like
+    `{"ok": false, "error": "<short text>"}`, sometimes with more fields.
+
+    German documentation with examples: docs/druckbruecke-api.md in the repository.
+  license:
+    name: see repository
+    url: https://github.com/AreYouThereAndi2/SpoolmanScale
+servers:
+  - url: http://printbridge.local
+    description: default mDNS name (changeable in the settings)
+security:
+  - apiKey: []
+  - {}
+tags:
+  - name: status
+  - name: print
+  - name: media
+  - name: keys
+  - name: device
+paths:
+  /api:
+    get:
+      tags: [status]
+      summary: Short HTML overview with links to the documentation
+      security: []
+      responses:
+        '200':
+          description: HTML page (gzip encoded)
+          content:
+            text/html: {}
+  /api/openapi.yaml:
+    get:
+      tags: [status]
+      summary: This document
+      description: 'Always sent with `Content-Encoding: gzip` (use `curl --compressed`).'
+      security: []
+      responses:
+        '200':
+          description: OpenAPI 3.1 YAML
+          content:
+            application/yaml: {}
+  /api/status:
+    get:
+      tags: [status]
+      summary: State of bridge, printer and loaded roll
+      security: []
+      responses:
+        '200':
+          description: Status
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Status'}
+  /api/print:
+    post:
+      tags: [print]
+      summary: Raw TSPL job (as in v0.1.0)
+      description: |
+        The body is passed to the printer unchanged while it arrives. Needs
+        `Content-Length` (no chunked encoding), at most 256 KiB. The handshake
+        setting of the loaded roll applies.
+      x-scope: print
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        '200': {$ref: '#/components/responses/Printed'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '412': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '502': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /api/print/bitmap:
+    post:
+      tags: [print]
+      summary: Print a 1-bit image on the loaded roll
+      description: |
+        Body: PBM P4 (detected by the `P4` magic) or raw rows with the headers
+        `X-Width` and `X-Height` (dots). Reading orientation, 1 = black, MSB
+        first, rows padded to whole bytes. At most 128 KiB.
+
+        Label roll: the image may be at most layout_w x layout_h; smaller images
+        are centered. The bridge turns it per the profile's rotation.
+        Continuous roll: at most layout_w wide, the label is as long as the image
+        (max 16000 rows = 2 m); smaller images sit at the left. Long images are
+        sent as pages of 800 rows (100 mm); `copies` > 1 then needs an image of
+        at most 800 rows (else 400 `copies`).
+      x-scope: print
+      parameters:
+        - $ref: '#/components/parameters/Media'
+        - $ref: '#/components/parameters/Copies'
+        - name: X-Width
+          in: header
+          schema: {type: integer, minimum: 1}
+          description: Width in dots for raw bodies (with X-Height).
+        - name: X-Height
+          in: header
+          schema: {type: integer, minimum: 1}
+      requestBody:
+        required: true
+        content:
+          image/x-portable-bitmap:
+            schema: {type: string, format: binary}
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        '200': {$ref: '#/components/responses/PrintedMedia'}
+        '400':
+          description: '`empty`, `not a pbm`, `bad size`, `incomplete`, `copies`, `too large` (with layout_w_dots / layout_h_dots)'
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/MediaError'}
+        '409': {$ref: '#/components/responses/MediaError'}
+        '412': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '502': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /api/print/document:
+    post:
+      tags: [print]
+      summary: Lay out and print a document (text, columns, lines, QR, barcodes, images)
+      description: |
+        The bridge renders the document with its own font (Latin-1 and €, three
+        sizes, bold). Body at most 32 KiB. With `preview=1` the rendered image is
+        returned as PBM instead of being printed.
+      x-scope: print
+      parameters:
+        - name: preview
+          in: query
+          schema: {type: string, enum: ['1', 'true']}
+        - $ref: '#/components/parameters/Media'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Document'}
+      responses:
+        '200':
+          description: Printed (JSON) or, with preview, the PBM
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PrintResult'}
+            image/x-portable-bitmap:
+              schema: {type: string, format: binary}
+        '400':
+          description: '`bad json`, `invalid item` (with detail), `copies`, `does not fit` (with height_dots, layout_w_dots, layout_h_dots), `too large`, `empty`'
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/MediaError'}
+        '409': {$ref: '#/components/responses/MediaError'}
+        '412': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '502': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /api/preview/document:
+    post:
+      tags: [print]
+      summary: Same as /api/print/document?preview=1
+      x-scope: print
+      parameters:
+        - $ref: '#/components/parameters/Media'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Document'}
+      responses:
+        '200':
+          description: The rendered document in reading orientation; header X-Media names the roll
+          content:
+            image/x-portable-bitmap:
+              schema: {type: string, format: binary}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/MediaError'}
+        '409': {$ref: '#/components/responses/MediaError'}
+  /api/test:
+    post:
+      tags: [print]
+      summary: Print the test label for a roll
+      description: Rendered by the bridge as a bitmap with a frame around the layout area. `text=1` sends the old v0.1.0 TEXT label instead (debugging; the PM240 ignores TEXT).
+      x-scope: print
+      parameters:
+        - $ref: '#/components/parameters/Media'
+        - name: text
+          in: query
+          schema: {type: string, enum: ['1']}
+      responses:
+        '200': {$ref: '#/components/responses/PrintedMedia'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/MediaError'}
+        '409': {$ref: '#/components/responses/MediaError'}
+        '412': {$ref: '#/components/responses/Error'}
+        '502': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /api/media:
+    get:
+      tags: [media]
+      summary: All media profiles and the loaded roll
+      x-scope: print
+      responses:
+        '200':
+          description: List
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: {type: boolean}
+                  loaded: {type: string}
+                  media:
+                    type: array
+                    items: {$ref: '#/components/schemas/Media'}
+        '401': {$ref: '#/components/responses/Error'}
+    post:
+      tags: [media]
+      summary: Create a custom profile (at most 16)
+      description: '`name`, `width_mm` and (for labels) `length_mm` are required; `id` is optional (else derived from the name).'
+      x-scope: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MediaInput'}
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MediaAnswer'}
+        '400': {$ref: '#/components/responses/FieldError'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '409':
+          description: '`exists` or `too many`'
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /api/media/loaded:
+    post:
+      tags: [media]
+      summary: Set the loaded roll
+      x-scope: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: {type: string}
+      responses:
+        '200':
+          description: Set
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: {type: boolean}
+                  loaded: {type: string}
+        '404': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /api/media/{id}:
+    parameters:
+      - $ref: '#/components/parameters/MediaId'
+    get:
+      tags: [media]
+      summary: One profile
+      x-scope: print
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MediaAnswer'}
+        '404': {$ref: '#/components/responses/Error'}
+    put:
+      tags: [media]
+      summary: Change a profile (partial)
+      description: Built-ins keep id, name, kind, width_mm and length_mm (sending them unchanged is fine, a different value gives 400 `read-only`).
+      x-scope: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MediaInput'}
+      responses:
+        '200':
+          description: Changed
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MediaAnswer'}
+        '400': {$ref: '#/components/responses/FieldError'}
+        '404': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+    delete:
+      tags: [media]
+      summary: Delete a custom profile
+      description: If it was the loaded roll, the loaded roll becomes typonos-50x30.
+      x-scope: admin
+      responses:
+        '200': {$ref: '#/components/responses/Ok'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409':
+          description: '`builtin`'
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /api/media/{id}/reset:
+    parameters:
+      - $ref: '#/components/parameters/MediaId'
+    post:
+      tags: [media]
+      summary: Reset a built-in profile to its defaults
+      x-scope: admin
+      responses:
+        '200':
+          description: Reset
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MediaAnswer'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409':
+          description: '`not builtin`'
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /api/media/{id}/calibrate:
+    parameters:
+      - $ref: '#/components/parameters/MediaId'
+    post:
+      tags: [media]
+      summary: Gap detection for the loaded label roll
+      description: |
+        Sends `SIZE`, `GAP` and TSPL `GAPDETECT`, then waits up to 8 s for an
+        answer, which is logged and returned. Whether the PM240 supports
+        GAPDETECT is not known. Only for the loaded roll (else 409) and label rolls.
+      x-scope: admin
+      responses:
+        '200':
+          description: Sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: {type: boolean}
+                  command: {type: string, const: GAPDETECT}
+                  reply_hex: {type: string, description: 'What the printer sent back, hex; empty if nothing'}
+                  reply_text: {type: string, description: 'The same as text, non-printable bytes as "."'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/MediaError'}
+        '412': {$ref: '#/components/responses/Error'}
+        '502': {$ref: '#/components/responses/Error'}
+  /api/keys:
+    get:
+      tags: [keys]
+      summary: List API keys (without secrets)
+      x-scope: admin
+      responses:
+        '200':
+          description: Keys
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: {type: boolean}
+                  keys:
+                    type: array
+                    items: {$ref: '#/components/schemas/ApiKey'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+    post:
+      tags: [keys]
+      summary: Create a key (at most 10); the secret is returned only here
+      description: While no admin key exists, the new key must have scope admin (409 `admin key first`).
+      x-scope: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ApiKeyInput'}
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiKey'
+                  - type: object
+                    properties:
+                      ok: {type: boolean}
+                      key: {type: string, description: The secret (32 characters). Shown once.}
+        '400': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /api/keys/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string}
+    put:
+      tags: [keys]
+      summary: Rename a key or change its scopes
+      x-scope: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ApiKeyInput'}
+      responses:
+        '200':
+          description: Changed
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApiKey'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+    delete:
+      tags: [keys]
+      summary: Delete a key
+      description: The last admin key cannot be deleted while other keys exist (409 `last admin key`).
+      x-scope: admin
+      responses:
+        '200': {$ref: '#/components/responses/Ok'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /api/scan:
+    get:
+      tags: [device]
+      summary: Bluetooth inquiry (about 10 s)
+      x-scope: admin
+      responses:
+        '200':
+          description: Devices
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: {type: boolean}
+                  devices:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        address: {type: string}
+                        name: {type: string}
+                        rssi: {type: [integer, 'null']}
+        '409': {$ref: '#/components/responses/Error'}
+  /api/printer:
+    post:
+      tags: [device]
+      summary: Choose (or forget, with address "") the printer
+      x-scope: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [address]
+              properties:
+                address: {type: string, examples: ['80:52:D3:F8:B9:BC']}
+                name: {type: string}
+                pin: {type: string, default: '0000'}
+      responses:
+        '200': {$ref: '#/components/responses/Ok'}
+        '400': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /api/settings:
+    post:
+      tags: [device]
+      summary: Hostname; api_key for v0.1.0 clients
+      description: '`api_key` sets the secret of the admin key "Standard" (created if missing); `""` deletes that key.'
+      x-scope: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                hostname: {type: string, pattern: '^[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$'}
+                api_key: {type: string, maxLength: 64}
+      responses:
+        '200': {$ref: '#/components/responses/Ok'}
+        '400': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /api/wifi/scan:
+    get:
+      tags: [device]
+      summary: Nearby WLAN networks
+      x-scope: admin
+      responses:
+        '200':
+          description: Networks
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: {type: boolean}
+                  networks:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        ssid: {type: string}
+                        rssi: {type: integer}
+                        open: {type: boolean}
+  /api/wifi:
+    post:
+      tags: [device]
+      summary: Store WLAN credentials and connect
+      x-scope: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ssid]
+              properties:
+                ssid: {type: string, maxLength: 32}
+                pass: {type: string, maxLength: 64}
+      responses:
+        '200': {$ref: '#/components/responses/Ok'}
+        '400': {$ref: '#/components/responses/Error'}
+  /update:
+    post:
+      tags: [device]
+      summary: Firmware update (Druckbruecke_app.bin), restarts afterwards
+      x-scope: admin
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                firmware: {type: string, format: binary}
+      responses:
+        '200': {$ref: '#/components/responses/Ok'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+  parameters:
+    Media:
+      name: media
+      in: query
+      description: Profile id; must be the loaded roll (else 409 media mismatch). Default the loaded roll.
+      schema: {type: string, pattern: '^[a-z0-9-]{1,24}$'}
+    Copies:
+      name: copies
+      in: query
+      schema: {type: integer, minimum: 1, maximum: 20, default: 1}
+    MediaId:
+      name: id
+      in: path
+      required: true
+      schema: {type: string, pattern: '^[a-z0-9-]{1,24}$'}
+  responses:
+    Ok:
+      description: Done
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              ok: {type: boolean, const: true}
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    FieldError:
+      description: '`invalid` or `read-only` with the field'
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    MediaError:
+      description: '404 `unknown media` or 409 `media mismatch`'
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/MediaError'}
+    Printed:
+      description: Sent to the printer
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              ok: {type: boolean, const: true}
+              bytes: {type: integer}
+              ms: {type: integer}
+    PrintedMedia:
+      description: Sent to the printer
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/PrintResult'}
+  schemas:
+    Error:
+      type: object
+      required: [ok, error]
+      properties:
+        ok: {type: boolean, const: false}
+        error:
+          type: string
+          description: |
+            Short English text: api key, scope, empty, bad json, busy, no printer,
+            connect failed, write failed, printer not ready, too large, incomplete,
+            not a pbm, bad size, copies, does not fit, invalid item, invalid,
+            read-only, unknown media, media mismatch, exists, too many, builtin,
+            not builtin, last admin key, admin key first, storage full, no memory,
+            scratch, not found, not a label roll ...
+        field: {type: string, description: The offending field (media / keys input)}
+        detail: {type: string, description: 'e.g. "item 3: barcode data"'}
+        layout_w_dots: {type: integer}
+        layout_h_dots: {type: integer}
+        height_dots: {type: integer, description: Height the document needs}
+        printer_status: {type: integer, description: Status byte of the handshake (printer not ready)}
+    MediaError:
+      type: object
+      properties:
+        ok: {type: boolean, const: false}
+        error: {type: string, enum: [unknown media, media mismatch]}
+        loaded: {type: string}
+        requested: {type: string}
+    PrintResult:
+      type: object
+      properties:
+        ok: {type: boolean, const: true}
+        bytes: {type: integer, description: Bytes sent to the printer}
+        ms: {type: integer}
+        media: {type: string}
+        width_dots: {type: integer}
+        height_dots: {type: integer}
+        pages: {type: integer, description: TSPL pages (continuous paper is sent in pages of 100 mm)}
+    Status:
+      type: object
+      properties:
+        ok: {type: boolean}
+        name: {type: string}
+        version: {type: string, examples: ['0.2.0']}
+        api: {type: string, const: '0.2', description: Missing on v0.1.0}
+        printer:
+          type: object
+          properties:
+            address: {type: string}
+            name: {type: string}
+            paired: {type: boolean}
+            connected: {type: boolean}
+            battery: {type: [integer, 'null']}
+        busy: {type: boolean}
+        jobs: {type: integer}
+        last:
+          type: [object, 'null']
+          properties:
+            ok: {type: boolean}
+            bytes: {type: integer}
+            ms: {type: integer}
+            error: {type: string}
+            at: {type: integer}
+        media:
+          type: object
+          properties:
+            loaded: {type: string}
+            name: {type: string}
+            kind: {type: string, enum: [label, continuous]}
+            layout_w_dots: {type: integer}
+            layout_h_dots: {type: [integer, 'null']}
+        keys: {type: integer}
+        hostname: {type: string}
+        auth: {type: boolean}
+        uptime: {type: integer}
+        wifi:
+          type: object
+          properties:
+            ssid: {type: string}
+            ip: {type: string}
+            rssi: {type: integer}
+            ap: {type: boolean}
+            ap_name: {type: string}
+        heap: {type: integer}
+        heap_largest: {type: integer}
+    Media:
+      type: object
+      properties:
+        id: {type: string}
+        name: {type: string, maxLength: 32}
+        kind: {type: string, enum: [label, continuous]}
+        width_mm: {type: number}
+        length_mm: {type: [number, 'null']}
+        gap_mm: {type: [number, 'null']}
+        density: {type: integer, minimum: 0, maximum: 15}
+        speed: {type: [integer, 'null']}
+        rotation: {type: integer, enum: [0, 90, 180, 270]}
+        x_offset_dots: {type: integer}
+        x_offset_auto: {type: boolean}
+        feed_mm: {type: [number, 'null']}
+        handshake: {type: boolean}
+        builtin: {type: boolean}
+        printable_w_dots: {type: integer}
+        printable_h_dots: {type: [integer, 'null']}
+        layout_w_dots: {type: integer}
+        layout_h_dots: {type: [integer, 'null']}
+    MediaAnswer:
+      allOf:
+        - $ref: '#/components/schemas/Media'
+        - type: object
+          properties:
+            ok: {type: boolean}
+    MediaInput:
+      type: object
+      properties:
+        id: {type: string, pattern: '^[a-z0-9-]{1,24}$', description: Create only}
+        name: {type: string, maxLength: 32}
+        kind: {type: string, enum: [label, continuous]}
+        width_mm: {type: number, minimum: 10, maximum: 120}
+        length_mm: {type: number, minimum: 5, maximum: 300}
+        gap_mm: {type: number, minimum: 0, maximum: 20}
+        density: {type: integer, minimum: 0, maximum: 15}
+        speed: {type: [integer, 'null'], minimum: 1, maximum: 15}
+        rotation: {type: integer, enum: [0, 90, 180, 270], description: 'Continuous rolls: 0 or 180'}
+        x_offset_dots: {type: [integer, 'null'], minimum: 0, description: null = centered}
+        feed_mm: {type: number, minimum: 0, maximum: 50}
+        handshake: {type: boolean}
+    ApiKey:
+      type: object
+      properties:
+        id: {type: string}
+        name: {type: string}
+        scopes:
+          type: array
+          items: {type: string, enum: [print, admin]}
+        created: {type: [string, 'null'], format: date-time}
+        last_used: {type: [string, 'null'], format: date-time}
+    ApiKeyInput:
+      type: object
+      properties:
+        name: {type: string, maxLength: 32}
+        scopes:
+          type: array
+          items: {type: string, enum: [print, admin]}
+    Document:
+      type: object
+      required: [items]
+      properties:
+        media: {type: string, description: Must be the loaded roll}
+        copies: {type: integer, minimum: 1, maximum: 20, default: 1}
+        feed_mm: {type: number, minimum: 0, maximum: 50, description: Continuous only; overrides the profile}
+        shrink: {type: boolean, default: false, description: Label only; scale down to fit instead of 400 does not fit}
+        valign: {type: string, enum: [top, middle, bottom], default: top, description: Label only}
+        items:
+          type: array
+          maxItems: 64
+          items: {$ref: '#/components/schemas/Item'}
+    Item:
+      type: object
+      required: [type]
+      properties:
+        type: {type: string, enum: [text, columns, line, feed, qr, barcode, image]}
+        text:
+          description: 'text: the text (UTF-8, \n breaks); barcode: show the digits under the bars'
+          type: [string, boolean]
+        size: {type: integer, enum: [1, 2, 3], default: 1, description: 'Line height 24 / 48 / 72 dots'}
+        bold: {type: boolean, default: false}
+        align: {type: string, enum: [left, center, right]}
+        wrap: {type: boolean, default: true}
+        left: {type: string}
+        right: {type: string}
+        thickness: {type: integer, default: 2, description: line, dots}
+        dashed: {type: boolean, default: false}
+        mm: {type: number, description: feed}
+        dots: {type: integer, description: feed}
+        data: {type: string, description: qr / barcode}
+        size_mm: {type: number, default: 20, description: qr}
+        ecc: {type: string, enum: [L, M, Q, H], default: M}
+        format: {type: string, enum: [code128, ean13], default: code128}
+        height_mm: {type: number, default: 10, description: barcode}
+        module: {type: integer, minimum: 1, maximum: 10, description: barcode module width in dots, default as wide as fits (max 3)}
+        pbm_base64: {type: string, description: image, PBM P4 in Base64}

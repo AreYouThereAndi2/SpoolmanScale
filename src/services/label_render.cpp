@@ -11,6 +11,7 @@
 #include "hardware/sd_logger.h"
 #include "lang.h"
 #include "services/backend.h"
+#include "services/label_layout_rules.h"
 #include "services/text_util.h"
 #include "src/extra/libs/qrcode/qrcodegen.h"
 
@@ -28,9 +29,9 @@ LV_FONT_DECLARE(lv_font_montserrat_ext_14);
 // The label's geometry in dots (203 dpi, 8 dots to the millimetre).
 #define LR_MARGIN_PX       8    // 1 mm: the stock is never cut exactly
 #define LR_GAP_PX          4    // between the blocks
-// The blocks grow with the roll. 40 x 30 is the base; from LR_TALL_PX in
-// both directions the band, the fonts and the fact lines take the larger sizes.
-#define LR_TALL_PX       300
+// The blocks grow with the roll. 40 x 30 is the base; from LABEL_TALL_PX in
+// both directions, or on a flat label from LABEL_SIDE_TALL_PX up, the band,
+// the fonts and the fact lines take the larger sizes (label_layout_rules.h).
 #define LR_BAND_H_PX      30    // the material band on the base size
 #define LR_BAND_H_TALL_PX 40
 #define LR_FACT_LINE_PX   22    // one fact line in the 16 px font
@@ -54,7 +55,10 @@ LV_FONT_DECLARE(lv_font_montserrat_ext_14);
 #define LR_QR_MAX_VERSION 10    // 57 modules: far more than a spool URL needs
 #define LR_QR_GOOD_PX     96    // under this, smaller fact lines buy code size
 #define LR_BLACK_BELOW   128    // brightness under which a canvas pixel prints
-#define LR_MAX_FACTS       4
+// Four on 50 x 30; a larger label shows the optional ones too.
+#define LR_MAX_FACTS       8
+// Between the text column and the code in its own column on a flat label.
+#define LR_SIDE_GAP_PX    12
 // The calibration page's ruler, in dots from the top of the label.
 #define LC_NUM_Y          12    // the numbers' row, and the top of their ticks
 #define LC_NUM_EVERY       4    // a number every 4 mm
@@ -267,18 +271,120 @@ static lv_coord_t drawQr(lv_obj_t* canvas, lv_coord_t x, lv_coord_t y,
   return total;
 }
 
-// The one layout every label uses. The header is the maker, the material
-// and the name from `d`; under it `lines` in small type next to the code, or,
-// with `wrap`, lines[0] as one paragraph wrapped into that column.
+// The header: the maker as large as the width carries, the material white
+// on a black band, the filament's name as the title, all centred in the
+// column at x, w wide. Returns the first row under it.
+static lv_coord_t drawHeader(lv_obj_t* canvas, lv_coord_t x, lv_coord_t y, lv_coord_t w,
+                             const SpoolLabelData& d, bool tall) {
+  const lv_color_t black = lv_color_black();
+  const lv_color_t white = lv_color_white();
+  if (d.vendor[0]) {
+    static const lv_font_t* const base[] = { &lv_font_montserrat_ext_36, &lv_font_montserrat_ext_28, &lv_font_montserrat_ext_24 };
+    // No 44 px on the larger sizes: that one line cost 85 KB of flash.
+    const lv_font_t* f = fitFont(d.vendor, w, base, 3);
+    drawLine(canvas, x, y, w, f, black, LV_TEXT_ALIGN_CENTER, d.vendor);
+    y += f->line_height + LR_GAP_PX;
+  }
+  if (d.material[0]) {
+    const lv_coord_t band_h = tall ? LR_BAND_H_TALL_PX : LR_BAND_H_PX;
+    fillRect(canvas, x, y, w, band_h, black);
+    const lv_font_t* f = tall ? &lv_font_montserrat_ext_28 : &lv_font_montserrat_ext_22;
+    drawLine(canvas, x, y + (band_h - f->line_height) / 2, w, f, white,
+             LV_TEXT_ALIGN_CENTER, d.material);
+    y += band_h + LR_GAP_PX;
+  }
+  if (d.name[0]) {
+    static const lv_font_t* const base[] = { &lv_font_montserrat_ext_28, &lv_font_montserrat_ext_24, &lv_font_montserrat_ext_20 };
+    static const lv_font_t* const big[]  = { &lv_font_montserrat_ext_36, &lv_font_montserrat_ext_28, &lv_font_montserrat_ext_24, &lv_font_montserrat_ext_20 };
+    const lv_font_t* f = tall ? fitFont(d.name, w, big, 4) : fitFont(d.name, w, base, 3);
+    drawLine(canvas, x, y, w, f, black, LV_TEXT_ALIGN_CENTER, d.name);
+    y += f->line_height + LR_GAP_PX;
+  }
+  return y;
+}
+
+// The fact lines a label shows: the ones it always has, and on a label with
+// room (LabelShape.roomy) the optional ones, which go first, last one first,
+// when the room runs out.
+struct FactLines {
+  const char* text[LR_MAX_FACTS];
+  bool optional[LR_MAX_FACTS];
+  int n;
+};
+
+static int optionalCount(const FactLines& f) {
+  int k = 0;
+  for (int i = 0; i < f.n; i++) k += f.optional[i] ? 1 : 0;
+  return k;
+}
+
+static bool dropLastOptional(FactLines* f) {
+  for (int i = f->n - 1; i >= 0; i--) {
+    if (!f->optional[i]) continue;
+    for (int j = i; j + 1 < f->n; j++) {
+      f->text[j] = f->text[j + 1];
+      f->optional[j] = f->optional[j + 1];
+    }
+    f->n--;
+    return true;
+  }
+  return false;
+}
+
+// Where the code goes in the stacked layout and how large it comes out,
+// for `rows` fact lines under a header that ends at facts_top.
+struct StackPlan {
+  lv_coord_t qr;
+  bool beside;
+  const lv_font_t* font;
+  lv_coord_t line;
+};
+
+static StackPlan planStack(lv_coord_t W, lv_coord_t avail_h, int rows, bool tall,
+                           bool portrait) {
+  StackPlan p{};
+  p.font = tall ? &lv_font_montserrat_ext_20 : &lv_font_montserrat_ext_16;
+  p.line = tall ? LR_FACT_LINE_TALL_PX : LR_FACT_LINE_PX;
+  // The code goes where it comes out larger: next to the facts on a wide
+  // label, under them on a tall one, and it takes all the height it gets.
+  // When that leaves it small, the fact lines step down a size first. Where
+  // both come out at the cap, a portrait label puts it under the lines,
+  // which then get the whole width.
+  for (int pass = 0; pass < 2; pass++) {
+    lv_coord_t qr_beside = W - LR_FACTS_MIN_W - LR_GAP_PX;
+    if (qr_beside > avail_h) qr_beside = avail_h;
+    lv_coord_t qr_below = avail_h - rows * p.line - LR_GAP_PX;
+    if (qr_below > W) qr_below = W;
+    if (qr_beside > LR_QR_MAX_PX) qr_beside = LR_QR_MAX_PX;
+    if (qr_below > LR_QR_MAX_PX) qr_below = LR_QR_MAX_PX;
+    p.beside = qr_beside > qr_below || (qr_beside == qr_below && !portrait);
+    p.qr = p.beside ? qr_beside : qr_below;
+    if (p.qr >= LR_QR_GOOD_PX || p.font == &lv_font_montserrat_ext_16) break;
+    p.font = &lv_font_montserrat_ext_16;
+    p.line = LR_FACT_LINE_PX;
+  }
+  return p;
+}
+
+// The one layout every label uses, at the size of the loaded stock or roll
+// (labelPrinterLayout). The header is the maker, the material and the name
+// from `d`; under it the fact lines in small type next to the code, or, with
+// `wrap`, the first line as one paragraph wrapped into that column. On a
+// long flat label (a Dymo 99012 read landscape) the code stands in its own
+// column on the right at full height and everything else beside it.
 static bool renderLabel(const LabelPrinterConfig& printer, const SpoolLabelData& d,
-                        const char* const* lines, int n, bool wrap,
+                        const FactLines& lines_in, bool wrap,
                         const char* qr_text, const char* what, LabelRaster* out) {
   if (!out) return false;
   *out = LabelRaster{};
-  const uint16_t content_w = labelPrinterDotsForMm(printer.media_width_mm);
-  const uint16_t h = labelPrinterDotsForMm(printer.media_length_mm);
-  const uint16_t row_w = labelPrinterRasterWidth(printer.model, printer.media_width_mm);
-  if (!row_w || !h || content_w > row_w) return false;
+  LabelLayout L;
+  if (!labelPrinterLayout(printer, &L)) return false;
+  const uint16_t content_w = L.content_w;
+  const uint16_t h = L.height;
+  const uint16_t row_w = L.row_w;
+  const LabelShape shape = labelShapeFor(content_w, h);
+  FactLines lines = lines_in;
+  if (!shape.roomy) while (dropLastOptional(&lines)) {}
 
   const size_t buf_bytes = LV_CANVAS_BUF_SIZE_TRUE_COLOR(content_w, h);
   void* buf = heap_caps_malloc(buf_bytes, MALLOC_CAP_SPIRAM);
@@ -293,102 +399,106 @@ static bool renderLabel(const LabelPrinterConfig& printer, const SpoolLabelData&
   lv_canvas_fill_bg(canvas, lv_color_white(), LV_OPA_COVER);
 
   const lv_color_t black = lv_color_black();
-  const lv_color_t white = lv_color_white();
   const lv_coord_t M = LR_MARGIN_PX;
   const lv_coord_t W = content_w - 2 * M;
   // The larger sizes need room both ways: a 30 x 40 is tall but narrow, and
   // there the header blocks would eat what the code needs.
-  const bool tall = h >= LR_TALL_PX && content_w >= LR_TALL_PX;
-  lv_coord_t y = M;
-
-  // The maker, as large as the width carries.
-  if (d.vendor[0]) {
-    static const lv_font_t* const base[] = { &lv_font_montserrat_ext_36, &lv_font_montserrat_ext_28, &lv_font_montserrat_ext_24 };
-    // No 44 px on the larger sizes: that one line cost 85 KB of flash.
-    const lv_font_t* f = fitFont(d.vendor, W, base, 3);
-    drawLine(canvas, M, y, W, f, black, LV_TEXT_ALIGN_CENTER, d.vendor);
-    y += f->line_height + LR_GAP_PX;
-  }
-
-  // The material, white on a black band.
-  if (d.material[0]) {
-    const lv_coord_t band_h = tall ? LR_BAND_H_TALL_PX : LR_BAND_H_PX;
-    fillRect(canvas, M, y, W, band_h, black);
-    const lv_font_t* f = tall ? &lv_font_montserrat_ext_28 : &lv_font_montserrat_ext_22;
-    drawLine(canvas, M, y + (band_h - f->line_height) / 2, W, f, white,
-             LV_TEXT_ALIGN_CENTER, d.material);
-    y += band_h + LR_GAP_PX;
-  }
-
-  // The filament's name, the title.
-  if (d.name[0]) {
-    static const lv_font_t* const base[] = { &lv_font_montserrat_ext_28, &lv_font_montserrat_ext_24, &lv_font_montserrat_ext_20 };
-    static const lv_font_t* const big[]  = { &lv_font_montserrat_ext_36, &lv_font_montserrat_ext_28, &lv_font_montserrat_ext_24, &lv_font_montserrat_ext_20 };
-    const lv_font_t* f = tall ? fitFont(d.name, W, big, 4) : fitFont(d.name, W, base, 3);
-    drawLine(canvas, M, y, W, f, black, LV_TEXT_ALIGN_CENTER, d.name);
-    y += f->line_height + LR_GAP_PX;
-  }
-
-  // The code goes where it comes out larger: next to the facts on a wide
-  // label, under them on a tall one, and it takes all the height it gets.
-  // When that leaves it small, the fact lines step down a size first.
-  const lv_coord_t facts_top = y;
-  const lv_coord_t avail_h = h - M - facts_top;
-  const int rows = wrap ? LR_WRAP_ROWS : n;
-  const lv_font_t* fact_font = tall ? &lv_font_montserrat_ext_20 : &lv_font_montserrat_ext_16;
-  lv_coord_t fact_line = tall ? LR_FACT_LINE_TALL_PX : LR_FACT_LINE_PX;
-  lv_coord_t qr = 0;
+  const bool tall = shape.tall;
+  const bool has_qr = qr_text && qr_text[0];
+  lv_coord_t qr = 0, code = 0;
   bool beside = true;
-  for (int pass = 0; pass < 2; pass++) {
-    lv_coord_t qr_beside = W - LR_FACTS_MIN_W - LR_GAP_PX;
-    if (qr_beside > avail_h) qr_beside = avail_h;
-    lv_coord_t qr_below = avail_h - rows * fact_line - LR_GAP_PX;
-    if (qr_below > W) qr_below = W;
-    beside = qr_beside >= qr_below;
-    qr = beside ? qr_beside : qr_below;
+
+  if (shape.side) {
+    // The code first: it takes the height, the rest takes what is left.
+    qr = h - 2 * M;
     if (qr > LR_QR_MAX_PX) qr = LR_QR_MAX_PX;
-    if (qr >= LR_QR_GOOD_PX || fact_font == &lv_font_montserrat_ext_16) break;
-    fact_font = &lv_font_montserrat_ext_16;
-    fact_line = LR_FACT_LINE_PX;
-  }
-  bool with_qr = qr >= LR_QR_MIN_PX && qr_text && qr_text[0];
-  // The code comes out in whole dots per module and is mostly smaller than its
-  // box: the text column reaches to the code, not to the box, which gave a
-  // date line on 40 x 30 the room it was cut short of.
-  const lv_coord_t code = with_qr ? drawQr(nullptr, 0, 0, qr, qr_text) : 0;
-  if (!code) with_qr = false;
-  const lv_coord_t facts_w = (beside && with_qr) ? W - code - LR_GAP_PX : W;
-  lv_coord_t text_h = rows * fact_line;
-  if (wrap && n > 0) {
-    // One size down when the paragraph does not fit the height next to the code.
-    text_h = paragraphHeight(lines[0], fact_font, facts_w);
-    if (text_h > avail_h) {
-      fact_font = &lv_font_montserrat_ext_14;
-      text_h = paragraphHeight(lines[0], fact_font, facts_w);
+    if (qr > W / 3) qr = W / 3;
+    code = has_qr && qr >= LR_QR_MIN_PX ? drawQr(nullptr, 0, 0, qr, qr_text) : 0;
+    const lv_coord_t TW = code ? W - code - LR_SIDE_GAP_PX : W;
+    const lv_coord_t top = drawHeader(canvas, M, M, TW, d, tall);
+    const lv_coord_t avail_h = h - M - top;
+    const lv_font_t* fact_font = tall ? &lv_font_montserrat_ext_20 : &lv_font_montserrat_ext_16;
+    const lv_coord_t fact_line = tall ? LR_FACT_LINE_TALL_PX : LR_FACT_LINE_PX;
+    if (wrap && lines.n > 0) {
+      lv_coord_t text_h = paragraphHeight(lines.text[0], fact_font, TW);
+      if (text_h > avail_h) {
+        fact_font = &lv_font_montserrat_ext_14;
+        text_h = paragraphHeight(lines.text[0], fact_font, TW);
+      }
+      const lv_coord_t py = text_h < avail_h ? top + (avail_h - text_h) / 2 : top;
+      drawParagraph(canvas, M, py, TW, fact_font, lines.text[0]);
+    } else {
+      while (lines.n * fact_line > avail_h && dropLastOptional(&lines)) {}
+      int rows = lines.n;
+      while (rows > 0 && rows * fact_line > avail_h) rows--;
+      const lv_coord_t block = rows * fact_line;
+      const lv_coord_t fy = top + (avail_h - block) / 2;
+      for (int i = 0; i < rows; i++)
+        drawLine(canvas, M, fy + i * fact_line, TW, fact_font, black, LV_TEXT_ALIGN_LEFT,
+                 lines.text[i]);
     }
-    const lv_coord_t py = beside && text_h < avail_h ? facts_top + (avail_h - text_h) / 2 : facts_top;
-    drawParagraph(canvas, M, py, facts_w, fact_font, lines[0]);
+    if (code) drawQr(canvas, content_w - M - code, (h - code) / 2, code, qr_text);
   } else {
-    // Next to the code the lines stand in the middle of the height they share.
-    const lv_coord_t block = n * fact_line;
-    const lv_coord_t fy = beside && block < avail_h ? facts_top + (avail_h - block) / 2 : facts_top;
-    for (int i = 0; i < n; i++)
-      drawLine(canvas, M, fy + i * fact_line, facts_w, fact_font,
-               black, LV_TEXT_ALIGN_LEFT, lines[i]);
-  }
-  if (with_qr) {
-    const lv_coord_t qx = beside ? content_w - M - code : M + (W - code) / 2;
-    const lv_coord_t qy = beside ? facts_top + (avail_h - code) / 2 : facts_top + text_h + LR_GAP_PX;
-    drawQr(canvas, qx, qy, code, qr_text);
+    const lv_coord_t facts_top = drawHeader(canvas, M, M, W, d, tall);
+    const lv_coord_t avail_h = h - M - facts_top;
+    const bool portrait = h > content_w;
+    StackPlan plan = planStack(W, avail_h, wrap ? LR_WRAP_ROWS : lines.n, tall, portrait);
+    if (!wrap && optionalCount(lines)) {
+      // The extra lines never cost the code size it has without them, and
+      // they have to fit.
+      FactLines core = lines;
+      while (dropLastOptional(&core)) {}
+      const StackPlan base = planStack(W, avail_h, core.n, tall, portrait);
+      while ((plan.qr < base.qr || lines.n * plan.line > avail_h) && dropLastOptional(&lines))
+        plan = planStack(W, avail_h, lines.n, tall, portrait);
+    }
+    const int rows = wrap ? LR_WRAP_ROWS : lines.n;
+    qr = plan.qr;
+    beside = plan.beside;
+    const lv_font_t* fact_font = plan.font;
+    const lv_coord_t fact_line = plan.line;
+    bool with_qr = qr >= LR_QR_MIN_PX && has_qr;
+    // The code comes out in whole dots per module and is mostly smaller than its
+    // box: the text column reaches to the code, not to the box, which gave a
+    // date line on 40 x 30 the room it was cut short of.
+    code = with_qr ? drawQr(nullptr, 0, 0, qr, qr_text) : 0;
+    if (!code) with_qr = false;
+    const lv_coord_t facts_w = (beside && with_qr) ? W - code - LR_GAP_PX : W;
+    lv_coord_t text_h = rows * fact_line;
+    if (wrap && lines.n > 0) {
+      // One size down when the paragraph does not fit the height next to the code.
+      text_h = paragraphHeight(lines.text[0], fact_font, facts_w);
+      if (text_h > avail_h) {
+        fact_font = &lv_font_montserrat_ext_14;
+        text_h = paragraphHeight(lines.text[0], fact_font, facts_w);
+      }
+      const lv_coord_t py = beside && text_h < avail_h ? facts_top + (avail_h - text_h) / 2 : facts_top;
+      drawParagraph(canvas, M, py, facts_w, fact_font, lines.text[0]);
+    } else {
+      // Next to the code the lines stand in the middle of the height they share.
+      const lv_coord_t block = lines.n * fact_line;
+      const lv_coord_t fy = beside && block < avail_h ? facts_top + (avail_h - block) / 2 : facts_top;
+      for (int i = 0; i < lines.n; i++)
+        drawLine(canvas, M, fy + i * fact_line, facts_w, fact_font,
+                 black, LV_TEXT_ALIGN_LEFT, lines.text[i]);
+    }
+    if (with_qr) {
+      const lv_coord_t qx = beside ? content_w - M - code : M + (W - code) / 2;
+      const lv_coord_t qy = beside ? facts_top + (avail_h - code) / 2 : facts_top + text_h + LR_GAP_PX;
+      drawQr(canvas, qx, qy, code, qr_text);
+    } else {
+      code = 0;
+    }
   }
 
-  const uint16_t x0 = labelPrinterContentX(printer);
+  const uint16_t x0 = L.x0;
   const bool ok = packCanvas(canvas, content_w, h, row_w, x0, out);
   lv_obj_del(parent);
   heap_caps_free(buf);
-  logSDf("Label: %s %ux%u at dot %u of a %u dot row, qr=%d %s, %s", what,
-         (unsigned)content_w, (unsigned)h, (unsigned)x0, (unsigned)row_w,
-         with_qr ? (int)qr : 0, beside ? "beside" : "below", ok ? "ok" : "failed");
+  logSDf("Label: %s %ux%u at dot %u of a %u dot row, qr=%d %s, %d lines%s, %s", what,
+         (unsigned)content_w, (unsigned)h, (unsigned)x0, (unsigned)row_w, (int)code,
+         shape.side ? "side" : beside ? "beside" : "below", lines.n, tall ? ", large" : "",
+         ok ? "ok" : "failed");
   return ok;
 }
 
@@ -405,17 +515,24 @@ bool labelRenderTest(const LabelPrinterConfig& printer, LabelRaster* out) {
   snprintf(d.name, sizeof(d.name), "%s  %ux%u  %s", labelPrinterProfile(printer.model).name,
            (unsigned)printer.media_width_mm, (unsigned)printer.media_length_mm,
            dash ? dash + 1 : FW_VERSION);
-  const char* lines[] = { T(STR_LBL_TEST_DONATE) };
-  return renderLabel(printer, d, lines, 1, true, "https://" DONATION_URL, "test", out);
+  // The size in effect: the bridge's roll by name, else the stock.
+  if (printer.layout_w)
+    snprintf(d.name, sizeof(d.name), "%s  %ux%u mm  %s", labelPrinterProfile(printer.model).name,
+             (unsigned)(printer.layout_w / LABEL_DOTS_PER_MM),
+             (unsigned)(printer.layout_h / LABEL_DOTS_PER_MM), dash ? dash + 1 : FW_VERSION);
+  FactLines lines{};
+  lines.text[lines.n++] = T(STR_LBL_TEST_DONATE);
+  return renderLabel(printer, d, lines, true, "https://" DONATION_URL, "test", out);
 }
 
 bool labelRenderCalibration(const LabelPrinterConfig& printer, LabelRaster* out) {
   if (!out) return false;
   *out = LabelRaster{};
-  const uint16_t content_w = labelPrinterDotsForMm(printer.media_width_mm);
-  const uint16_t h = labelPrinterDotsForMm(printer.media_length_mm);
-  const uint16_t row_w = labelPrinterRasterWidth(printer.model, printer.media_width_mm);
-  if (!row_w || !h || content_w > row_w) return false;
+  LabelLayout L;
+  if (!labelPrinterLayout(printer, &L)) return false;
+  const uint16_t content_w = L.content_w;
+  const uint16_t h = L.height;
+  const uint16_t row_w = L.row_w;
 
   // The whole row, not just the label: the ruler has to run under the roll
   // wherever it sits.
@@ -498,8 +615,10 @@ bool labelRenderCalibration(const LabelPrinterConfig& printer, LabelRaster* out)
     const char* dash = strrchr(FW_VERSION, '-');
     char info[LABEL_LINE_LEN];
     snprintf(info, sizeof(info), "%s  %ux%u  %s %s%d mm  %s",
-             labelPrinterProfile(printer.model).name, (unsigned)printer.media_width_mm,
-             (unsigned)printer.media_length_mm, T(STR_W_P_CAL_OFFSET), off_mm > 0 ? "+" : "",
+             labelPrinterProfile(printer.model).name,
+             (unsigned)(printer.layout_w ? printer.layout_w / LABEL_DOTS_PER_MM : printer.media_width_mm),
+             (unsigned)(printer.layout_h ? printer.layout_h / LABEL_DOTS_PER_MM : printer.media_length_mm),
+             T(STR_W_P_CAL_OFFSET), off_mm > 0 ? "+" : "",
              off_mm, dash ? dash + 1 : FW_VERSION);
     drawLine(canvas, tx, ly, tw, small, black, LV_TEXT_ALIGN_CENTER, info);
   }
@@ -567,36 +686,70 @@ bool labelRenderSpool(const LabelPrinterConfig& printer, const SpoolLabelData& i
   // What stays true for the spool's whole life: where it is kept, the colour
   // and when it came into use. The rest and the place change, and a label
   // that shows them is wrong a week later (Nikolai, 25.09.2026).
+  // A larger label adds what stays as true: the temperatures to print at,
+  // the filament's net weight, the empty spool's weight for the tare and
+  // the article number, in that order, as far as the room goes.
   char facts[LR_MAX_FACTS][LABEL_LINE_LEN + 16];
-  const char* lines[LR_MAX_FACTS];
+  FactLines lines{};
   int n = 0;
-  snprintf(facts[n++], sizeof(facts[0]), "%s  #%d", backendName(), spool.id);
-  if (spool.color[0])
-    snprintf(facts[n++], sizeof(facts[0]), isHex6(spool.color) ? "%s  #%s" : "%s  %s",
+  auto add = [&](bool optional) {
+    lines.text[lines.n] = facts[n++];
+    lines.optional[lines.n++] = optional;
+  };
+  snprintf(facts[n], sizeof(facts[0]), "%s  #%d", backendName(), spool.id);
+  add(false);
+  if (spool.color[0]) {
+    snprintf(facts[n], sizeof(facts[0]), isHex6(spool.color) ? "%s  #%s" : "%s  %s",
              T(STR_LBL_L_COLOR), spool.color);
-  if (spool.date[0])
-    snprintf(facts[n++], sizeof(facts[0]), "%s  %s",
+    add(false);
+  }
+  if (spool.date[0]) {
+    snprintf(facts[n], sizeof(facts[0]), "%s  %s",
              T(spool.date_first_used ? STR_LBL_L_FIRST : STR_LBL_L_ADDED), spool.date);
-  snprintf(facts[n++], sizeof(facts[0]), "SpoolmanScale");
-  for (int i = 0; i < n; i++) lines[i] = facts[i];
-  return renderLabel(printer, spool, lines, n, false, qr, "spool", out);
+    add(false);
+  }
+  if (spool.nozzle_c > 0) {
+    if (spool.bed_c > 0)
+      snprintf(facts[n], sizeof(facts[0]), "%s %d \xC2\xB0" "C  %s %d \xC2\xB0" "C",
+               T(STR_LBL_L_NOZZLE), spool.nozzle_c, T(STR_LBL_L_BED), spool.bed_c);
+    else
+      snprintf(facts[n], sizeof(facts[0]), "%s %d \xC2\xB0" "C", T(STR_LBL_L_NOZZLE),
+               spool.nozzle_c);
+    add(true);
+  }
+  if (spool.net_g > 0) {
+    snprintf(facts[n], sizeof(facts[0]), "%s  %d g", T(STR_LBL_L_NET), spool.net_g);
+    add(true);
+  }
+  if (spool.spool_g > 0) {
+    snprintf(facts[n], sizeof(facts[0]), "%s  %d g", T(STR_LBL_L_EMPTY), spool.spool_g);
+    add(true);
+  }
+  if (spool.article[0]) {
+    snprintf(facts[n], sizeof(facts[0]), "%s  %s", T(STR_LBL_ARTICLE_NO_SHORT), spool.article);
+    add(true);
+  }
+  snprintf(facts[n], sizeof(facts[0]), "SpoolmanScale");
+  add(false);
+  return renderLabel(printer, spool, lines, false, qr, "spool", out);
 }
 
 bool labelRasterFromBits(const LabelPrinterConfig& printer, const uint8_t* bits,
                          uint16_t w, uint16_t h, LabelRaster* out) {
   if (!out || !bits) return false;
   *out = LabelRaster{};
-  const uint16_t content_w = labelPrinterDotsForMm(printer.media_width_mm);
-  const uint16_t label_h = labelPrinterDotsForMm(printer.media_length_mm);
-  const uint16_t row_w = labelPrinterRasterWidth(printer.model, printer.media_width_mm);
-  if (!row_w || !label_h || content_w > row_w) return false;
+  LabelLayout L;
+  if (!labelPrinterLayout(printer, &L)) return false;
+  const uint16_t content_w = L.content_w;
+  const uint16_t label_h = L.height;
+  const uint16_t row_w = L.row_w;
   const uint16_t cw = w < content_w ? w : content_w;
   const uint16_t ch = h < label_h ? h : label_h;
   const uint16_t row_bytes = (row_w + 7) / 8, src_bytes = (w + 7) / 8;
   const size_t length = size_t(row_bytes) * label_h;
   uint8_t* px = (uint8_t*)heap_caps_calloc(length, 1, MALLOC_CAP_SPIRAM);
   if (!px) { logSD("Label: no PSRAM for the raster"); return false; }
-  const uint16_t x0 = labelPrinterContentX(printer);
+  const uint16_t x0 = L.x0;
   for (uint16_t y = 0; y < ch; y++) {
     const uint8_t* src = bits + size_t(y) * src_bytes;
     uint8_t* row = px + size_t(y) * row_bytes;

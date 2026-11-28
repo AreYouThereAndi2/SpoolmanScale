@@ -52,14 +52,35 @@ static unsigned long        s_done_ms = 0;
 // The handler packs the address and the key into the argument, "host\nkey",
 // so the task reads nothing from the printer config the loop may be writing.
 static PrintBridgeStatus s_bridge{};
+// "host\nkey" or "host\nkey\nid", into its parts.
+static void bridgeArgs(char* host, size_t hn, char* key, size_t kn, char* id, size_t in) {
+  const char* a = s_arg;
+  char* outs[3] = { host, key, id };
+  const size_t sizes[3] = { hn, kn, in };
+  for (int i = 0; i < 3; i++) {
+    const char* nl = strchr(a, '\n');
+    const size_t l = nl ? size_t(nl - a) : strlen(a);
+    const size_t take = l < sizes[i] ? l : sizes[i] - 1;
+    memcpy(outs[i], a, take);
+    outs[i][take] = '\0';
+    a = nl ? nl + 1 : a + l;
+  }
+}
 static void runBridgeStatus() {
-  char host[LP_BRIDGE_HOST_LEN] = "";
-  const char* nl = strchr(s_arg, '\n');
-  const size_t hl = nl ? size_t(nl - s_arg) : strlen(s_arg);
-  snprintf(host, sizeof(host), "%.*s", (int)(hl < sizeof(host) ? hl : sizeof(host) - 1), s_arg);
-  printBridgeStatus(host, nl ? nl + 1 : "", &s_bridge);
+  char host[LP_BRIDGE_HOST_LEN] = "", key[LP_BRIDGE_KEY_LEN] = "", id[PB_MEDIA_ID_LEN] = "";
+  bridgeArgs(host, sizeof(host), key, sizeof(key), id, sizeof(id));
+  printBridgeStatus(host, key, &s_bridge);
+  // The rolls with the check, so the page shows the loaded one and the scale
+  // prints for it. A v0.1.0 bridge says 404 and is kept as one without rolls.
+  if (s_bridge.http == 200) printBridgeFetchMedia(host, key, nullptr);
   s_res.code = s_bridge.http;
   s_res.ok   = s_bridge.reachable;
+}
+static void runBridgeLoaded() {
+  char host[LP_BRIDGE_HOST_LEN] = "", key[LP_BRIDGE_KEY_LEN] = "", id[PB_MEDIA_ID_LEN] = "";
+  bridgeArgs(host, sizeof(host), key, sizeof(key), id, sizeof(id));
+  s_res.code = printBridgeSetLoaded(host, key, id);
+  s_res.ok   = s_res.code == 200;
 }
 const PrintBridgeStatus& webJobBridgeStatus() { return s_bridge; }
 
@@ -177,6 +198,7 @@ static void webJobTask(void* arg) {
     case WJ_BAMBU_CATALOG: runBambuCatalog(); break;
     case WJ_NET_PROBE: netProbeRun(s_arg, s_res.body); s_res.ok = true; break;
     case WJ_BRIDGE_STATUS: runBridgeStatus(); break;
+    case WJ_BRIDGE_LOADED: runBridgeLoaded(); break;
     default: break;
   }
   Serial.printf("[webjob] kind %d done, ok=%d code=%d, stack left %u\n",

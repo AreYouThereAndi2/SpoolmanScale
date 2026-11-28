@@ -8,7 +8,10 @@
 //
 //  The scale draws the label itself, on an LVGL canvas in PSRAM
 //  that nothing ever shows, and packs it into the raster the
-//  printer takes. No server is asked: the data is what the
+//  printer takes. Its size is the loaded stock's, or for a print
+//  bridge with rolls the loaded roll's in reading orientation
+//  (labelPrinterLayout); the layout grows with it, see
+//  services/label_layout_rules.h. No server is asked: the data is what the
 //  scale already knows. The layout is the one FilaMan's
 //  standard label settled on, and it uses the whole label: the
 //  maker's name large at the top, a black band with the
@@ -30,6 +33,12 @@ struct SpoolLabelData {
   char  color[16];                  // hex or a name, whatever the backend gave
   char  date[12];                   // dd.mm.yyyy, empty when the backend has none
   bool  date_first_used;            // the first use; else the day it was added
+  // Shown where the label has room for more than four lines, 0 or empty
+  // where the backend has none.
+  int   nozzle_c, bed_c;            // what the filament prints at
+  int   net_g;                      // the filament's net weight
+  int   spool_g;                    // the empty spool
+  char  article[24];
 };
 
 // The test label for the printer's loaded stock. The raster is allocated in

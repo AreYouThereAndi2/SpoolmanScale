@@ -73,6 +73,19 @@ struct LabelPrinterConfig {
   // switching between the two ways keeps both.
   char     bridge_host[LP_BRIDGE_HOST_LEN];
   char     bridge_key[LP_BRIDGE_KEY_LEN];
+  // The loaded roll of a bridge that keeps rolls (v0.2.0 on), filled by
+  // labelPrinterPrepare() for one print and never stored: the label's size
+  // in reading orientation, in dots, and the roll's id for the job. 0 and
+  // empty otherwise, and then the millimetres above decide.
+  uint16_t layout_w, layout_h;
+  char     media_id[25];
+  bool     media_continuous;
+};
+
+// The label as the renderer draws it: content_w x height dots in reading
+// orientation, starting at dot x0 of a print row of row_w dots.
+struct LabelLayout {
+  uint16_t content_w, height, row_w, x0;
 };
 
 // "Against the wall": beyond any head, clamped to the row's edge when used.
@@ -105,6 +118,10 @@ enum LabelPrintResult : uint8_t {
   LP_BRIDGE_AUTH,         // 401: the API key is wrong or missing
   LP_BRIDGE_BUSY,         // 409: another job is running
   LP_BRIDGE_REFUSED,      // any other answer
+  LP_BRIDGE_MEDIA,        // 409: another roll is loaded on the bridge
+  LP_BRIDGE_SCOPE,        // 403: the key may not print
+  LP_BRIDGE_TOO_LARGE,    // 400: the label is larger than the loaded roll
+  LP_BRIDGE_NO_ROLL,      // the loaded roll is unknown or too small
 };
 
 const LabelPrinterProfile& labelPrinterProfile(LabelPrinterModel model);
@@ -128,6 +145,15 @@ bool labelPrinterForget();
 bool labelPrinterIsDevice(const char* address);
 
 uint16_t labelPrinterDotsForMm(uint16_t mm);
+// The label's size and place in the row: from the loaded roll where
+// labelPrinterPrepare() found one, else from the millimetres and the offset.
+// False when the printer has no usable stock.
+bool labelPrinterLayout(const LabelPrinterConfig& config, LabelLayout* out);
+// Before a print, blocking, from appLoop(): for a bridge model asks the
+// bridge which roll is loaded (unless it was asked less than a minute ago)
+// and puts its layout into config. LP_OK also for a v0.1.0 bridge, which
+// keeps the 50 x 30 TSPL path; an error where the bridge cannot be asked.
+LabelPrintResult labelPrinterPrepare(LabelPrinterConfig* config, BleProgressFn progress);
 // The print row for this model and label width: the head's base width or
 // the label, whichever is wider, rounded up to whole bytes, capped at the head.
 uint16_t labelPrinterRasterWidth(LabelPrinterModel model, uint16_t media_width_mm);
@@ -148,3 +174,6 @@ LabelPrintResult labelPrinterPrint(const LabelPrinterConfig& config,
                                    const LabelRaster& image, BleProgressFn progress);
 // The StringID that says what a result means, for a popup or a status line.
 int labelPrintResultString(LabelPrintResult result);
+// The same as text, with what the string leaves open filled in: the roll
+// the bridge has loaded, for LP_BRIDGE_MEDIA.
+void labelPrintResultText(LabelPrintResult result, char* out, size_t n);
