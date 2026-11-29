@@ -26,6 +26,12 @@
 static BluetoothSerial bt;
 static SemaphoreHandle_t s_lock = nullptr;
 
+// True from a successful bt.begin() until bt.end(). BluetoothSerial's calls
+// wait on event groups that begin() creates and end() deletes: called outside
+// that window, connected() asserted in xEventGroupWaitBits right before the
+// restart after a web update (0.2.5 on the user's board). Every bt.* call
+// below checks this first.
+static volatile bool     s_btOn     = false;
 static volatile bool     s_busy     = false;
 static volatile bool     s_scanning = false;
 static volatile uint32_t s_lastUse  = 0;
@@ -71,10 +77,9 @@ static uint32_t s_jobs     = 0;
 
 // ---------------------------------------------------------------- receive
 
-// What the printer said lately, for the gap detection to read. Written on
-// the Bluetooth task for every packet; nothing else the printer sends is
-// needed for printing.
-#define RX_CAP 64
+// What the printer said lately: only the answer to the probe in
+// waitPrinterReady() is read. Written on the Bluetooth task for every packet.
+#define RX_CAP 16
 static uint8_t s_rx[RX_CAP];
 static size_t  s_rxLen = 0;
 
@@ -84,13 +89,13 @@ static void onBtData(const uint8_t* data, size_t len) {
   portEXIT_CRITICAL(&s_mux);
 }
 
-void printerRxClear() {
+static void printerRxClear() {
   portENTER_CRITICAL(&s_mux);
   s_rxLen = 0;
   portEXIT_CRITICAL(&s_mux);
 }
 
-size_t printerReadReply(uint8_t* out, size_t cap, uint32_t waitMs) {
+static size_t printerReadReply(uint8_t* out, size_t cap, uint32_t waitMs) {
   // Whatever arrives within waitMs, at most cap bytes. The job lock is
   // held by the caller.
   const uint32_t t0 = millis();
@@ -117,8 +122,15 @@ size_t printerReadReply(uint8_t* out, size_t cap, uint32_t waitMs) {
 
 // ---------------------------------------------------------------- link
 
+// Free heap and largest block around a connect and a disconnect: Bluedroid
+// allocates per link, and what it leaves behind is what the next one gets.
+static void logHeap(const char* when) {
+  logLine("BT: heap %s: %u free, %u largest block", when, (unsigned)heapFree(),
+          (unsigned)heapLargest());
+}
+
 static bool linkUp() {
-  return bt.connected(0);
+  return s_btOn && bt.connected(0);
 }
 
 static esp_spp_sec_t secMask(bool none) {
@@ -196,6 +208,7 @@ static bool connectPrinter() {
       configSavePrinterChannel(s_channel);
       s_lastUse = millis();
       logLine("BT: connected in %lu ms", (unsigned long)(millis() - t0));
+      logHeap("after connect");
       waitPrinterReady();
       return true;
     }
@@ -210,7 +223,7 @@ static bool connectPrinter() {
 }
 
 static bool isBonded(const String& address) {
-  if (!btAddressValid(address)) return false;
+  if (!s_btOn || !btAddressValid(address)) return false;
   int n = bt.getNumberOfBondedDevices();
   if (n <= 0) return false;
   if (n > 16) n = 16;
@@ -243,15 +256,18 @@ void printerBegin() {
     logLine("BT: start failed");
     return;
   }
+  s_btOn = true;
   bt.setPin(cfg.printerPin.c_str(), (uint8_t)cfg.printerPin.length());
   logLine("BT: ready as \"%s\" %s", BT_DEVICE_NAME, bt.getBtAddressString().c_str());
 }
 
 void printerLoop() {
+  if (!s_btOn) return;
   const bool up = linkUp();
   if (s_wasUp && !up && !s_busy) {
     logLine("BT: link closed");
     s_wasUp = false;
+    logHeap("after the link closed");
   }
   if (!up || s_busy || millis() - s_lastUse < LINK_IDLE_MS) return;
   if (xSemaphoreTake(s_lock, 0) != pdTRUE) return;
@@ -259,6 +275,7 @@ void printerLoop() {
     logLine("BT: idle for %d s, disconnecting", LINK_IDLE_MS / 1000);
     bt.disconnect();
     s_wasUp = false;
+    logHeap("after disconnect");
   }
   xSemaphoreGive(s_lock);
 }
@@ -276,8 +293,13 @@ static void recordLast(JobStatus st, size_t bytes, uint32_t ms) {
 }
 
 JobStatus jobBegin() {
-  if (!s_lock) return JOB_CONNECT_FAILED;
+  if (!s_lock || !s_btOn) return JOB_CONNECT_FAILED;
   if (xSemaphoreTake(s_lock, 0) != pdTRUE) return JOB_BUSY;
+  // Bluetooth may have been stopped for an update while we waited.
+  if (!s_btOn) {
+    xSemaphoreGive(s_lock);
+    return JOB_CONNECT_FAILED;
+  }
   // Read under the lock: the printer settings change only while it is held.
   if (cfg.printerAddr.isEmpty()) {
     xSemaphoreGive(s_lock);
@@ -324,7 +346,7 @@ static bool sendFrame() {
       return false;
     }
     bt.flush();   // the previous frame has left the queue
-    if (ESP.getMaxAllocHeap() >= TX_HEAP_MIN && bt.write(s_tx, s_txLen) == s_txLen) break;
+    if (heapLargest() >= TX_HEAP_MIN && bt.write(s_tx, s_txLen) == s_txLen) break;
     delay(10);
     if (timedOut()) return false;
   }
@@ -368,7 +390,7 @@ JobResult jobEnd(bool aborted) {
   const JobResult r = { st, s_jobBytes, millis() - s_jobStart };
   recordLast(st, r.bytes, r.ms);
   logLine("Job: %s, %u bytes in %lu ms, heap %u free, %u largest", st == JOB_OK ? "ok" : jobErrorText(st),
-          (unsigned)r.bytes, (unsigned long)r.ms, (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMaxAllocHeap());
+          (unsigned)r.bytes, (unsigned long)r.ms, (unsigned)heapFree(), (unsigned)heapLargest());
   s_lastUse = millis();
   s_busy = false;
   xSemaphoreGive(s_lock);
@@ -400,7 +422,7 @@ const char* jobErrorText(JobStatus s) {
 }
 
 bool printerScan(JsonArray devices) {
-  if (!s_lock || xSemaphoreTake(s_lock, 0) != pdTRUE) return false;
+  if (!s_lock || !s_btOn || xSemaphoreTake(s_lock, 0) != pdTRUE) return false;
   s_scanning = true;
   // An inquiry with the link open would starve it; discover() closes it
   // anyway, this only makes it visible in the log.
@@ -428,6 +450,8 @@ bool printerScan(JsonArray devices) {
 }
 
 bool printerSetConfig(const String& addr, const String& name, const String& pin) {
+  // Works with Bluetooth down after a failed start too (only stored then);
+  // after printerStopForUpdate() the lock is gone for good.
   if (!s_lock || xSemaphoreTake(s_lock, 0) != pdTRUE) return false;
   const String old = cfg.printerAddr;
   configSavePrinter(addr, name, pin);
@@ -437,7 +461,7 @@ bool printerSetConfig(const String& addr, const String& name, const String& pin)
   }
   // Forgetting the printer also drops its pairing, so choosing it again
   // pairs afresh with whatever PIN is entered then.
-  if (addr.isEmpty() && btAddressValid(old)) {
+  if (addr.isEmpty() && btAddressValid(old) && s_btOn) {
     const BTAddress oldAddr(old);
     bt.deleteBondedDevice(*oldAddr.getNative());
     logLine("BT: pairing with %s removed", old.c_str());
@@ -484,13 +508,17 @@ bool printerLastJobJson(JsonObject last) {
 #pragma GCC diagnostic pop
 
 bool printerStopForUpdate() {
-  if (xSemaphoreTake(s_lock, pdMS_TO_TICKS(3000)) != pdTRUE) return false;
-  const uint32_t before = ESP.getFreeHeap();
+  if (!s_lock || xSemaphoreTake(s_lock, pdMS_TO_TICKS(3000)) != pdTRUE) return false;
+  const uint32_t before = heapFree();
   if (linkUp()) bt.disconnect();
   s_wasUp = false;
-  bt.end();
+  // Cleared before end(): from here on nothing calls into BluetoothSerial,
+  // whose event groups end() deletes.
+  const bool wasOn = s_btOn;
+  s_btOn = false;
+  if (wasOn) bt.end();
   logLine("BT: stopped for the update, heap %u -> %u free, %u largest block",
-          (unsigned)before, (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMaxAllocHeap());
+          (unsigned)before, (unsigned)heapFree(), (unsigned)heapLargest());
   // s_lock stays taken: no job may start until the restart.
   return true;
 }

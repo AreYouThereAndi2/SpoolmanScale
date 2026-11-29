@@ -32,10 +32,16 @@ struct MediaProfile {
   int16_t  xOffset;       // -1 = centered
   uint16_t feed10;        // continuous only
   bool     builtin;
-  // Was "handshake" up to 0.2.1. Kept so the NVS blobs of 0.2.x still load
-  // (their size is checked); not read.
-  uint8_t  reserved;
+  // How the printer finds the next label (label only): the gap between
+  // labels, or a black mark on the back. Up to 0.2.5 this byte was unused
+  // ("handshake" up to 0.2.1).
+  uint8_t  sensor;        // MediaSensor
+  uint16_t mark10;        // black mark height, sensor "mark" only
+  uint16_t markOffset10;  // extra feed after the mark, sensor "mark" only
 };
+
+enum MediaSensor : uint8_t { SENSOR_GAP = 0, SENSOR_MARK = 1 };
+#define MEDIA_MARK_DEFAULT10 30
 
 void mediaBegin();
 

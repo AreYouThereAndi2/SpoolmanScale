@@ -47,12 +47,6 @@ JobStatus jobBegin();
 bool      jobWrite(const uint8_t* data, size_t len);
 JobResult jobEnd(bool aborted);
 
-// While a job holds the link: forget what the printer sent so far, then
-// collect what it sends within waitMs (stops half a second after the last
-// byte). For the gap detection.
-void   printerRxClear();
-size_t printerReadReply(uint8_t* out, size_t cap, uint32_t waitMs);
-
 // The HTTP status and the "error" text the API uses for a result.
 int         jobHttpStatus(JobStatus s);
 const char* jobErrorText(JobStatus s);

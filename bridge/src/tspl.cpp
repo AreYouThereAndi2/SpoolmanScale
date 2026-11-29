@@ -53,8 +53,18 @@ bool TsplSink::startPage() {
   mm(w, sizeof(w), _p.width10);
   // Continuous: the page is as long as its rows, rounded up to 0.1 mm.
   mm(l, sizeof(l), _p.continuous ? (rows * 10 + 7) / 8 : _p.length10);
-  mm(g, sizeof(g), _p.continuous ? 0 : _p.gap10);
-  putf("SIZE %s,%s\r\nGAP %s,0 mm\r\nDIRECTION %d,0\r\nDENSITY %d\r\n", w, l, g, _p.direction, _p.density);
+  putf("SIZE %s,%s\r\n", w, l);
+  if (_p.mark && !_p.continuous) {
+    // Black mark on the back: BLINE <mark height>,<extra feed>.
+    char o[24];
+    mm(g, sizeof(g), _p.mark10);
+    mm(o, sizeof(o), _p.markOffset10);
+    putf("BLINE %s,%s\r\n", g, o);
+  } else {
+    mm(g, sizeof(g), _p.continuous ? 0 : _p.gap10);
+    putf("GAP %s,0 mm\r\n", g);
+  }
+  putf("DIRECTION %d,0\r\nDENSITY %d\r\n", _p.direction, _p.density);
   if (_p.speed > 0) putf("SPEED %d\r\n", _p.speed);
   return putf("CLS\r\nBITMAP %d,0,%d,%d,1,", _p.xOffset, _p.printableW / 8, rows);
 }

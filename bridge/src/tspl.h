@@ -4,7 +4,7 @@
 //  TSPL OUTPUT
 //
 //  Print rows (printable_w dots, 1 = black) in, a TSPL job out:
-//  SIZE, GAP, DIRECTION, DENSITY, [SPEED], CLS, BITMAP with the
+//  SIZE, GAP (or BLINE for black-mark labels), DIRECTION, DENSITY, [SPEED], CLS, BITMAP with the
 //  rows (TSPL wants 0 for a black dot), PRINT - byte for byte the
 //  way the vendor app (Labelife) builds a job for the PM240:
 //  sizes with one decimal, BITMAP mode 1, a blank line at the end. Continuous paper
@@ -27,6 +27,9 @@ struct TsplParams {
   int  width10 = 500;      // roll width, tenths of a mm
   int  length10 = 300;     // label length, tenths of a mm (label only)
   int  gap10 = 60;         // label only
+  bool mark = false;       // label only: BLINE (black mark) instead of GAP
+  int  mark10 = 30;        // BLINE height of the mark
+  int  markOffset10 = 0;   // BLINE extra feed
   int  density = 10;
   int  speed = 0;          // 0: printer default
   int  direction = 0;      // 0 or 1 (DIRECTION 1 turns the print by 180)

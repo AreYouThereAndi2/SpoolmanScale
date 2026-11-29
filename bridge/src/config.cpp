@@ -1,9 +1,14 @@
 #include "bridge.h"
 
 #include <Preferences.h>
+#include <esp_heap_caps.h>
 #include <stdarg.h>
 
 BridgeConfig cfg;
+
+uint32_t heapFree()    { return heap_caps_get_free_size(MALLOC_CAP_8BIT); }
+uint32_t heapLargest() { return heap_caps_get_largest_free_block(MALLOC_CAP_8BIT); }
+uint32_t heapMinFree() { return heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT); }
 
 // One namespace for everything. NVS survives an OTA update and a web flash
 // without "erase", so a board keeps WLAN, key and printer across versions.

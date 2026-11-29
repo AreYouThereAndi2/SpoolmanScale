@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Druckbrücke (print bridge)
-  version: 0.2.5
+  version: 0.2.6
   summary: WLAN to Bluetooth Classic bridge for the TYPONOS PM240 label printer.
   description: |
     ESP32 firmware that takes print jobs over HTTP and sends them to a TYPONOS PM240 (TSPL, 203 dpi, 384-dot head = 48 mm)
@@ -346,34 +346,6 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
-  /api/media/{id}/calibrate:
-    parameters:
-      - $ref: '#/components/parameters/MediaId'
-    post:
-      tags: [media]
-      summary: Gap detection for the loaded label roll
-      description: |
-        Sends `SIZE`, `GAP` and TSPL `GAPDETECT`, then waits up to 8 s for an
-        answer, which is logged and returned. Whether the PM240 supports
-        GAPDETECT is not known. Only for the loaded roll (else 409) and label rolls.
-      x-scope: admin
-      responses:
-        '200':
-          description: Sent
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  ok: {type: boolean}
-                  command: {type: string, const: GAPDETECT}
-                  reply_hex: {type: string, description: 'What the printer sent back, hex; empty if nothing'}
-                  reply_text: {type: string, description: 'The same as text, non-printable bytes as "."'}
-        '400': {$ref: '#/components/responses/Error'}
-        '404': {$ref: '#/components/responses/Error'}
-        '409': {$ref: '#/components/responses/MediaError'}
-        '412': {$ref: '#/components/responses/Error'}
-        '502': {$ref: '#/components/responses/Error'}
   /api/keys:
     get:
       tags: [keys]
@@ -645,7 +617,7 @@ components:
             not a pbm, bad size, copies, does not fit, invalid item, invalid,
             read-only, unknown media, media mismatch, exists, too many, builtin,
             not builtin, last admin key, admin key first, storage full, no memory,
-            scratch, not found, not a label roll ...
+            scratch, not found ...
         field: {type: string, description: The offending field (media / keys input)}
         detail: {type: string, description: 'e.g. "item 3: barcode data"'}
         layout_w_dots: {type: integer}
@@ -712,8 +684,12 @@ components:
             rssi: {type: integer}
             ap: {type: boolean}
             ap_name: {type: string}
-        heap: {type: integer}
-        heap_largest: {type: integer}
+        heap:
+          type: integer
+          description: Free byte-addressable heap in bytes (since 0.2.6 without the IRAM that only takes 32-bit access).
+        heap_largest:
+          type: integer
+          description: Largest free block of that heap in bytes.
     Media:
       type: object
       properties:
@@ -723,6 +699,9 @@ components:
         width_mm: {type: number}
         length_mm: {type: [number, 'null']}
         gap_mm: {type: [number, 'null']}
+        sensor: {type: [string, 'null'], enum: [gap, mark, null], description: 'Label rolls: gap (TSPL GAP) or black mark (TSPL BLINE); null for continuous'}
+        mark_mm: {type: [number, 'null'], description: Height of the black mark}
+        mark_offset_mm: {type: [number, 'null'], description: Extra feed after the black mark}
         density: {type: integer, minimum: 0, maximum: 15}
         speed: {type: [integer, 'null']}
         rotation: {type: integer, enum: [0, 90, 180, 270]}
@@ -749,6 +728,9 @@ components:
         width_mm: {type: number, minimum: 10, maximum: 120}
         length_mm: {type: number, minimum: 5, maximum: 300}
         gap_mm: {type: number, minimum: 0, maximum: 20}
+        sensor: {type: string, enum: [gap, mark], description: 'Label rolls only; default gap. Built-ins too.'}
+        mark_mm: {type: number, minimum: 0.5, maximum: 20, description: 'Black mark height, default 3'}
+        mark_offset_mm: {type: number, minimum: 0, maximum: 50, description: 'Extra feed after the mark, default 0'}
         density: {type: integer, minimum: 0, maximum: 15}
         speed: {type: [integer, 'null'], minimum: 1, maximum: 15}
         rotation: {type: integer, enum: [0, 90, 180, 270], description: 'Continuous rolls: 0 or 180'}

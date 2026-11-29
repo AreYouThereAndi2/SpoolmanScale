@@ -37,6 +37,9 @@ static TsplParams paramsFor(const MediaProfile& m, const MediaGeom& g, int copie
   p.width10 = m.width10;
   p.length10 = m.length10;
   p.gap10 = m.gap10;
+  p.mark = m.sensor == SENSOR_MARK;
+  p.mark10 = m.mark10;
+  p.markOffset10 = m.markOffset10;
   p.density = m.density;
   p.speed = m.speed;
   // Continuous paper cannot be turned in RAM (it streams); the printer
@@ -664,7 +667,7 @@ static bool emitDoc(DocJob* d, RowSink& sink) {
   if (!band || !img) {
     free(band);
     free(img);
-    logLine("Document: no memory for the band, %u largest block", (unsigned)ESP.getMaxAllocHeap());
+    logLine("Document: no memory for the band, %u largest block", (unsigned)heapLargest());
     return false;
   }
   BorderSink bs(sink, W, d->outH);
@@ -770,39 +773,5 @@ JobReply jobTestLabel(const MediaProfile& m, const String& ip, const String& hos
   if (layoutDoc(d, r) == 0) r = printDoc(d);
   docFree(d->items, d->n);
   delete d;
-  return r;
-}
-
-// ================================================================ calibrate
-
-JobReply jobCalibrate(const MediaProfile& m, String* replyHex, String* replyText) {
-  JobReply r;
-  if (m.kind != MEDIA_LABEL) {
-    fail(r, 400, "not a label roll");
-    return r;
-  }
-  const JobStatus st = jobBegin();
-  if (st != JOB_OK) {
-    r.result.status = st;
-    fail(r, jobHttpStatus(st), jobErrorText(st));
-    return r;
-  }
-  char cmd[96];
-  const int n = snprintf(cmd, sizeof(cmd), "SIZE %d.%d mm,%d.%d mm\r\nGAP %d.%d mm,0 mm\r\nGAPDETECT\r\n",
-                         m.width10 / 10, m.width10 % 10, m.length10 / 10, m.length10 % 10, m.gap10 / 10,
-                         m.gap10 % 10);
-  printerRxClear();
-  jobWrite((const uint8_t*)cmd, (size_t)n);
-  logLine("Calibrate: GAPDETECT sent for %s, waiting for an answer", m.id);
-  uint8_t reply[64];
-  const size_t got = printerReadReply(reply, sizeof(reply), 8000);
-  for (size_t i = 0; i < got; i++) {
-    char h[4];
-    snprintf(h, sizeof(h), "%02X", reply[i]);
-    *replyHex += h;
-    *replyText += (reply[i] >= 32 && reply[i] < 127) ? (char)reply[i] : '.';
-  }
-  logLine("Calibrate: %u bytes back: %s", (unsigned)got, replyHex->c_str());
-  fromResult(r, jobEnd(false));
   return r;
 }

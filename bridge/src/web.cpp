@@ -222,8 +222,8 @@ static void handleStatus() {
   w["rssi"] = netRssi();
   w["ap"] = netPortalActive();
   w["ap_name"] = netPortalActive() ? netApName() : String("");
-  doc["heap"] = ESP.getFreeHeap();
-  doc["heap_largest"] = ESP.getMaxAllocHeap();
+  doc["heap"] = heapFree();
+  doc["heap_largest"] = heapLargest();
   sendJson(200, doc);
 }
 
@@ -574,6 +574,8 @@ static void handleMediaCreate() {
   p.density = 10;
   p.xOffset = -1;
   p.feed10 = 50;
+  p.sensor = SENSOR_GAP;
+  p.mark10 = MEDIA_MARK_DEFAULT10;
   if (doc["kind"] == "continuous") p.kind = MEDIA_CONTINUOUS;
   const char* error = "";
   const char* field = nullptr;
@@ -641,32 +643,6 @@ static void handleMediaLoaded() {
   out["ok"] = true;
   out["loaded"] = mediaLoadedId();
   sendJson(200, out);
-}
-
-static void handleMediaCalibrate() {
-  if (!require(SCOPE_ADMIN)) return;
-  const String id = server.pathArg(0);
-  MediaProfile m;
-  if (!mediaFind(id.c_str(), &m)) {
-    sendError(404, "unknown media");
-    return;
-  }
-  if (strcmp(m.id, mediaLoadedId()) != 0) {
-    sendMediaError(409, id);
-    return;
-  }
-  String hex, text;
-  const JobReply r = jobCalibrate(m, &hex, &text);
-  if (r.code != 200) {
-    sendReply(r, m, id);
-    return;
-  }
-  JsonDocument doc;
-  doc["ok"] = true;
-  doc["command"] = "GAPDETECT";
-  doc["reply_hex"] = hex;
-  doc["reply_text"] = text;
-  sendJson(200, doc);
 }
 
 // ---------------------------------------------------------------- keys
@@ -993,7 +969,6 @@ void webBegin() {
   server.on("/api/media", HTTP_POST, handleMediaCreate);
   server.on("/api/media/loaded", HTTP_POST, handleMediaLoaded);
   server.on(UriBraces("/api/media/{}/reset"), HTTP_POST, handleMediaReset);
-  server.on(UriBraces("/api/media/{}/calibrate"), HTTP_POST, handleMediaCalibrate);
   server.on(UriBraces("/api/media/{}"), HTTP_GET, handleMediaGet);
   server.on(UriBraces("/api/media/{}"), HTTP_PUT, handleMediaUpdate);
   server.on(UriBraces("/api/media/{}"), HTTP_DELETE, handleMediaDelete);

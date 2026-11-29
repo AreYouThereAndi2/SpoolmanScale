@@ -5,6 +5,16 @@ Ein kleines ESP32-Board neben dem Etikettendrucker. Es nimmt Druckaufträge übe
 > [!NOTE]
 > Am echten Board mit PM240 geprüft: Kopplung und Übertragung über Bluetooth Classic klappen, der PM240 druckt `BITMAP`-Aufträge, aber kein `TEXT`, und braucht vor dem Auftrag keine Statusabfrage. Noch nicht alles ist am Drucker ausprobiert (siehe [Offen](#offen)); Rückmeldungen mit dem seriellen Log (115200 Baud) helfen.
 
+## Änderungen in 0.2.6
+
+- **Mehr Arbeitsspeicher.** Die Firmware wird jetzt mit einer eigenen ESP-IDF-Konfiguration gebaut (`custom_sdkconfig` in `platformio.ini`): nur Bluetooth Classic mit SPP, eine Verbindung, kein BLE, kein BLE Mesh, keine Audio-Profile, kein PSRAM-Treiber, die beiden Bluedroid-Tasks mit 4 kB statt 8 kB Stack, weniger WLAN-Puffer, keine WLAN-Aggregation. Fest belegt sind damit rund 12,6 kB weniger (`.data` + `.bss` 58,7 statt 71,4 kB), der Bluetooth-Controller reserviert 2 kB weniger, und beim Start fehlen rund 19 kB an Task-Stacks und WLAN-Puffern, die vorher belegt wurden. Bisher blieben beim Start etwa 30 kB frei, nach einem Druck nur ein 6-kB-Block, bis Bluedroid mitten im Verbindungsaufbau keinen Speicher mehr bekam und abstürzte. `firmware.bin` ist 477 kB kleiner (1,39 statt 1,87 MB).
+- Freier Speicher im Log und in `/api/status` zählt nur noch, was für Daten nutzbar ist. Vorher war der übrige IRAM (nur 32-Bit-Zugriffe) mitgezählt; er ist jetzt etwa 33 statt 6 kB groß und steht im Log beim Start getrennt. Das Log zeigt den Speicher auch nach jedem Verbindungsaufbau und jeder Trennung.
+- **Absturz nach dem Web-Update behoben** (`assert failed: xEventGroupWaitBits`): Nach dem Abschalten von Bluetooth für das Update ruft nichts mehr in `BluetoothSerial`.
+- **Rolle einmessen entfernt.** Der PM240 ignoriert TSPL `GAPDETECT`. Stattdessen nach dem Einlegen einer neuen Rolle die Vorschubtaste des Druckers doppelt drücken.
+- **Schwarze Markierung:** Etikettenrollen haben die Einstellung „Erkennung“ (Lücke oder schwarze Markierung, `sensor` in der API). Gespeicherte Rollen werden übernommen und bleiben bei „Lücke“.
+- Umlaute in großer und fetter Schrift: Die beiden Punkte von ä, ö, ü, Ä, Ö, Ü liefen zu einem Strich zusammen; sie stehen jetzt zwei Punkte auseinander.
+- Der erste Build baut ESP-IDF selbst (gut 3 Minuten auf 4 Kernen, mit Internet für die ESP-IDF-Pakete); danach geht es so schnell wie vorher. Die Partitionstabelle liegt jetzt als `min_spiffs.csv` in diesem Ordner (unverändert).
+
 ## Änderungen in 0.2.2
 
 Aufräumen, damit die Firmware kleiner wird (`firmware.bin` rund 21 kB kleiner), ohne die Funktionen, die gebraucht werden:
@@ -87,7 +97,8 @@ Eine Rolle beschreibt das eingelegte Papier: Breite, Länge, Lücke, Druckdichte
 
 Auf der Weboberfläche:
 
-- **Eingelegte Rolle:** welche Rolle gerade im Drucker steckt, ihre Einstellungen, „Rolle einmessen“ (schickt TSPL `GAPDETECT`; ob der PM240 das kann, ist offen) und „Testdruck“.
+- **Eingelegte Rolle:** welche Rolle gerade im Drucker steckt, ihre Einstellungen und „Testdruck“. Unter „Erkennung“ steht, wie der Drucker das nächste Etikett findet: an der **Lücke** (Standard) oder an einer **schwarzen Markierung** auf der Rückseite (dann mit Höhe der Markierung und Vorschub danach; TSPL `BLINE` statt `GAP`, am PM240 noch nicht ausprobiert). Die Dymo-Rollen haben beides; mit Lücke druckten sie schon richtig.
+- **Neue Rolle eingelegt:** die Vorschubtaste des Druckers **doppelt drücken**. Der PM240 misst die Lücke dann selbst ein, druckt eine Selbsttestseite (mit Bluetooth-Adresse und Firmware) und hält genau an der Lücke. Ein Einmessen über die Druckbrücke gibt es nicht mehr: TSPL `GAPDETECT` ignoriert der PM240.
 - **Rollen verwalten:** eigene Rollen anlegen, ändern, löschen (bis zu 16); eingebaute ändern und zurücksetzen.
 
 Aufträge, die ausdrücklich eine andere als die eingelegte Rolle nennen, lehnt die Druckbrücke ab (`409 media mismatch`). So kommt kein Kassenbon auf ein Etikett.
@@ -118,7 +129,7 @@ Vollständig beschrieben in **[docs/druckbruecke-api.md](../docs/druckbruecke-ap
 | `POST /api/preview/document` | nur Vorschau | print |
 | `POST /api/print` | fertiges TSPL wie in v0.1.0 | print |
 | `POST /api/test?media=` | Testetikett | print |
-| `POST /api/media`, `PUT`/`DELETE /api/media/{id}`, `POST /api/media/{id}/reset`, `POST /api/media/{id}/calibrate`, `POST /api/media/loaded` | Rollen verwalten | admin |
+| `POST /api/media`, `PUT`/`DELETE /api/media/{id}`, `POST /api/media/{id}/reset`, `POST /api/media/loaded` | Rollen verwalten | admin |
 | `GET`/`POST /api/keys`, `PUT`/`DELETE /api/keys/{id}` | Schlüssel | admin |
 | `GET /api/scan`, `POST /api/printer`, `POST /api/settings`, `GET /api/wifi/scan`, `POST /api/wifi`, `POST /update` | Gerät | admin |
 
@@ -148,15 +159,15 @@ Das serielle Log (USB, 115200 Baud) zeigt jeden Schritt: WLAN, Bluetooth-Verbind
 - Bluetooth: `BluetoothSerial` als SPP-Master, BLE abgeschaltet (spart Speicher). Kanal per SDP (bevorzugt der Dienst mit „SPP“ im Namen), zuerst mit Authentifizierung und PIN, sonst ohne.
 - Nach dem Verbinden geht der Auftrag sofort hinaus. Die Abfragen der Hersteller-App (`BATTERY?`, `CONFIG?`, `ESC ! ?`, `ESC ! o`) braucht der PM240 nicht; die Antwort auf `BATTERY?` (`BATTERY u…`) ist ohnehin nicht als Prozentzahl lesbar.
 - Aufträge baut die Druckbrücke wie Labelife: `SIZE 50.0 mm,30.0 mm`, `GAP`, `DIRECTION`, `DENSITY`, `CLS`, `BITMAP x,0,Bytes,Zeilen,1,…`, `PRINT n` und eine Leerzeile.
-- Speicher: Das Board hat mit WLAN und Bluetooth nur etwa 30 kB freien Arbeitsspeicher, der größte freie Block schrumpft auf etwa 10 kB. Deshalb fließt alles zeilen- oder bandweise: Bilder und Dokumente gehen Zeile für Zeile zum Drucker, keine Speicheranforderung ist größer als etwa 4 kB. Ein Etikett, das gedreht werden muss, und der Body eines Dokuments landen in der sonst ungenutzten 128-kB-Partition `spiffs` (ohne Dateisystem, als Ringpuffer) und werden von dort gelesen. Das Log zeigt den freien Speicher vor und nach jedem Auftrag.
+- Speicher: Ohne PSRAM ist der Arbeitsspeicher knapp, auch mit der schlanken ESP-IDF-Konfiguration seit 0.2.6 (siehe oben). Deshalb fließt alles zeilen- oder bandweise: Bilder und Dokumente gehen Zeile für Zeile zum Drucker, keine Speicheranforderung ist größer als etwa 4 kB. Ein Etikett, das gedreht werden muss, und der Body eines Dokuments landen in der sonst ungenutzten 128-kB-Partition `spiffs` (ohne Dateisystem, als Ringpuffer) und werden von dort gelesen. Das Log zeigt den freien Speicher vor und nach jedem Auftrag.
 - Schrift: DejaVu Sans als 1-Bit-Bitmap (24 Punkte Zeilenhöhe, Latin-1 und €, 6 kB), erzeugt mit `tools/make_font.py`; größer durch Vervielfachen, fett durch Doppeldruck. QR-Codes mit [qrcodegen](https://www.nayuki.io/page/qr-code-generator-library) von Project Nayuki (MIT), Code 128 und EAN-13 selbst.
 - `tools/prebuild.py` packt beim Bauen `web/index.html` verkleinert und gzip-komprimiert in die Firmware und legt in `lib/WebServer` eine Kopie der WebServer-Bibliothek an, die auch bei gestreamten Bodies die Query-Parameter liest (`?media=`).
 - Antworten gehen in Stücken von einem TCP-Segment hinaus; ein Client, der 3 s lang nichts abnimmt (z. B. ein Handy, das das Einrichtungs-WLAN verlassen hat), wird getrennt, statt die Druckbrücke zu blockieren.
 - Ein Auftrag zur Zeit; eine Bluetooth-Suche sperrt die Verbindung ebenso.
-- Größe: Von den rund 1,87 MB der Firmware sind etwa 110 kB eigener Code (mit Weboberfläche, Schrift, QR-Code und ArduinoJson); der Rest, gut 1,75 MB, sind WLAN, Bluetooth (Bluedroid), lwIP, mbedTLS und das übrige vorkompilierte ESP-IDF des Arduino-Cores. Kleiner ginge es nur mit einer eigenen ESP-IDF-Konfiguration.
+- Größe: Von den rund 1,39 MB der Firmware sind etwa 110 kB eigener Code (mit Weboberfläche, Schrift, QR-Code und ArduinoJson); der Rest sind WLAN, Bluetooth (Bluedroid), lwIP, mbedTLS und das übrige ESP-IDF. Seit 0.2.6 wird ESP-IDF mit eigener Konfiguration gebaut (bis 0.2.5: 1,87 MB).
 - Tests auf dem PC: `python3 test/test_bridge_raster.py` (Rollengrößen, Drehungen, PBM, UTF-8, Schrift, Umbruch, Code 128, EAN-13, Dokumente, TSPL).
 
 ## Offen
 
-- Am echten PM240 noch nicht ausprobiert: gedrehte Etiketten (Drehrichtung, Versatz), Endlospapier in Seiten (fügen sie sich lückenlos aneinander?), `GAPDETECT`, `DIRECTION 1` für Drehung 180 auf Endlospapier.
+- Am echten PM240 noch nicht ausprobiert: gedrehte Etiketten (Drehrichtung, Versatz), Endlospapier in Seiten (fügen sie sich lückenlos aneinander?), Rollen mit schwarzer Markierung (`BLINE`), `DIRECTION 1` für Drehung 180 auf Endlospapier.
 - Flasher-Seite im Browser: `manifest.json` erwartet das Image unter `bridge/webflasher/Druckbruecke.bin` auf GitHub Pages; der Workflow legt es bisher nur ins Release.

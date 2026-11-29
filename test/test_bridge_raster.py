@@ -143,6 +143,31 @@ int main(int argc, char** argv) {
   assert(textWidth("ab", 2, 2, false) == 2 * textWidth("ab", 2, 1, false));
   assert(textWidth("ab", 2, 1, true) == textWidth("ab", 2, 1, false) + 2);
 
+  // The two dots of an umlaut stay apart, bold and scaled too: in the dot
+  // rows, between the first and the last inked column, some column is white
+  // (a large bold "ü" printed its dots as one bar up to 0.2.5).
+  for (const char* u : {"\xC3\xBC", "\xC3\xA4", "\xC3\xB6", "\xC3\x84", "\xC3\x96", "\xC3\x9C"}) {
+    for (int size = 1; size <= 3; size++) {
+      for (int bold = 0; bold <= 1; bold++) {
+        const int W = 160, H = textLineHeight(size);
+        std::vector<uint8_t> band((size_t)rowBytes(W) * H, 0);
+        textDraw(band.data(), W, 0, H, 0, 0, u, strlen(u), size, bold != 0);
+        uint32_t ucp;
+        utf8Next(u, strlen(u), &ucp);
+        const FontGlyph& g = FONT_TABLE[fontGlyphIndex(ucp)];
+        const int y = (g.y + 1) * size;   // second row of the dots
+        const uint8_t* r = band.data() + (size_t)y * rowBytes(W);
+        int first = -1, last = -1;
+        for (int x = 0; x < W; x++)
+          if (dotGet(r, x)) { if (first < 0) first = x; last = x; }
+        assert(first >= 0);
+        bool white = false;
+        for (int x = first; x <= last; x++) white = white || !dotGet(r, x);
+        assert(white);
+      }
+    }
+  }
+
   // ---- word wrap
   const char* t = "Spule PLA Matte Schwarz";
   size_t ll;
@@ -276,6 +301,18 @@ int main(int argc, char** argv) {
     assert(out.compare(0, head.size(), head) == 0);
     assert(out.size() == head.size() + 11520 + strlen("\r\nPRINT 1\r\n\r\n"));
     assert(out.substr(out.size() - 13) == "\r\nPRINT 1\r\n\r\n");
+  }
+  // ---- TSPL: a label roll with black marks: BLINE instead of GAP
+  {
+    TsplParams tp;
+    tp.width10 = 540; tp.length10 = 700; tp.gap10 = 50; tp.density = 10;
+    tp.mark = true; tp.mark10 = 30; tp.markOffset10 = 15;
+    std::string out;
+    TsplSink ts(tp, 560, writeStr, &out);
+    assert(ts.finish());
+    const std::string head = "SIZE 54.0 mm,70.0 mm\r\nBLINE 3.0 mm,1.5 mm\r\nDIRECTION 0,0\r\nDENSITY 10\r\nCLS\r\nBITMAP 0,0,48,560,1,";
+    assert(out.compare(0, head.size(), head) == 0);
+    assert(out.find("GAP") == std::string::npos);
   }
   // ---- TSPL: a long receipt in pages, feed at the end
   {
