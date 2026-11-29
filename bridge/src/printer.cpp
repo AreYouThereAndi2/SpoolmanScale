@@ -46,6 +46,10 @@ static bool              s_wasUp    = false;
 
 // The RFCOMM channel found by SDP for s_channelAddr. SDP costs a second or
 // two per connect, and the printer's channel does not move.
+// Pause before the second SDP try, and the channel tried when SDP fails
+// twice: the PM240 offers "JL_SPP" on channel 1 (HCI capture, 16.11.).
+static const uint32_t SDP_RETRY_MS = 1200;
+static const int SPP_FALLBACK_CHANNEL = 1;
 static int    s_channel = 0;
 static String s_channelAddr;
 // Whether the last connect that worked asked for no security. Tried first
@@ -156,9 +160,17 @@ static bool connectPrinter() {
     const uint32_t t0 = millis();
     s_channel = findChannel(addr);
     if (s_channel == 0) {
-      logLine("BT: no SPP service found on %s (%lu ms) - printer off or out of range?",
-              cfg.printerAddr.c_str(), (unsigned long)(millis() - t0));
-      return false;
+      // The PM240's SDP answer fails now and then right after a new pairing
+      // or while another device still holds it (16.11. on the user's board:
+      // "ESP_SPP_DISCOVERY_COMP_EVT failed, status 1"); once more, then the
+      // channel that worked before, else 1, where the PM240 has "JL_SPP".
+      delay(SDP_RETRY_MS);
+      s_channel = findChannel(addr);
+    }
+    if (s_channel == 0) {
+      s_channel = cfg.printerChannel > 0 ? cfg.printerChannel : SPP_FALLBACK_CHANNEL;
+      logLine("BT: no SPP service found on %s (%lu ms), trying channel %d",
+              cfg.printerAddr.c_str(), (unsigned long)(millis() - t0), s_channel);
     }
     s_channelAddr = cfg.printerAddr;
   }
@@ -173,6 +185,7 @@ static bool connectPrinter() {
     if (bt.connect(addr, s_channel, secMask(none))) {
       s_secNoneFirst = none;
       s_wasUp = true;
+      configSavePrinterChannel(s_channel);
       s_lastUse = millis();
       logLine("BT: connected in %lu ms", (unsigned long)(millis() - t0));
       // What the vendor app asks right after connecting. The answers are
@@ -189,6 +202,8 @@ static bool connectPrinter() {
   // The channel may be stale (another printer at the address, firmware
   // update); SDP again next time.
   s_channel = 0;
+  logLine("BT: %s did not take the link - is it on, and not connected to a phone (Labelife)?",
+          cfg.printerAddr.c_str());
   return false;
 }
 

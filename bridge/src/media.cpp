@@ -52,7 +52,7 @@ static void key(char* out, char kind, int i) {
 
 static bool loadBlob(Preferences& p, const char* k, MediaProfile* out) {
   MediaBlob b;
-  if (p.getBytesLength(k) != sizeof(b)) return false;
+  if (!p.isKey(k) || p.getBytesLength(k) != sizeof(b)) return false;
   if (p.getBytes(k, &b, sizeof(b)) != sizeof(b) || b.version != BLOB_VERSION) return false;
   b.p.id[sizeof(b.p.id) - 1] = '\0';
   b.p.name[sizeof(b.p.name) - 1] = '\0';
@@ -103,7 +103,7 @@ void mediaBegin() {
       customs++;
     }
   }
-  String loaded = p.getString("loaded", MEDIA_DEFAULT_ID);
+  String loaded = p.isKey("loaded") ? p.getString("loaded", MEDIA_DEFAULT_ID) : String(MEDIA_DEFAULT_ID);
   p.end();
   strlcpy(s_loaded, loaded.c_str(), sizeof(s_loaded));
   MediaProfile tmp;
@@ -413,7 +413,7 @@ int mediaDelete(const char* id) {
   key(k, 'c', c);
   Preferences p;
   p.begin(NVS_NS, false);
-  p.remove(k);
+  if (p.isKey(k)) p.remove(k);
   p.end();
   s_customId[c][0] = '\0';
   logLine("Media: deleted \"%s\"", id);
@@ -428,7 +428,7 @@ int mediaReset(const char* id, MediaProfile* out) {
   key(k, 'b', b);
   Preferences p;
   p.begin(NVS_NS, false);
-  p.remove(k);
+  if (p.isKey(k)) p.remove(k);
   p.end();
   s_builtin[b] = builtinDefault(b);
   *out = s_builtin[b];

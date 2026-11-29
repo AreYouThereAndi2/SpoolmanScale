@@ -3,7 +3,7 @@
 Ein kleines ESP32-Board neben dem Etikettendrucker. Es nimmt Druckaufträge über das WLAN an und gibt sie per Bluetooth Classic an einen **TYPONOS PM240** weiter.
 
 > [!WARNING]
-> Version 0.2.0 ist gebaut und auf dem PC getestet, aber noch nicht an einem echten Drucker. Version 0.1.0 lief auf einem echten Board: Kopplung und Übertragung klappen, der PM240 druckt `BITMAP`, aber kein `TEXT`. Rückmeldungen mit dem seriellen Log (115200 Baud) helfen.
+> Version 0.2.1 ist gebaut und auf dem PC getestet, aber noch nicht an einem echten Drucker. Version 0.1.0 lief auf einem echten Board: Kopplung und Übertragung klappen, der PM240 druckt `BITMAP`, aber kein `TEXT`. Rückmeldungen mit dem seriellen Log (115200 Baud) helfen.
 
 ## Was und warum
 

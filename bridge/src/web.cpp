@@ -846,6 +846,7 @@ static bool   s_updAllowed = false;
 static bool   s_updSeen = false;
 static int    s_updAuth = 0;
 static String s_updError;
+static bool   s_updFirst = false;
 
 static void updateBody() {
   // Also called for a raw body; only a multipart file is firmware.
@@ -859,9 +860,28 @@ static void updateBody() {
       s_updAllowed = s_updAuth == 0;
       if (!s_updAllowed) return;
       logLine("Update: %s", up.filename.c_str());
-      if (!Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH)) s_updError = Update.errorString();
+      s_updFirst = true;
+      if (!Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH)) {
+        // Update keeps a 4 kB buffer; after hours of uptime the heap may
+        // have no such block left (v0.1.0 on the user's board, 28.11.).
+        s_updError = String(Update.errorString()) +
+                     " - Druckbruecke neu starten und das Update gleich danach hochladen";
+      }
       break;
     case UPLOAD_FILE_WRITE:
+      if (s_updAllowed && s_updError.isEmpty() && s_updFirst) {
+        s_updFirst = false;
+        // An app image starts with 0xE9. The full image for the first flash
+        // (Druckbruecke.bin, written at 0x0) starts with the bootloader's
+        // padding instead, and Update reported that as "Decryption error".
+        if (up.currentSize == 0 || up.buf[0] != 0xE9) {
+          s_updError = "Das ist nicht die App-Datei. Fuer das Update Druckbruecke_app.bin nehmen "
+                       "(Druckbruecke.bin ist nur fuer das erste Flashen per USB).";
+          Update.abort();
+          logLine("Update: refused, not an app image (first byte 0x%02X)",
+                  up.currentSize ? up.buf[0] : 0);
+        }
+      }
       if (s_updAllowed && s_updError.isEmpty() && Update.write(up.buf, up.currentSize) != up.currentSize) {
         s_updError = Update.errorString();
       }
