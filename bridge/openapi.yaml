@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Druckbrücke (print bridge)
-  version: 0.2.2
+  version: 0.2.5
   summary: WLAN to Bluetooth Classic bridge for the TYPONOS PM240 label printer.
   description: |
     ESP32 firmware that takes print jobs over HTTP and sends them to a TYPONOS PM240 (TSPL, 203 dpi, 384-dot head = 48 mm)

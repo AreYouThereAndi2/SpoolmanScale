@@ -829,58 +829,78 @@ static int    s_updAuth = 0;
 static String s_updError;
 static bool   s_updFirst = false;
 
+static void updStart(const String& name) {
+  s_updSeen = true;
+  s_updError = "";
+  s_updAuth = authCode(SCOPE_ADMIN);
+  s_updAllowed = s_updAuth == 0;
+  if (!s_updAllowed) return;
+  logLine("Update: %s", name.c_str());
+  s_updFirst = true;
+  // Bluetooth first: with it running the heap was down to an 8 kB block on
+  // the user's board (29.11.), too little for the update buffer.
+  if (!printerStopForUpdate()) {
+    s_updError = "Ein Druckauftrag laeuft gerade - gleich noch einmal versuchen";
+    return;
+  }
+  if (!Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH)) {
+    s_updError = String(Update.errorString()) +
+                 " - Druckbruecke neu starten und das Update gleich danach hochladen";
+  }
+}
+
+static void updData(const uint8_t* buf, size_t len) {
+  if (!s_updAllowed || !s_updError.isEmpty()) return;
+  if (s_updFirst) {
+    s_updFirst = false;
+    // An app image starts with 0xE9. The full image for the first flash
+    // (Druckbruecke.bin, written at 0x0) starts with the bootloader's
+    // padding instead, and Update reported that as "Decryption error".
+    if (len == 0 || buf[0] != 0xE9) {
+      s_updError = "Das ist nicht die App-Datei. Fuer das Update Druckbruecke_app.bin nehmen "
+                   "(Druckbruecke.bin ist nur fuer das erste Flashen per USB).";
+      Update.abort();
+      logLine("Update: refused, not an app image (first byte 0x%02X)", len ? buf[0] : 0);
+      return;
+    }
+  }
+  if (Update.write(const_cast<uint8_t*>(buf), len) != len) s_updError = Update.errorString();
+}
+
+static void updEnd(size_t total) {
+  if (!s_updAllowed || !s_updError.isEmpty()) return;
+  if (Update.end(true)) logLine("Update: %u bytes written", (unsigned)total);
+  else s_updError = Update.errorString();
+}
+
+static void updAbort() {
+  if (s_updAllowed) Update.abort();
+  s_updSeen = false;
+  // Bluetooth is gone; a restart brings it back.
+  if (s_updAllowed) s_restartAt = millis() + 1000;
+}
+
+// The page sends the file as the raw body: a multipart form makes the web
+// server allocate its form fields first, which failed on a tight heap
+// ("Failed to allocate post arguments"). Multipart still works for curl -F.
 static void updateBody() {
-  // Also called for a raw body; only a multipart file is firmware.
+  if (server.hasRaw()) {
+    HTTPRaw& raw = server.raw();
+    switch (raw.status) {
+      case RAW_START:   updStart("raw body"); break;
+      case RAW_WRITE:   updData(raw.buf, raw.currentSize); break;
+      case RAW_END:     updEnd(raw.totalSize); break;
+      case RAW_ABORTED: updAbort(); break;
+    }
+    return;
+  }
   if (!server.hasUpload()) return;
   HTTPUpload& up = server.upload();
   switch (up.status) {
-    case UPLOAD_FILE_START:
-      s_updSeen = true;
-      s_updError = "";
-      s_updAuth = authCode(SCOPE_ADMIN);
-      s_updAllowed = s_updAuth == 0;
-      if (!s_updAllowed) return;
-      logLine("Update: %s", up.filename.c_str());
-      s_updFirst = true;
-      if (!Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH)) {
-        // Update keeps a 4 kB buffer; after hours of uptime the heap may
-        // have no such block left (v0.1.0 on the user's board, 28.11.).
-        s_updError = String(Update.errorString()) +
-                     " - Druckbruecke neu starten und das Update gleich danach hochladen";
-      }
-      break;
-    case UPLOAD_FILE_WRITE:
-      if (s_updAllowed && s_updError.isEmpty() && s_updFirst) {
-        s_updFirst = false;
-        // An app image starts with 0xE9. The full image for the first flash
-        // (Druckbruecke.bin, written at 0x0) starts with the bootloader's
-        // padding instead, and Update reported that as "Decryption error".
-        if (up.currentSize == 0 || up.buf[0] != 0xE9) {
-          s_updError = "Das ist nicht die App-Datei. Fuer das Update Druckbruecke_app.bin nehmen "
-                       "(Druckbruecke.bin ist nur fuer das erste Flashen per USB).";
-          Update.abort();
-          logLine("Update: refused, not an app image (first byte 0x%02X)",
-                  up.currentSize ? up.buf[0] : 0);
-        }
-      }
-      if (s_updAllowed && s_updError.isEmpty() && Update.write(up.buf, up.currentSize) != up.currentSize) {
-        s_updError = Update.errorString();
-      }
-      break;
-    case UPLOAD_FILE_END:
-      if (s_updAllowed && s_updError.isEmpty()) {
-        if (Update.end(true)) {
-          logLine("Update: %u bytes written", (unsigned)up.totalSize);
-        } else {
-          s_updError = Update.errorString();
-        }
-      }
-      break;
-    case UPLOAD_FILE_ABORTED:
-      // No answer follows an abort; the next upload starts clean.
-      if (s_updAllowed) Update.abort();
-      s_updSeen = false;
-      break;
+    case UPLOAD_FILE_START:   updStart(up.filename); break;
+    case UPLOAD_FILE_WRITE:   updData(up.buf, up.currentSize); break;
+    case UPLOAD_FILE_END:     updEnd(up.totalSize); break;
+    case UPLOAD_FILE_ABORTED: updAbort(); break;
   }
 }
 
@@ -898,6 +918,8 @@ static void handleUpdate() {
   if (!s_updError.isEmpty()) {
     logLine("Update: failed, %s", s_updError.c_str());
     sendError(500, s_updError.c_str());
+    // Bluetooth was stopped for the update; the restart brings it back.
+    if (s_updAuth == 0) s_restartAt = millis() + 1500;
     return;
   }
   sendOk();

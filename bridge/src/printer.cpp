@@ -18,7 +18,6 @@
 // Bytes per write() call. BluetoothSerial copies every call into a heap
 // packet and queues up to 32 of them: 512 keeps that under 16 kB of a heap
 // that has no PSRAM behind it, and still fills its 330 byte SPP frames.
-#define WRITE_CHUNK     512
 // Inquiry length for /api/scan, a multiple of the 1.28 s inquiry unit.
 #define SCAN_MS         (8 * 1280)
 // The name other devices see when they scan for us.
@@ -38,6 +37,8 @@ static bool              s_wasUp    = false;
 // twice: the PM240 offers "JL_SPP" on channel 1 (HCI capture, 16.11.).
 static const uint32_t SDP_RETRY_MS = 1200;
 static const int SPP_FALLBACK_CHANNEL = 1;
+// How long a freshly connected printer may take to answer the probe.
+static const uint32_t READY_WAIT_MS = 3000;
 static int    s_channel = 0;
 static String s_channelAddr;
 // Whether the last connect that worked asked for no security. Tried first
@@ -48,6 +49,11 @@ static bool   s_secNoneFirst = false;
 static uint32_t s_jobStart  = 0;
 static uint32_t s_deadline  = 0;
 static size_t   s_jobBytes  = 0;
+// Frame being gathered for the printer, see sendFrame().
+#define TX_FRAME     330    // BluetoothSerial's SPP_TX_MAX
+#define TX_HEAP_MIN  4096   // largest free block wanted before a write
+static uint8_t s_tx[TX_FRAME];
+static size_t  s_txLen = 0;
 static bool     s_jobFailed = false;
 
 // Read by the loop task for /api/status while another task may write it.
@@ -134,6 +140,23 @@ static int findChannel(const BTAddress& addr) {
   return pick;
 }
 
+// A PM240 woken by the connect takes a moment before it listens: on the
+// user's board (29.11.) the first frame after a 3.2 s connect went
+// unacknowledged and the label never came. Labelife asks for the battery
+// first; the answer is taken here as "ready", whatever it says.
+static void waitPrinterReady() {
+  static const char PROBE[] = "BATTERY?\r\n";
+  printerRxClear();
+  bt.write((const uint8_t*)PROBE, sizeof(PROBE) - 1);
+  bt.flush();
+  uint8_t reply[16];
+  const uint32_t t0 = millis();
+  const size_t n = printerReadReply(reply, sizeof(reply), READY_WAIT_MS);
+  if (n) logLine("BT: printer ready after %lu ms", (unsigned long)(millis() - t0));
+  else logLine("BT: printer silent for %u ms, sending anyway", (unsigned)READY_WAIT_MS);
+  printerRxClear();
+}
+
 // Called with s_lock held.
 static bool connectPrinter() {
   if (linkUp()) return true;
@@ -173,6 +196,7 @@ static bool connectPrinter() {
       configSavePrinterChannel(s_channel);
       s_lastUse = millis();
       logLine("BT: connected in %lu ms", (unsigned long)(millis() - t0));
+      waitPrinterReady();
       return true;
     }
     logLine("BT: connect failed after %lu ms", (unsigned long)(millis() - t0));
@@ -262,6 +286,7 @@ JobStatus jobBegin() {
   s_busy      = true;
   s_jobStart  = millis();
   s_jobBytes  = 0;
+  s_txLen     = 0;
   s_jobFailed = false;
   if (!connectPrinter()) {
     const uint32_t ms = millis() - s_jobStart;
@@ -275,37 +300,59 @@ JobStatus jobBegin() {
   return JOB_OK;
 }
 
-bool jobWrite(const uint8_t* data, size_t len) {
-  if (s_jobFailed) return false;
-  while (len > 0) {
-    const size_t n = len < WRITE_CHUNK ? len : WRITE_CHUNK;
-    // All or nothing: 0 means the queue stayed full for a second or the link
-    // is gone. The same chunk is offered again until the deadline.
-    if (bt.write(data, n) == n) {
-      data += n;
-      len -= n;
-      s_jobBytes += n;
-      // 30 s without progress, not 30 s in all: a long receipt streams for
-      // longer than that while the printer holds the link back.
-      s_deadline = millis() + JOB_TIMEOUT_MS;
-    } else if (!linkUp()) {
+// Data goes out in packets of one SPP frame. BluetoothSerial copies every
+// write() into a heap block and queues it; written as fast as the job comes,
+// the queue held up to 32 such blocks while the printer took its time, the
+// heap ran dry and Bluedroid asserted ("SPP TX Packet Malloc Failed!", then
+// fixed_queue.c:142 on the user's board, 29.11.). So the job is gathered
+// into frames here, and the next frame waits until the queue is empty and
+// the heap has room: at most one frame is in flight from this side.
+
+static bool timedOut() {
+  if ((int32_t)(millis() - s_deadline) < 0) return false;
+  logLine("Job: timeout after %u bytes", (unsigned)s_jobBytes);
+  s_jobFailed = true;
+  return true;
+}
+
+static bool sendFrame() {
+  if (s_txLen == 0) return true;
+  for (;;) {
+    if (!linkUp()) {
       logLine("Job: link lost after %u bytes", (unsigned)s_jobBytes);
       s_jobFailed = true;
       return false;
-    } else {
-      delay(10);
     }
-    if ((int32_t)(millis() - s_deadline) >= 0) {
-      logLine("Job: timeout after %u bytes", (unsigned)s_jobBytes);
-      s_jobFailed = true;
-      return false;
-    }
+    bt.flush();   // the previous frame has left the queue
+    if (ESP.getMaxAllocHeap() >= TX_HEAP_MIN && bt.write(s_tx, s_txLen) == s_txLen) break;
+    delay(10);
+    if (timedOut()) return false;
+  }
+  s_jobBytes += s_txLen;
+  s_txLen = 0;
+  // 30 s without progress, not 30 s in all: a long receipt streams for
+  // longer than that while the printer holds the link back.
+  s_deadline = millis() + JOB_TIMEOUT_MS;
+  return true;
+}
+
+bool jobWrite(const uint8_t* data, size_t len) {
+  if (s_jobFailed) return false;
+  while (len > 0) {
+    const size_t n = len < TX_FRAME - s_txLen ? len : TX_FRAME - s_txLen;
+    memcpy(s_tx + s_txLen, data, n);
+    s_txLen += n;
+    data += n;
+    len -= n;
+    if (s_txLen == TX_FRAME && !sendFrame()) return false;
   }
   return true;
 }
 
 JobResult jobEnd(bool aborted) {
   JobStatus st = aborted ? JOB_ABORTED : (s_jobFailed ? JOB_WRITE_FAILED : JOB_OK);
+  if (st == JOB_OK && !sendFrame()) st = JOB_WRITE_FAILED;
+  s_txLen = 0;
   if (st == JOB_OK) {
     // Waits until BluetoothSerial's queue is empty, i.e. everything was
     // handed to the stack. A link that dropped meanwhile means the tail was
@@ -435,3 +482,15 @@ bool printerLastJobJson(JsonObject last) {
 }
 
 #pragma GCC diagnostic pop
+
+bool printerStopForUpdate() {
+  if (xSemaphoreTake(s_lock, pdMS_TO_TICKS(3000)) != pdTRUE) return false;
+  const uint32_t before = ESP.getFreeHeap();
+  if (linkUp()) bt.disconnect();
+  s_wasUp = false;
+  bt.end();
+  logLine("BT: stopped for the update, heap %u -> %u free, %u largest block",
+          (unsigned)before, (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMaxAllocHeap());
+  // s_lock stays taken: no job may start until the restart.
+  return true;
+}

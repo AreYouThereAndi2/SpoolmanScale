@@ -33,6 +33,10 @@ void printerBegin();
 
 // Closes an idle link. From loop(), every pass.
 void printerLoop();
+// Ends Bluetooth for a firmware update: its stack holds the heap the
+// update and the web server need. False while a job runs. Only a restart
+// brings Bluetooth back.
+bool printerStopForUpdate();
 
 // A job in three steps, so a body can be streamed through without holding it
 // in RAM (no PSRAM: 256 KiB would not fit). jobBegin() takes the lock and
