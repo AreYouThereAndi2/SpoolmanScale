@@ -15,7 +15,7 @@
 // Shown in /api/status, the page and to ESP Web Tools. CI compares a
 // bridge-v* tag against BRIDGE_VERSION, so the two cannot drift apart.
 #define BRIDGE_NAME    "Druckbrücke"
-#define BRIDGE_VERSION "0.2.4"
+#define BRIDGE_VERSION "0.2.5"
 // The API generation in /api/status ("api"); clients tell v0.1.0 by its absence.
 #define BRIDGE_API     "0.2"
 

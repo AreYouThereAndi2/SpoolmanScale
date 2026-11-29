@@ -37,6 +37,8 @@ static bool              s_wasUp    = false;
 // twice: the PM240 offers "JL_SPP" on channel 1 (HCI capture, 16.11.).
 static const uint32_t SDP_RETRY_MS = 1200;
 static const int SPP_FALLBACK_CHANNEL = 1;
+// How long a freshly connected printer may take to answer the probe.
+static const uint32_t READY_WAIT_MS = 3000;
 static int    s_channel = 0;
 static String s_channelAddr;
 // Whether the last connect that worked asked for no security. Tried first
@@ -138,6 +140,23 @@ static int findChannel(const BTAddress& addr) {
   return pick;
 }
 
+// A PM240 woken by the connect takes a moment before it listens: on the
+// user's board (29.11.) the first frame after a 3.2 s connect went
+// unacknowledged and the label never came. Labelife asks for the battery
+// first; the answer is taken here as "ready", whatever it says.
+static void waitPrinterReady() {
+  static const char PROBE[] = "BATTERY?\r\n";
+  printerRxClear();
+  bt.write((const uint8_t*)PROBE, sizeof(PROBE) - 1);
+  bt.flush();
+  uint8_t reply[16];
+  const uint32_t t0 = millis();
+  const size_t n = printerReadReply(reply, sizeof(reply), READY_WAIT_MS);
+  if (n) logLine("BT: printer ready after %lu ms", (unsigned long)(millis() - t0));
+  else logLine("BT: printer silent for %u ms, sending anyway", (unsigned)READY_WAIT_MS);
+  printerRxClear();
+}
+
 // Called with s_lock held.
 static bool connectPrinter() {
   if (linkUp()) return true;
@@ -177,6 +196,7 @@ static bool connectPrinter() {
       configSavePrinterChannel(s_channel);
       s_lastUse = millis();
       logLine("BT: connected in %lu ms", (unsigned long)(millis() - t0));
+      waitPrinterReady();
       return true;
     }
     logLine("BT: connect failed after %lu ms", (unsigned long)(millis() - t0));
