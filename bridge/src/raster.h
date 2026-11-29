@@ -50,19 +50,6 @@ class RowSink {
   virtual bool row(const uint8_t* bits) = 0;
 };
 
-// Collects rows into a frame of w x h (stride rowBytes(w)). Rows after the
-// h-th are dropped.
-class FrameSink : public RowSink {
- public:
-  FrameSink(uint8_t* frame, int w, int h) : _f(frame), _w(w), _h(h), _y(0) {}
-  bool row(const uint8_t* bits) override;
-  int rows() const { return _y; }
-
- private:
-  uint8_t* _f;
-  int _w, _h, _y;
-};
-
 // Size of the printed raster for a layout frame and rotation.
 void rotatedSize(int lw, int lh, int rotation, int* pw, int* ph);
 
@@ -82,9 +69,6 @@ class ShrinkSink : public RowSink {
   // rowbuf: rowBytes(dstW) bytes.
   ShrinkSink(RowSink& out, int srcW, int srcH, int dstW, int dstH, uint8_t* rowbuf);
   bool row(const uint8_t* bits) override;
-  // The factor as num / den (num <= den).
-  int num() const { return _num; }
-  int den() const { return _den; }
 
  private:
   RowSink& _out;

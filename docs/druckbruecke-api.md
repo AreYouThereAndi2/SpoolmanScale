@@ -2,10 +2,10 @@
 
 Die Druckbrücke ist ein ESP32 neben dem Etikettendrucker **TYPONOS PM240**. Sie nimmt Druckaufträge über WLAN an und schickt sie per Bluetooth Classic an den Drucker. Ab Version 0.2.0 kennt sie **Rollen** (Etikettengrößen, Kassenrolle), druckt **Bilder** und baut **Dokumente** (Text, Spalten, QR-Codes, Barcodes) selbst.
 
-Diese Seite beschreibt jeden Aufruf. Die maschinenlesbare Fassung ist [`bridge/openapi.yaml`](../bridge/openapi.yaml) (OpenAPI 3.1); die Druckbrücke liefert sie auch selbst unter `GET /api/openapi.yaml` aus. Einrichtung, Flashen und Kopplung stehen in [`bridge/README.md`](../bridge/README.md).
+Diese Seite beschreibt jeden Aufruf. Die maschinenlesbare Fassung ist [`bridge/openapi.yaml`](../bridge/openapi.yaml) (OpenAPI 3.1). Beide liegen nur hier im Repository; `GET /api` auf der Druckbrücke leitet auf diese Seite weiter. Einrichtung, Flashen und Kopplung stehen in [`bridge/README.md`](../bridge/README.md).
 
 > [!NOTE]
-> Version 0.2.0 ist gebaut und mit Tests auf dem PC geprüft, aber noch nicht an einem echten PM240 getestet. Bekannt ist aus Mitschnitten und Versuchen mit v0.1.0: Der PM240 druckt `BITMAP`, ignoriert aber `TEXT` mit den eingebauten Schriften. Deshalb geht bei v0.2.0 jeder Druck (auch das Testetikett) als Bitmap hinaus.
+> Am echten PM240 geprüft: Er druckt `BITMAP`-Aufträge über Bluetooth Classic (SPP), ignoriert aber `TEXT` mit den eingebauten Schriften. Deshalb geht jeder Druck (auch das Testetikett) als Bitmap hinaus. Eine Statusabfrage vor dem Auftrag braucht er nicht.
 
 ## Inhalt
 
@@ -19,13 +19,14 @@ Diese Seite beschreibt jeden Aufruf. Die maschinenlesbare Fassung ist [`bridge/o
 - [PBM-Bilder erzeugen](#pbm-bilder-erzeugen)
 - [Was die Druckbrücke an den Drucker schickt](#was-die-druckbrücke-an-den-drucker-schickt)
 - [Unterschiede zu v0.1.0](#unterschiede-zu-v010)
+- [Änderungen in 0.2.2](#änderungen-in-022)
 
 ## Grundlagen
 
-- Adresse: `http://printbridge.local` (Name änderbar) oder die IP-Adresse. Nur HTTP, Port 80. Zusätzlich nimmt TCP-Port **9100** rohes TSPL an (wie v0.1.0).
-- Antworten sind JSON, außer der Vorschau (PBM-Bild) und `GET /api`, `GET /api/openapi.yaml`, `GET /`.
+- Adresse: `http://printbridge.local` (Name änderbar) oder die IP-Adresse. Nur HTTP, Port 80 (den TCP-Port 9100 von 0.2.1 gibt es seit 0.2.2 nicht mehr).
+- Antworten sind JSON, außer der Vorschau (PBM-Bild), `GET /` (die Weboberfläche) und `GET /api` (Weiterleitung `302` auf diese Seite).
 - Jede Antwort trägt `Access-Control-Allow-Origin: *`, so dass Webseiten von anderen Adressen die Druckbrücke aufrufen dürfen. Vorab-Anfragen (`OPTIONS`) werden beantwortet, auch für Chromes „Private Network Access“.
-- `GET /`, `GET /api` und `GET /api/openapi.yaml` kommen **gzip-komprimiert** (`Content-Encoding: gzip`). Browser, Python `requests` und Swagger packen das selbst aus; mit curl `--compressed` angeben.
+- `GET /` kommt **gzip-komprimiert** (`Content-Encoding: gzip`). Browser packen das selbst aus; mit curl `--compressed` angeben.
 - Ein Auftrag zur Zeit. Ein zweiter gleichzeitiger bekommt `409 busy`.
 - Maße: 203 dpi, also **8 Punkte pro mm**. Der Druckkopf hat **384 Punkte (48 mm)**.
 - Bilder: 1 Bit pro Punkt, **1 = schwarz**, höchstwertiges Bit links, jede Zeile auf ganze Bytes aufgefüllt (genau das Format von PBM P4). Bilder und Dokumente werden **in Leserichtung** geschickt; das Drehen für die Rolle übernimmt die Druckbrücke.
@@ -33,7 +34,7 @@ Diese Seite beschreibt jeden Aufruf. Die maschinenlesbare Fassung ist [`bridge/o
 
 ## Schlüssel und Rechte
 
-Solange **kein** Schlüssel angelegt ist, ist die Druckbrücke offen (wie v0.1.0 ohne Schlüssel). Mit Schlüsseln braucht jeder Aufruf außer `GET /api/status`, `GET /api`, `GET /api/openapi.yaml` und `GET /` den Header
+Solange **kein** Schlüssel angelegt ist, ist die Druckbrücke offen (wie v0.1.0 ohne Schlüssel). Mit Schlüsseln braucht jeder Aufruf außer `GET /api/status`, `GET /api` und `GET /` den Header
 
 ```
 X-Api-Key: <Schlüssel>
@@ -49,7 +50,6 @@ X-Api-Key: <Schlüssel>
 - Der erste Schlüssel muss ein `admin`-Schlüssel sein, und der letzte `admin`-Schlüssel lässt sich nicht löschen, solange es andere gibt. So sperrt sich niemand aus.
 - Ein Schlüssel aus v0.1.0 wird beim ersten Start von v0.2.0 zum Admin-Schlüssel **„Standard“** mit demselben Wert. Alte Clients laufen also weiter.
 - Falscher oder fehlender Schlüssel: `401 {"ok":false,"error":"api key"}`. Schlüssel ohne das nötige Recht: `403 {"ok":false,"error":"scope"}`.
-- Port 9100 kennt keine Schlüssel (das Protokoll hat keinen Platz dafür).
 - Schlüssel vergessen: Druckbrücke neu flashen mit „Gerät löschen“.
 
 ## Fehler
@@ -81,7 +81,6 @@ Fehler kommen als `{"ok":false,"error":"<kurzer Text>"}`, manchmal mit mehr Feld
 | 500 | `scratch` | Zwischenspeicher im Flash nicht nutzbar |
 | 502 | `connect failed` | Drucker nicht erreichbar (aus, zu weit weg, mit dem Handy verbunden, falsche PIN) |
 | 502 | `write failed` | Verbindung abgebrochen, oder 30 s lang ging nichts voran |
-| 503 | `printer not ready` | Drucker meldet beim Status-Abfragen nicht „bereit“ (Papier, Deckel?); dazu `printer_status` (das Byte) |
 | 503 | `no memory` | zu wenig Arbeitsspeicher frei |
 | 507 | `storage full` | NVS voll |
 
@@ -98,7 +97,7 @@ Eine **Rolle** beschreibt eine Sorte Papier. Genau eine ist **eingelegt**; Auftr
 | `dymo-99015` | Dymo 99015 (54 × 70) | Etiketten | 54 × 70 mm | 5 mm | 10 | 0 | 384 × 560 | **384 × 560** | 0 |
 | `receipt-50` | Kassenrolle 50 mm | Endlos | 50 mm | – | 12 | 0 | 384 × beliebig | **384 × beliebig** | 0 |
 
-Ohne Einstellung ist `typonos-50x30` eingelegt. Bei eingebauten Rollen lassen sich Lücke, Dichte, Geschwindigkeit, Drehung, Versatz, Vorschub und Handshake ändern und per `reset` zurücksetzen; Name und Größe sind fest. Dazu kommen bis zu **16 eigene** Rollen.
+Ohne Einstellung ist `typonos-50x30` eingelegt. Bei eingebauten Rollen lassen sich Lücke, Dichte, Geschwindigkeit, Drehung, Versatz und Vorschub ändern und per `reset` zurücksetzen; Name und Größe sind fest. Dazu kommen bis zu **16 eigene** Rollen.
 
 ### Felder
 
@@ -116,7 +115,6 @@ Ohne Einstellung ist `typonos-50x30` eingelegt. Bei eingebauten Rollen lassen si
 | `x_offset_dots` | Zahl | Wo der Druckbereich auf dem 384-Punkte-Kopf beginnt. Beim Schreiben `null` = mittig (`((384 − Breite) / 2)`, auf 8 abgerundet) |
 | `x_offset_auto` | bool | nur Antwort: `true`, wenn mittig gerechnet wird |
 | `feed_mm` | Zahl / `null` | Endlos: Vorschub nach dem Auftrag zum Abreißen, 0–50 mm (Standard 5) |
-| `handshake` | bool | Vor jedem Auftrag `ESC ! ?` (Status, muss 00 sein) und `ESC ! o` schicken, wie die Hersteller-App. Standard `true` |
 | `builtin` | bool | nur Antwort |
 | `printable_w_dots` | Zahl | nur Antwort: `min(Breite × 8, 384)`, auf 8 abgerundet (quer zum Kopf) |
 | `printable_h_dots` | Zahl / `null` | nur Antwort: Länge × 8 (Etiketten) |
@@ -129,8 +127,8 @@ Ohne Einstellung ist `typonos-50x30` eingelegt. Bei eingebauten Rollen lassen si
 Immer offen, enthält keine Geheimnisse.
 
 ```json
-{"ok":true,"name":"Druckbrücke","version":"0.2.0","api":"0.2",
- "printer":{"address":"80:52:D3:F8:B9:BC","name":"PM240","paired":true,"connected":false,"battery":null},
+{"ok":true,"name":"Druckbrücke","version":"0.2.2","api":"0.2",
+ "printer":{"address":"80:52:D3:F8:B9:BC","name":"PM240","paired":true,"connected":false},
  "busy":false,"jobs":12,
  "last":{"ok":true,"bytes":11683,"ms":2300,"error":"","at":5321},
  "media":{"loaded":"dymo-99012","name":"Dymo 99012 (36 × 89)","kind":"label","layout_w_dots":712,"layout_h_dots":288},
@@ -140,7 +138,7 @@ Immer offen, enthält keine Geheimnisse.
 ```
 
 - `api` fehlt bei v0.1.0: Daran erkennen Clients, ob sie Bilder und Dokumente schicken können oder rohes TSPL bauen müssen.
-- `battery` ist `null`, solange der Drucker keine verständliche Prozentzahl geschickt hat (der PM240 antwortet `BATTERY u…`, die Bedeutung ist unbekannt).
+- `printer.battery` gibt es seit 0.2.2 nicht mehr (bis 0.2.1 immer `null`: die Antwort des PM240 auf `BATTERY?` ist nicht als Prozentzahl lesbar).
 - `auth` ist `true`, sobald Schlüssel existieren; `keys` ist ihre Anzahl.
 
 ```
@@ -166,10 +164,10 @@ curl -H "X-Api-Key: $KEY" http://printbridge.local/api/media
 {"ok":true,"loaded":"dymo-99012","media":[
  {"id":"typonos-50x30","name":"TYPONOS 50 × 30","kind":"label","width_mm":50,"length_mm":30,"gap_mm":6,
   "density":10,"speed":null,"rotation":0,"x_offset_dots":0,"x_offset_auto":true,"feed_mm":null,
-  "handshake":true,"builtin":true,"printable_w_dots":384,"printable_h_dots":240,"layout_w_dots":384,"layout_h_dots":240},
+  "builtin":true,"printable_w_dots":384,"printable_h_dots":240,"layout_w_dots":384,"layout_h_dots":240},
  {"id":"dymo-99012","name":"Dymo 99012 (36 × 89)","kind":"label","width_mm":36,"length_mm":89,"gap_mm":5,
   "density":10,"speed":null,"rotation":90,"x_offset_dots":48,"x_offset_auto":true,"feed_mm":null,
-  "handshake":true,"builtin":true,"printable_w_dots":288,"printable_h_dots":712,"layout_w_dots":712,"layout_h_dots":288},
+  "builtin":true,"printable_w_dots":288,"printable_h_dots":712,"layout_w_dots":712,"layout_h_dots":288},
  …]}
 ```
 
@@ -193,7 +191,7 @@ curl -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
 requests.post(f"{BRIDGE}/api/media/loaded", json={"id": "dymo-99012"}, headers=KEY, timeout=10)
 ```
 
-**`POST /api/media`** (admin) – eigene Rolle anlegen. Pflicht: `name`, `width_mm`, bei Etiketten `length_mm`. Standard: Etiketten, Lücke 3 mm, Dichte 10, Drehung 0, mittig, Vorschub 5 mm, Handshake an. Antwort `201` mit der Rolle.
+**`POST /api/media`** (admin) – eigene Rolle anlegen. Pflicht: `name`, `width_mm`, bei Etiketten `length_mm`. Standard: Etiketten, Lücke 3 mm, Dichte 10, Drehung 0, mittig, Vorschub 5 mm. Antwort `201` mit der Rolle.
 
 ```
 curl -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
@@ -208,7 +206,7 @@ r = requests.post(f"{BRIDGE}/api/media", headers=KEY, timeout=10,
 print(r.status_code, r.json())
 ```
 
-**`PUT /api/media/{id}`** (admin) – nur die geschickten Felder ändern sich. `"x_offset_dots": null` stellt wieder auf mittig, `"speed": null` auf die Voreinstellung.
+**`PUT /api/media/{id}`** (admin) – nur die geschickten Felder ändern sich. Das Feld `handshake` von 0.2.1 wird angenommen und ignoriert (auch bei `POST`). `"x_offset_dots": null` stellt wieder auf mittig, `"speed": null` auf die Voreinstellung.
 
 ```
 curl -X PUT -H "X-Api-Key: $KEY" -H "Content-Type: application/json" \
@@ -363,7 +361,7 @@ Image.open(BytesIO(r.content)).save("vorschau.png")
 
 ### POST /api/test
 
-(print) Druckt das Testetikett für eine Rolle: „Druckbrücke OK“, Name und Größe der Rolle, Layout in Punkten, IP-Adresse, Firmware und `ÄÖÜß €` – mit einem **Rahmen um den Layoutbereich**. Am Rahmen sieht man, ob Versatz und Drehung stimmen. `?media=<id>` (muss eingelegt sein), ohne = eingelegte Rolle. `?text=1` schickt zur Fehlersuche das alte Testetikett von v0.1.0 mit TSPL `TEXT` (das der PM240 nicht druckt).
+(print) Druckt das Testetikett für eine Rolle: „Druckbrücke OK“, Name und Größe der Rolle, Layout in Punkten, IP-Adresse, Firmware und `ÄÖÜß €` – mit einem **Rahmen um den Layoutbereich**. Am Rahmen sieht man, ob Versatz und Drehung stimmen. `?media=<id>` (muss eingelegt sein), ohne = eingelegte Rolle.
 
 ```
 curl -X POST -H "X-Api-Key: $KEY" "http://printbridge.local/api/test?media=dymo-99012"
@@ -375,7 +373,7 @@ requests.post(f"{BRIDGE}/api/test", headers=KEY, timeout=90).json()
 
 ### POST /api/print
 
-(print) Fertiges TSPL, wie in v0.1.0: Body = Druckauftrag (Bytes), `Content-Length` nötig, höchstens 256 KiB, wird beim Empfang weitergeschickt. Der Handshake der eingelegten Rolle gilt auch hier. Antwort `{"ok":true,"bytes":N,"ms":T}`.
+(print) Fertiges TSPL, wie in v0.1.0: Body = Druckauftrag (Bytes), `Content-Length` nötig, höchstens 256 KiB, wird beim Empfang weitergeschickt. Antwort `{"ok":true,"bytes":N,"ms":T}`.
 
 ```
 curl -H "X-Api-Key: $KEY" -H "Content-Type: application/octet-stream" \
@@ -386,8 +384,6 @@ curl -H "X-Api-Key: $KEY" -H "Content-Type: application/octet-stream" \
 requests.post(f"{BRIDGE}/api/print", data=open("etikett.tspl", "rb").read(),
               headers={**KEY, "Content-Type": "application/octet-stream"}, timeout=90)
 ```
-
-Dasselbe ohne HTTP: TCP-Port 9100, z. B. `nc printbridge.local 9100 < etikett.tspl` oder in CUPS `socket://printbridge.local:9100`.
 
 ### Schlüssel verwalten
 
@@ -434,7 +430,7 @@ curl -H "X-Api-Key: $ADMIN" -F "firmware=@Druckbruecke_app.bin" http://printbrid
 requests.post(f"{BRIDGE}/api/settings", json={"hostname": "etiketten"}, headers={"X-Api-Key": ADMIN}, timeout=10)
 ```
 
-`GET /api` zeigt eine kurze Übersicht im Browser, `GET /api/openapi.yaml` die OpenAPI-Beschreibung (gzip).
+`GET /api` leitet (`302`) auf diese Seite auf GitHub weiter.
 
 ## Beispiel: Kassenbon
 
@@ -521,11 +517,9 @@ requests.post(f"{BRIDGE}/api/print/bitmap", data=raw,
 
 ## Was die Druckbrücke an den Drucker schickt
 
-Für Interessierte und zur Fehlersuche. Je Auftrag (Etikett, Drehung 0, mit Handshake):
+Für Interessierte und zur Fehlersuche. Je Auftrag (Etikett, Drehung 0):
 
 ```
-ESC ! ? \r\n                (Status; Antwort 00 = bereit)
-ESC ! o \r\n                (16 Byte Antwort, Bedeutung unbekannt, nur geloggt)
 SIZE 50.0 mm,30.0 mm
 GAP 6.0 mm,0 mm
 DIRECTION 0,0
@@ -537,13 +531,22 @@ PRINT 1
 
 ```
 
-Das entspricht Byte für Byte dem, was die Hersteller-App Labelife schickt (Maße mit einer Nachkommastelle, `BITMAP` Modus 1, Leerzeile am Ende). Nach dem Verbinden fragt die Druckbrücke einmal `BATTERY?` und `CONFIG?` (nur fürs Log). `BITMAP x` ist der Versatz der Rolle. Endlospapier: `GAP 0.0 mm,0 mm`, Seiten zu höchstens 800 Zeilen (100 mm), jede mit eigenem `SIZE`/`BITMAP`/`PRINT`, am Ende `FEED <Vorschub in Punkten>`; Drehung 180 als `DIRECTION 1,0`. Ob sich die Seiten auf dem PM240 lückenlos aneinanderreihen, ist noch nicht getestet.
+Das entspricht Byte für Byte dem, was die Hersteller-App Labelife schickt (Maße mit einer Nachkommastelle, `BITMAP` Modus 1, Leerzeile am Ende). `BITMAP x` ist der Versatz der Rolle. Endlospapier: `GAP 0.0 mm,0 mm`, Seiten zu höchstens 800 Zeilen (100 mm), jede mit eigenem `SIZE`/`BITMAP`/`PRINT`, am Ende `FEED <Vorschub in Punkten>`; Drehung 180 als `DIRECTION 1,0`. Ob sich die Seiten auf dem PM240 lückenlos aneinanderreihen, ist noch nicht getestet.
 
 ## Unterschiede zu v0.1.0
 
-- Neu: Rollen, `/api/print/bitmap`, `/api/print/document`, Vorschau, mehrere Schlüssel mit Rechten, `GET /api`, `GET /api/openapi.yaml`.
+- Neu: Rollen, `/api/print/bitmap`, `/api/print/document`, Vorschau, mehrere Schlüssel mit Rechten, `GET /api`.
 - `/api/status`: neu `api`, `media`, `keys`, `heap_largest`.
 - `/api/test` druckt jetzt ein Bitmap-Testetikett für eine Rolle (`?media=`), nicht mehr TSPL `TEXT`.
 - Der eine Schlüssel aus v0.1.0 wird zum Admin-Schlüssel „Standard“; `POST /api/settings` mit `api_key` geht weiter.
 - `GET /api/scan`, `/api/printer`, `/api/settings`, `/api/wifi…`, `/update` brauchen mit Schlüsseln das Recht `admin`; `/api/print` und `/api/test` reichen `print`.
-- Vor jedem Auftrag fragt die Druckbrücke den Druckerstatus ab (abschaltbar je Rolle: `handshake`). Meldet der Drucker nicht „bereit“, gibt es `503 printer not ready`.
+- Der TCP-Port 9100 ist weg (seit 0.2.2); rohes TSPL geht über `POST /api/print`.
+
+## Änderungen in 0.2.2
+
+Aufräumen ohne neue Funktionen; die Firmware ist kleiner.
+
+- Entfernt: TCP-Port 9100 (rohes TSPL weiter über `POST /api/print`), Improv Serial (WLAN wird über das Einrichtungs-WLAN eingestellt), `GET /api/openapi.yaml`, `/api/test?text=1`.
+- Keine Statusabfrage (`ESC ! ?`, `ESC ! o`) und kein `BATTERY?`/`CONFIG?` mehr vor einem Auftrag; der PM240 druckt ohne. Damit entfallen `503 printer not ready`, `printer_status` und `printer.battery` in `/api/status`.
+- Rollen: `handshake` wird nicht mehr zurückgegeben; beim Anlegen und Ändern wird es angenommen und ignoriert. Gespeicherte Rollen bleiben erhalten.
+- `GET /api` leitet auf diese Seite weiter, statt eine eigene Übersicht zu zeigen.

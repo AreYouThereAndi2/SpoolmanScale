@@ -5,15 +5,13 @@
 #include <string.h>
 
 TsplSink::TsplSink(const TsplParams& p, int totalRows, TsplWriteFn fn, void* ctx)
-    : _p(p), _total(totalRows), _done(0), _pageLeft(0), _pages(0), _fn(fn), _ctx(ctx), _n(0), _bytes(0),
-      _ok(true) {
+    : _p(p), _total(totalRows), _done(0), _pageLeft(0), _pages(0), _fn(fn), _ctx(ctx), _n(0), _ok(true) {
   if (_p.segRows < 8) _p.segRows = 8;
   if (_p.copies < 1) _p.copies = 1;
 }
 
 bool TsplSink::flush() {
   if (_n && _ok) _ok = _fn(_buf, _n, _ctx);
-  _bytes += _n;
   _n = 0;
   return _ok;
 }

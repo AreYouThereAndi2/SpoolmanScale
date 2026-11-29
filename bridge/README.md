@@ -2,8 +2,16 @@
 
 Ein kleines ESP32-Board neben dem Etikettendrucker. Es nimmt Druckaufträge über das WLAN an und gibt sie per Bluetooth Classic an einen **TYPONOS PM240** weiter.
 
-> [!WARNING]
-> Version 0.2.0 ist gebaut und auf dem PC getestet, aber noch nicht an einem echten Drucker. Version 0.1.0 lief auf einem echten Board: Kopplung und Übertragung klappen, der PM240 druckt `BITMAP`, aber kein `TEXT`. Rückmeldungen mit dem seriellen Log (115200 Baud) helfen.
+> [!NOTE]
+> Am echten Board mit PM240 geprüft: Kopplung und Übertragung über Bluetooth Classic klappen, der PM240 druckt `BITMAP`-Aufträge, aber kein `TEXT`, und braucht vor dem Auftrag keine Statusabfrage. Noch nicht alles ist am Drucker ausprobiert (siehe [Offen](#offen)); Rückmeldungen mit dem seriellen Log (115200 Baud) helfen.
+
+## Änderungen in 0.2.2
+
+Aufräumen, damit die Firmware kleiner wird (`firmware.bin` rund 21 kB kleiner), ohne die Funktionen, die gebraucht werden:
+
+- Weg sind der TCP-Port 9100 (rohes TSPL geht weiter über `POST /api/print`), Improv Serial (WLAN über das Einrichtungs-WLAN), die Statusabfrage vor jedem Auftrag samt Schalter je Rolle und „printer not ready“, die Abfragen `BATTERY?`/`CONFIG?` samt Akku-Anzeige, das alte `TEXT`-Testetikett (`/api/test?text=1`) und die API-Übersicht samt `openapi.yaml` im Flash. `/api` leitet jetzt auf die [API-Beschreibung](../docs/druckbruecke-api.md) auf GitHub weiter.
+- Gespeicherte Rollen, Schlüssel, WLAN und Drucker bleiben beim Update erhalten. Clients, die bei Rollen noch `handshake` schicken, bekommen keinen Fehler; das Feld wird ignoriert.
+- Gebaut wird jetzt mit Link-Time-Optimierung für den eigenen Code, ArduinoJson mit `float` statt `double`, und die Weboberfläche wird vor dem Packen verkleinert.
 
 ## Was und warum
 
@@ -12,7 +20,7 @@ Der PM240 druckt nur über **Bluetooth Classic (SPP)**. Das hat ein Mitschnitt d
 Die SpoolmanScale (ESP32-S3) und Browser (Web Bluetooth) können nur Bluetooth Low Energy. Die Druckbrücke schließt diese Lücke:
 
 ```
-Waage / filament_to_bambuddy / CUPS  --WLAN-->  Druckbrücke (ESP32)  --Bluetooth Classic-->  PM240
+Waage / filament_to_bambuddy / eigene Programme  --WLAN-->  Druckbrücke (ESP32)  --Bluetooth Classic-->  PM240
 ```
 
 Seit Version 0.2.0 kennt sie die eingelegte **Rolle** (Etikettengröße oder Kassenrolle) und nimmt außer fertigem TSPL auch **Bilder** (PBM) und **Dokumente** (Text mit Umlauten und €, Spalten, Linien, QR-Codes, Code 128, EAN-13) an. Sie dreht das Bild passend zur Rolle und baut den TSPL-Auftrag selbst. Absender müssen also nichts mehr über den Drucker wissen, nur die Layoutgröße der Rolle.
@@ -48,11 +56,8 @@ Manche Boards gehen nur in den Flash-Modus, wenn man beim Verbinden die Taste **
 
 ## WLAN einrichten
 
-Drei Wege, der erste passende genügt:
-
-1. **Direkt nach dem Flashen im Browser:** ESP Web Tools fragt über die USB-Verbindung nach dem WLAN (Improv Serial). Netzwerk wählen, Passwort eingeben, fertig. Danach zeigt der Flasher den Link zur Weboberfläche.
-2. **Einrichtungs-WLAN:** Ohne gespeichertes WLAN öffnet die Druckbrücke ein offenes WLAN **`Druckbruecke-XXXX`**. Mit dem Handy verbinden; die Einrichtungsseite öffnet sich meist von selbst, sonst `http://192.168.4.1/` aufrufen. Unter **WLAN** „Netzwerke suchen“, Netz antippen, Passwort eingeben, „Verbinden“. Die neue Adresse erscheint oben unter **Status**.
-3. **Später ändern:** Auf der Weboberfläche unter **WLAN**.
+1. **Einrichtungs-WLAN:** Ohne gespeichertes WLAN öffnet die Druckbrücke ein offenes WLAN **`Druckbruecke-XXXX`**. Mit dem Handy verbinden; die Einrichtungsseite öffnet sich meist von selbst, sonst `http://192.168.4.1/` aufrufen. Unter **WLAN** „Netzwerke suchen“, Netz antippen, Passwort eingeben, „Verbinden“. Die neue Adresse erscheint oben unter **Status**.
+2. **Später ändern:** Auf der Weboberfläche unter **WLAN**.
 
 Klappt die Verbindung 30 Sekunden lang nicht (Passwort geändert, Router getauscht), geht das Einrichtungs-WLAN zusätzlich wieder auf. Die Druckbrücke versucht es weiter mit dem gespeicherten Netz, solange niemand im Einrichtungs-WLAN ist.
 
@@ -98,11 +103,11 @@ Ein Schlüssel aus Version 0.1.0 wird beim Update zum Admin-Schlüssel „Standa
 - **SpoolmanScale:** Druckermodell „PM240 über WLAN-Brücke“ wählen, als Adresse `printbridge.local` (oder die IP) und gegebenenfalls einen API-Schlüssel (Recht `print`) eintragen.
 - **filament_to_bambuddy:** Die Seite läuft über https und darf die Druckbrücke (http) nicht direkt aufrufen. Der Server von filament_to_bambuddy reicht die Aufträge durch. Die Adresse kommt aus `PRINT_BRIDGE_URL` (z. B. `http://printbridge.local`), der Schlüssel aus `PRINT_BRIDGE_KEY`; beides lässt sich in den Einstellungen der Seite unter *Mehr* überschreiben.
 - **Eigene Programme:** Bild oder Dokument an die API schicken, siehe [API-Beschreibung](../docs/druckbruecke-api.md) mit Beispielen für curl und Python (auch ein Kassenbon und wie man mit Pillow ein PBM baut).
-- **CUPS und andere Programme:** Rohdaten (TSPL) an TCP-Port **9100** (JetDirect / AppSocket), z. B. `socket://printbridge.local:9100`. Was bis zum Schließen der Verbindung kommt, ist ein Auftrag.
+- **Fertiges TSPL:** `POST /api/print` mit dem Auftrag als Body (der TCP-Port 9100 von 0.2.1 ist seit 0.2.2 entfallen).
 
 ## API
 
-Vollständig beschrieben in **[docs/druckbruecke-api.md](../docs/druckbruecke-api.md)**, maschinenlesbar in [`openapi.yaml`](openapi.yaml) (OpenAPI 3.1). Die Druckbrücke zeigt unter `http://printbridge.local/api` eine Kurzübersicht und liefert die OpenAPI-Datei unter `/api/openapi.yaml`.
+Vollständig beschrieben in **[docs/druckbruecke-api.md](../docs/druckbruecke-api.md)**, maschinenlesbar in [`openapi.yaml`](openapi.yaml) (OpenAPI 3.1). `http://printbridge.local/api` leitet dorthin weiter; im Flash der Druckbrücke liegt keine eigene Beschreibung.
 
 | Aufruf | Zweck | Recht |
 |---|---|---|
@@ -131,9 +136,8 @@ Weboberfläche → **Firmware aktualisieren** → `Druckbruecke_app.bin` aus dem
 
 ## Fehlersuche
 
-Das serielle Log (USB, 115200 Baud) zeigt jeden Schritt: WLAN, Bluetooth-Verbindung, gefundene Dienste des Druckers, jeden Auftrag mit Bytes und Dauer, und alles, was der Drucker zurückschickt (als Hex).
+Das serielle Log (USB, 115200 Baud) zeigt jeden Schritt: WLAN, Bluetooth-Verbindung, gefundene Dienste des Druckers, jeden Auftrag mit Bytes, Dauer und freiem Speicher, und die Antwort des Druckers beim Einmessen (als Hex).
 
-- **„printer not ready“:** Der Drucker meldet beim Status-Abfragen nicht „bereit“ (Papier leer, Deckel offen?). Das Byte steht im Log und in der Antwort (`printer_status`). Zum Ausprobieren lässt sich die Abfrage je Rolle abschalten („Status vor jedem Auftrag abfragen“).
 - **„connect failed“:** Drucker an? Nicht mit dem Handy verbunden? Näher heranstellen. Bei Kopplungsproblemen „Drucker vergessen“ und neu wählen.
 - **Seite nicht erreichbar unter `.local`:** Manche Android-Geräte und Windows ohne Bonjour lösen `.local` nicht auf; dann die IP-Adresse nehmen.
 - **Schlüssel vergessen:** Neu flashen mit „Gerät löschen“ setzt alles zurück.
@@ -142,17 +146,17 @@ Das serielle Log (USB, 115200 Baud) zeigt jeden Schritt: WLAN, Bluetooth-Verbind
 
 - PlatformIO-Projekt in diesem Ordner, Umgebung `esp32dev`, Arduino-Core 3.3.12 (pioarduino, wie die Waage). Partitionen: `min_spiffs.csv`, zwei App-Slots à 1,9 MB für Updates.
 - Bluetooth: `BluetoothSerial` als SPP-Master, BLE abgeschaltet (spart Speicher). Kanal per SDP (bevorzugt der Dienst mit „SPP“ im Namen), zuerst mit Authentifizierung und PIN, sonst ohne.
-- Nach dem Verbinden fragt die Druckbrücke `BATTERY?` und `CONFIG?` (nur fürs Log), vor jedem Auftrag `ESC ! ?` (Status, 00 = bereit) und `ESC ! o`, wie die Hersteller-App. Der PM240 antwortet auf `BATTERY?` mit `BATTERY u…`; was das Byte bedeutet, ist unbekannt, der Akku steht deshalb auf „unbekannt“.
+- Nach dem Verbinden geht der Auftrag sofort hinaus. Die Abfragen der Hersteller-App (`BATTERY?`, `CONFIG?`, `ESC ! ?`, `ESC ! o`) braucht der PM240 nicht; die Antwort auf `BATTERY?` (`BATTERY u…`) ist ohnehin nicht als Prozentzahl lesbar.
 - Aufträge baut die Druckbrücke wie Labelife: `SIZE 50.0 mm,30.0 mm`, `GAP`, `DIRECTION`, `DENSITY`, `CLS`, `BITMAP x,0,Bytes,Zeilen,1,…`, `PRINT n` und eine Leerzeile.
 - Speicher: Das Board hat mit WLAN und Bluetooth nur etwa 30 kB freien Arbeitsspeicher, der größte freie Block schrumpft auf etwa 10 kB. Deshalb fließt alles zeilen- oder bandweise: Bilder und Dokumente gehen Zeile für Zeile zum Drucker, keine Speicheranforderung ist größer als etwa 4 kB. Ein Etikett, das gedreht werden muss, und der Body eines Dokuments landen in der sonst ungenutzten 128-kB-Partition `spiffs` (ohne Dateisystem, als Ringpuffer) und werden von dort gelesen. Das Log zeigt den freien Speicher vor und nach jedem Auftrag.
 - Schrift: DejaVu Sans als 1-Bit-Bitmap (24 Punkte Zeilenhöhe, Latin-1 und €, 6 kB), erzeugt mit `tools/make_font.py`; größer durch Vervielfachen, fett durch Doppeldruck. QR-Codes mit [qrcodegen](https://www.nayuki.io/page/qr-code-generator-library) von Project Nayuki (MIT), Code 128 und EAN-13 selbst.
-- `tools/prebuild.py` packt beim Bauen `web/index.html`, `web/api.html` und `openapi.yaml` gzip-komprimiert in die Firmware und legt in `lib/WebServer` eine Kopie der WebServer-Bibliothek an, die auch bei gestreamten Bodies die Query-Parameter liest (`?media=`).
+- `tools/prebuild.py` packt beim Bauen `web/index.html` verkleinert und gzip-komprimiert in die Firmware und legt in `lib/WebServer` eine Kopie der WebServer-Bibliothek an, die auch bei gestreamten Bodies die Query-Parameter liest (`?media=`).
 - Antworten gehen in Stücken von einem TCP-Segment hinaus; ein Client, der 3 s lang nichts abnimmt (z. B. ein Handy, das das Einrichtungs-WLAN verlassen hat), wird getrennt, statt die Druckbrücke zu blockieren.
-- Ein Auftrag zur Zeit (HTTP und Port 9100 teilen sich die Verbindung).
+- Ein Auftrag zur Zeit; eine Bluetooth-Suche sperrt die Verbindung ebenso.
+- Größe: Von den rund 1,87 MB der Firmware sind etwa 110 kB eigener Code (mit Weboberfläche, Schrift, QR-Code und ArduinoJson); der Rest, gut 1,75 MB, sind WLAN, Bluetooth (Bluedroid), lwIP, mbedTLS und das übrige vorkompilierte ESP-IDF des Arduino-Cores. Kleiner ginge es nur mit einer eigenen ESP-IDF-Konfiguration.
 - Tests auf dem PC: `python3 test/test_bridge_raster.py` (Rollengrößen, Drehungen, PBM, UTF-8, Schrift, Umbruch, Code 128, EAN-13, Dokumente, TSPL).
 
 ## Offen
 
-- Version 0.2.0 noch nicht am echten PM240 getestet: gedrehte Etiketten (Drehrichtung, Versatz), Endlospapier in Seiten (fügen sie sich lückenlos aneinander?), `GAPDETECT`, `DIRECTION 1` für Drehung 180 auf Endlospapier.
-- Format der Akku-Antwort.
+- Am echten PM240 noch nicht ausprobiert: gedrehte Etiketten (Drehrichtung, Versatz), Endlospapier in Seiten (fügen sie sich lückenlos aneinander?), `GAPDETECT`, `DIRECTION 1` für Drehung 180 auf Endlospapier.
 - Flasher-Seite im Browser: `manifest.json` erwartet das Image unter `bridge/webflasher/Druckbruecke.bin` auf GitHub Pages; der Workflow legt es bisher nur ins Release.

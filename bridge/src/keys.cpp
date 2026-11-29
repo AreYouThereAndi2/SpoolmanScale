@@ -50,7 +50,7 @@ static bool save(int i) {
   p.begin(NVS_NS, false);
   bool ok = true;
   if (s_used[i]) ok = p.putBytes(k, &s_keys[i], sizeof(ApiKey)) == sizeof(ApiKey);
-  else p.remove(k);
+  else if (p.isKey(k)) p.remove(k);
   p.end();
   s_dirty[i] = false;
   return ok;
@@ -118,7 +118,7 @@ void keysBegin() {
       s_keys[i].name[64] = '\0';
     }
   }
-  const String legacy = p.getString("key", "");
+  const String legacy = p.isKey("key") ? p.getString("key", "") : String();
   p.end();
   if (!legacy.isEmpty()) {
     // v0.1.0 had one key in plain text. It becomes the admin key

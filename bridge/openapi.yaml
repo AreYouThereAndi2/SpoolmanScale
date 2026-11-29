@@ -1,11 +1,10 @@
 openapi: 3.1.0
 info:
   title: Druckbrücke (print bridge)
-  version: 0.2.0
+  version: 0.2.2
   summary: WLAN to Bluetooth Classic bridge for the TYPONOS PM240 label printer.
   description: |
-    ESP32 firmware that takes print jobs over HTTP (and raw TSPL on TCP port 9100)
-    and sends them to a TYPONOS PM240 (TSPL, 203 dpi, 384-dot head = 48 mm)
+    ESP32 firmware that takes print jobs over HTTP and sends them to a TYPONOS PM240 (TSPL, 203 dpi, 384-dot head = 48 mm)
     over Bluetooth Classic SPP.
 
     All sizes in dots are at 203 dpi (8 dots per mm). Images are 1-bit, MSB first,
@@ -14,13 +13,14 @@ info:
 
     Authentication: header `X-Api-Key`. Scopes: `print` (status, reading media,
     every print endpoint) and `admin` (everything). While no key exists the
-    bridge is open. `GET /api/status`, `GET /api` and `GET /api/openapi.yaml`
-    are always open.
+    bridge is open. `GET /api/status` and `GET /api` are always open.
 
     Every answer carries `Access-Control-Allow-Origin: *`. JSON errors look like
     `{"ok": false, "error": "<short text>"}`, sometimes with more fields.
 
     German documentation with examples: docs/druckbruecke-api.md in the repository.
+    This file is not served by the bridge (since 0.2.2); it lives in the
+    repository as bridge/openapi.yaml.
   license:
     name: see repository
     url: https://github.com/AreYouThereAndi2/SpoolmanScale
@@ -40,24 +40,15 @@ paths:
   /api:
     get:
       tags: [status]
-      summary: Short HTML overview with links to the documentation
+      summary: Redirect to the documentation on GitHub
+      description: Up to 0.2.1 a short HTML page, and the bridge served this document at /api/openapi.yaml; both are gone from the firmware.
       security: []
       responses:
-        '200':
-          description: HTML page (gzip encoded)
-          content:
-            text/html: {}
-  /api/openapi.yaml:
-    get:
-      tags: [status]
-      summary: This document
-      description: 'Always sent with `Content-Encoding: gzip` (use `curl --compressed`).'
-      security: []
-      responses:
-        '200':
-          description: OpenAPI 3.1 YAML
-          content:
-            application/yaml: {}
+        '302':
+          description: Location is docs/druckbruecke-api.md on GitHub
+          headers:
+            Location:
+              schema: {type: string, format: uri}
   /api/status:
     get:
       tags: [status]
@@ -75,8 +66,7 @@ paths:
       summary: Raw TSPL job (as in v0.1.0)
       description: |
         The body is passed to the printer unchanged while it arrives. Needs
-        `Content-Length` (no chunked encoding), at most 256 KiB. The handshake
-        setting of the loaded roll applies.
+        `Content-Length` (no chunked encoding), at most 256 KiB.
       x-scope: print
       requestBody:
         required: true
@@ -92,7 +82,6 @@ paths:
         '412': {$ref: '#/components/responses/Error'}
         '413': {$ref: '#/components/responses/Error'}
         '502': {$ref: '#/components/responses/Error'}
-        '503': {$ref: '#/components/responses/Error'}
   /api/print/bitmap:
     post:
       tags: [print]
@@ -208,13 +197,10 @@ paths:
     post:
       tags: [print]
       summary: Print the test label for a roll
-      description: Rendered by the bridge as a bitmap with a frame around the layout area. `text=1` sends the old v0.1.0 TEXT label instead (debugging; the PM240 ignores TEXT).
+      description: Rendered by the bridge as a bitmap with a frame around the layout area.
       x-scope: print
       parameters:
         - $ref: '#/components/parameters/Media'
-        - name: text
-          in: query
-          schema: {type: string, enum: ['1']}
       responses:
         '200': {$ref: '#/components/responses/PrintedMedia'}
         '401': {$ref: '#/components/responses/Error'}
@@ -655,7 +641,7 @@ components:
           type: string
           description: |
             Short English text: api key, scope, empty, bad json, busy, no printer,
-            connect failed, write failed, printer not ready, too large, incomplete,
+            connect failed, write failed, too large, incomplete,
             not a pbm, bad size, copies, does not fit, invalid item, invalid,
             read-only, unknown media, media mismatch, exists, too many, builtin,
             not builtin, last admin key, admin key first, storage full, no memory,
@@ -665,7 +651,6 @@ components:
         layout_w_dots: {type: integer}
         layout_h_dots: {type: integer}
         height_dots: {type: integer, description: Height the document needs}
-        printer_status: {type: integer, description: Status byte of the handshake (printer not ready)}
     MediaError:
       type: object
       properties:
@@ -688,7 +673,7 @@ components:
       properties:
         ok: {type: boolean}
         name: {type: string}
-        version: {type: string, examples: ['0.2.0']}
+        version: {type: string, examples: ['0.2.2']}
         api: {type: string, const: '0.2', description: Missing on v0.1.0}
         printer:
           type: object
@@ -697,7 +682,6 @@ components:
             name: {type: string}
             paired: {type: boolean}
             connected: {type: boolean}
-            battery: {type: [integer, 'null']}
         busy: {type: boolean}
         jobs: {type: integer}
         last:
@@ -745,7 +729,6 @@ components:
         x_offset_dots: {type: integer}
         x_offset_auto: {type: boolean}
         feed_mm: {type: [number, 'null']}
-        handshake: {type: boolean}
         builtin: {type: boolean}
         printable_w_dots: {type: integer}
         printable_h_dots: {type: [integer, 'null']}
@@ -771,7 +754,7 @@ components:
         rotation: {type: integer, enum: [0, 90, 180, 270], description: 'Continuous rolls: 0 or 180'}
         x_offset_dots: {type: [integer, 'null'], minimum: 0, description: null = centered}
         feed_mm: {type: number, minimum: 0, maximum: 50}
-        handshake: {type: boolean}
+        handshake: {type: boolean, deprecated: true, description: Accepted and ignored since 0.2.2}
     ApiKey:
       type: object
       properties:

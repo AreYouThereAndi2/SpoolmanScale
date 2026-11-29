@@ -8,7 +8,6 @@
 #include "media.h"
 #include "net.h"
 #include "printer.h"
-#include "raw_port.h"
 #include "scratch.h"
 #include "web.h"
 
@@ -33,7 +32,6 @@ void setup() {
   printerBegin();
   netBegin();
   webBegin();
-  rawPortBegin();
   logLine("Heap: %u free, %u largest block", (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMaxAllocHeap());
 }
 
