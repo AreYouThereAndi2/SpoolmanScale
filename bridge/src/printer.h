@@ -6,8 +6,7 @@
 // ============================================================
 //  PRINTER LINK (Bluetooth Classic SPP)
 //
-//  One job at a time, from whichever task gets the lock first:
-//  the HTTP server on the loop task or the port 9100 task. The
+//  One job at a time, under a lock that a scan takes as well. The
 //  link is opened on demand, kept for a minute after the last
 //  job so a run of labels does not pay the connect each time,
 //  then closed: an open link keeps the printer's radio awake and
@@ -21,7 +20,6 @@ enum JobStatus : uint8_t {
   JOB_CONNECT_FAILED,
   JOB_WRITE_FAILED,     // link lost, queue stuck or 30 s deadline passed
   JOB_ABORTED,          // the sender went away before the end
-  JOB_NOT_READY,        // the status byte of the handshake was not 00
 };
 
 struct JobResult {
@@ -41,20 +39,10 @@ void printerLoop();
 // connects; on anything but JOB_OK the lock is not held and jobEnd() must not
 // be called. jobWrite() and jobEnd() run on the task that called jobBegin(),
 // since a FreeRTOS mutex belongs to the task that took it.
-// withHandshake: ESC ! ? (status, must be 00) and ESC ! o before the job,
-// as the vendor app does. A profile can switch it off ("handshake").
-JobStatus jobBegin(bool withHandshake = true);
+JobStatus jobBegin();
 bool      jobWrite(const uint8_t* data, size_t len);
 JobResult jobEnd(bool aborted);
 
-// A whole job from one buffer: begin, write, end.
-JobResult printBuffer(const uint8_t* data, size_t len, bool withHandshake = true);
-
-// The v0.1.0 test label with the printer's own fonts (TEXT), for debugging.
-String buildTextTestLabel(const String& ip, const String& host);
-
-// The status byte of the last handshake, -1 when none came.
-int printerLastStatus();
 // While a job holds the link: forget what the printer sent so far, then
 // collect what it sends within waitMs (stops half a second after the last
 // byte). For the gap detection.
@@ -69,9 +57,8 @@ const char* jobErrorText(JobStatus s);
 bool printerScan(JsonArray devices);
 
 // Stores a new printer (address "" forgets it and its pairing) and closes
-// the link, so the next job uses the new values. Under the job lock, since the
-// port 9100 task reads the settings: false, and nothing stored, while a job or
-// a scan is running.
+// the link, so the next job uses the new values. Under the job lock: false,
+// and nothing stored, while a job or a scan is running.
 bool printerSetConfig(const String& addr, const String& name, const String& pin);
 
 // For /api/status.

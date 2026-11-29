@@ -4,18 +4,17 @@
 #include <ArduinoJson.h>
 
 // ============================================================
-//  WLAN, SETUP ACCESS POINT, mDNS, IMPROV SERIAL
+//  WLAN, SETUP ACCESS POINT, mDNS
 //
 //  No credentials: an open access point "Druckbruecke-XXXX" with a
 //  DNS server that answers every name with the bridge, so a phone
 //  opens the setup page by itself. Credentials that do not work
 //  for 30 s bring the same access point up next to the station,
-//  so a moved router does not need a USB cable. ESP Web Tools can
-//  hand over the credentials right after flashing (Improv Serial).
+//  so a moved router does not need a USB cable.
 // ============================================================
 
 void netBegin();
-// From loop(), every pass: Improv, DNS, reconnect, portal on/off, mDNS.
+// From loop(), every pass: DNS, reconnect, portal on/off, mDNS.
 void netLoop();
 
 bool   netConnected();

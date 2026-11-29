@@ -46,7 +46,6 @@ class TsplSink : public RowSink {
   TsplSink(const TsplParams& p, int totalRows, TsplWriteFn fn, void* ctx);
   bool row(const uint8_t* bits) override;
   bool finish();
-  size_t bytes() const { return _bytes; }
   int pages() const { return _pages; }
 
  private:
@@ -61,6 +60,6 @@ class TsplSink : public RowSink {
   TsplWriteFn _fn;
   void* _ctx;
   uint8_t _buf[TSPL_OUT_BUF];
-  size_t _n, _bytes;
+  size_t _n;
   bool _ok;
 };

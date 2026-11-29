@@ -27,7 +27,6 @@ struct ScratchArea {
 };
 
 void   scratchBegin();
-size_t scratchMax(ScratchRegion r);
 // Erases enough sectors for size bytes. False when there is no partition or
 // the region is too small.
 bool   scratchAlloc(ScratchRegion r, size_t size, ScratchArea* a);

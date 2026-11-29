@@ -89,14 +89,6 @@ int pbmWriteHeader(char* buf, int w, int h) {
 
 // ---------------------------------------------------------------- sinks
 
-bool FrameSink::row(const uint8_t* bits) {
-  if (_y >= _h) return true;
-  const int rb = rowBytes(_w);
-  memcpy(_f + (size_t)_y * rb, bits, rb);
-  _y++;
-  return true;
-}
-
 void rotatedSize(int lw, int lh, int rotation, int* pw, int* ph) {
   if (rotation == 90 || rotation == 270) {
     *pw = lh;

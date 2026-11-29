@@ -79,11 +79,6 @@ static void beginBody(int code, const char* type, size_t len, bool gzip) {
   server.send(code, type, "");
 }
 
-static void sendBody(int code, const char* type, const uint8_t* data, size_t len, bool gzip) {
-  beginBody(code, type, len, gzip);
-  sendRaw(data, len);
-}
-
 // Collects output in 512 byte pieces for sendRaw(): JSON is written
 // straight out, never built as one String (the heap has no large blocks).
 class RawPrint : public Print {
@@ -115,10 +110,12 @@ static void sendJson(int code, const JsonDocument& doc) {
   out.flush();
 }
 
-static void sendError(int code, const char* error) {
+// field: which input was wrong (media profiles), nullptr for none.
+static void sendError(int code, const char* error, const char* field = nullptr) {
   JsonDocument doc;
   doc["ok"] = false;
   doc["error"] = error;
+  if (field) doc["field"] = field;
   sendJson(code, doc);
 }
 
@@ -134,10 +131,14 @@ static int authCode(uint8_t scope) {
   return keysCheck(server.header("X-Api-Key"), scope);
 }
 
+static const char* authError(int code) {
+  return code == 401 ? "api key" : "scope";
+}
+
 static bool require(uint8_t scope) {
   const int c = authCode(scope);
   if (c == 0) return true;
-  sendError(c, c == 401 ? "api key" : "scope");
+  sendError(c, authError(c));
   return false;
 }
 
@@ -154,7 +155,6 @@ static void sendJobResult(const JobResult& r) {
     JsonDocument doc;
     doc["ok"] = false;
     doc["error"] = jobErrorText(r.status);
-    if (r.status == JOB_NOT_READY) doc["printer_status"] = printerLastStatus();
     sendJson(jobHttpStatus(r.status), doc);
     return;
   }
@@ -255,7 +255,7 @@ static void printBody() {
       const int auth = authCode(SCOPE_PRINT);
       if (auth) {
         s_raw.code = auth;
-        s_raw.error = auth == 401 ? "api key" : "scope";
+        s_raw.error = authError(auth);
       } else if (len <= 0) {
         s_raw.code = 400;
         s_raw.error = "empty";
@@ -263,9 +263,7 @@ static void printBody() {
         s_raw.code = 413;
         s_raw.error = "too large";
       } else {
-        MediaProfile m;
-        mediaLoaded(&m);
-        const JobStatus st = jobBegin(m.handshake);
+        const JobStatus st = jobBegin();
         if (st == JOB_OK) {
           s_raw.active = true;
         } else {
@@ -333,7 +331,7 @@ static bool preCheck(bool mediaFromQuery) {
   const int auth = authCode(SCOPE_PRINT);
   if (auth) {
     s_pre.code = auth;
-    s_pre.error = auth == 401 ? "api key" : "scope";
+    s_pre.error = authError(auth);
     return false;
   }
   if (mediaFromQuery) {
@@ -509,16 +507,8 @@ static void handleTest() {
     sendMediaError(mc, requested);
     return;
   }
-  const String ip = localIp();
-  if (server.arg("text") == "1") {
-    // Debug only: the v0.1.0 label with the printer's TEXT command.
-    const String job = buildTextTestLabel(ip, cfg.hostname);
-    logLine("HTTP: test label (TEXT)");
-    sendJobResult(printBuffer((const uint8_t*)job.c_str(), job.length(), m.handshake));
-    return;
-  }
   logLine("HTTP: test label for %s", m.id);
-  sendReply(jobTestLabel(m, ip, cfg.hostname), m, requested);
+  sendReply(jobTestLabel(m, localIp(), cfg.hostname), m, requested);
 }
 
 // ---------------------------------------------------------------- media
@@ -561,14 +551,6 @@ static void sendProfile(int code, const MediaProfile& p) {
   sendJson(code, d);
 }
 
-static void sendFieldError(int code, const char* error, const char* field) {
-  JsonDocument doc;
-  doc["ok"] = false;
-  doc["error"] = error;
-  if (field) doc["field"] = field;
-  sendJson(code, doc);
-}
-
 static bool findOr404(const String& id, MediaProfile* p) {
   if (mediaFind(id.c_str(), p)) return true;
   sendError(404, "unknown media");
@@ -592,13 +574,12 @@ static void handleMediaCreate() {
   p.density = 10;
   p.xOffset = -1;
   p.feed10 = 50;
-  p.handshake = true;
   if (doc["kind"] == "continuous") p.kind = MEDIA_CONTINUOUS;
   const char* error = "";
   const char* field = nullptr;
   int c = mediaApplyJson(p, doc.as<JsonObjectConst>(), true, &error, &field);
   if (c) {
-    sendFieldError(c, error, field);
+    sendError(c, error, field);
     return;
   }
   c = mediaCreate(p, &error);
@@ -619,7 +600,7 @@ static void handleMediaUpdate() {
   const char* field = nullptr;
   const int c = mediaApplyJson(p, doc.as<JsonObjectConst>(), false, &error, &field);
   if (c) {
-    sendFieldError(c, error, field);
+    sendError(c, error, field);
     return;
   }
   if (!mediaUpdate(p)) {
@@ -911,7 +892,7 @@ static void handleUpdate() {
     return;
   }
   if (!s_updAllowed) {
-    sendError(s_updAuth, s_updAuth == 401 ? "api key" : "scope");
+    sendError(s_updAuth, authError(s_updAuth));
     return;
   }
   if (!s_updError.isEmpty()) {
@@ -960,15 +941,17 @@ static void handleNotFound() {
 }
 
 static void handleRoot() {
-  sendBody(200, "text/html; charset=utf-8", WEB_PAGE_GZ, sizeof(WEB_PAGE_GZ), true);
+  beginBody(200, "text/html; charset=utf-8", sizeof(WEB_PAGE_GZ), true);
+  sendRaw(WEB_PAGE_GZ, sizeof(WEB_PAGE_GZ));
 }
+
+// The API description (and openapi.yaml) lives on GitHub, not in the flash.
+#define API_DOC_URL "https://github.com/AreYouThereAndi2/SpoolmanScale/blob/main/docs/druckbruecke-api.md"
 
 static void handleApiPage() {
-  sendBody(200, "text/html; charset=utf-8", API_PAGE_GZ, sizeof(API_PAGE_GZ), true);
-}
-
-static void handleOpenApi() {
-  sendBody(200, "application/yaml; charset=utf-8", OPENAPI_GZ, sizeof(OPENAPI_GZ), true);
+  cors();
+  server.sendHeader("Location", API_DOC_URL);
+  server.send(302, "text/plain", API_DOC_URL);
 }
 
 void webBegin() {
@@ -978,7 +961,6 @@ void webBegin() {
   server.on("/favicon.ico", HTTP_GET, []() { server.send(204); });
   server.on("/api", HTTP_GET, handleApiPage);
   server.on("/api/", HTTP_GET, handleApiPage);
-  server.on("/api/openapi.yaml", HTTP_GET, handleOpenApi);
   server.on("/api/status", HTTP_GET, handleStatus);
   server.on("/api/print", HTTP_POST, handlePrint, printBody);
   server.on("/api/print/bitmap", HTTP_POST, handleBitmap, bitmapBody);

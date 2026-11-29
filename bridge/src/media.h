@@ -32,7 +32,9 @@ struct MediaProfile {
   int16_t  xOffset;       // -1 = centered
   uint16_t feed10;        // continuous only
   bool     builtin;
-  bool     handshake;     // ESC ! ? / ESC ! o before each job
+  // Was "handshake" up to 0.2.1. Kept so the NVS blobs of 0.2.x still load
+  // (their size is checked); not read.
+  uint8_t  reserved;
 };
 
 void mediaBegin();

@@ -27,10 +27,6 @@ void scratchBegin() {
   logLine("Scratch: %u kB at 0x%06X", (unsigned)(s_part->size / 1024), (unsigned)s_part->address);
 }
 
-size_t scratchMax(ScratchRegion r) {
-  return s_part ? REGION_SIZE[r] : 0;
-}
-
 bool scratchAlloc(ScratchRegion r, size_t size, ScratchArea* a) {
   if (!s_part || size == 0 || size > REGION_SIZE[r]) return false;
   const uint32_t sectors = (size + SECTOR - 1) / SECTOR;

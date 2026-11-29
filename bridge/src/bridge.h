@@ -5,7 +5,7 @@
 // ============================================================
 //  DRUCKBRUECKE (PRINT BRIDGE)
 //
-//  Takes label jobs over WLAN (HTTP and raw TCP 9100) and hands
+//  Takes label jobs over WLAN (HTTP) and hands
 //  them to a TYPONOS PM240 over Bluetooth Classic SPP. The PM240
 //  prints only over classic Bluetooth; the scale (ESP32-S3) and
 //  browsers have BLE at most, so this board sits near the printer
@@ -15,7 +15,7 @@
 // Shown in /api/status, the page and to ESP Web Tools. CI compares a
 // bridge-v* tag against BRIDGE_VERSION, so the two cannot drift apart.
 #define BRIDGE_NAME    "Druckbrücke"
-#define BRIDGE_VERSION "0.2.1"
+#define BRIDGE_VERSION "0.2.2"
 // The API generation in /api/status ("api"); clients tell v0.1.0 by its absence.
 #define BRIDGE_API     "0.2"
 
@@ -23,8 +23,8 @@
 #define DEFAULT_HOSTNAME    "printbridge"
 #define DEFAULT_PRINTER_PIN "0000"
 
-// Everything that survives a restart, mirrored from NVS. Read from several
-// tasks, written only by the loop task (web handlers, Improv).
+// Everything that survives a restart, mirrored from NVS. Written only by the
+// loop task (web handlers).
 struct BridgeConfig {
   String ssid;
   String pass;
@@ -49,7 +49,6 @@ bool hostnameValid(const String& h);
 // "AA:BB:CC:DD:EE:FF", hex digits in either case.
 bool btAddressValid(const String& a);
 
-// One line to Serial with the uptime in front. Serial is shared by the loop,
-// the port 9100 task and the Bluetooth callbacks, so a line is written in one
-// call and does not tear.
+// One line to Serial with the uptime in front, written in one call so a line
+// from the Bluetooth callbacks cannot tear it.
 void logLine(const char* fmt, ...) __attribute__((format(printf, 1, 2)));

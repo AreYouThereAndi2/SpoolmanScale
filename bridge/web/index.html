@@ -18,7 +18,6 @@ dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
 dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
 label{display:block;margin:8px 0 3px;color:var(--mut);font-size:13px}
 input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--fg);font:inherit}
-input[type=checkbox]{width:auto;margin-right:6px}
 button{padding:9px 14px;border:0;border-radius:7px;background:var(--acc);color:#fff;font:inherit;cursor:pointer;margin:10px 8px 0 0}
 button.sec{background:transparent;color:var(--acc);border:1px solid var(--acc)}
 button.sm{padding:4px 9px;margin:0 0 0 6px;font-size:13px}
@@ -39,7 +38,6 @@ code{font-size:13px}
 <section><h2>Status</h2><dl>
 <dt>Drucker</dt><dd id="s_pr">-</dd>
 <dt>Verbindung</dt><dd id="s_conn">-</dd>
-<dt>Akku</dt><dd id="s_bat">-</dd>
 <dt>Rolle</dt><dd id="s_media">-</dd>
 <dt>Letzter Auftrag</dt><dd id="s_last">-</dd>
 <dt>Aufträge</dt><dd id="s_jobs">-</dd>
@@ -58,7 +56,6 @@ code{font-size:13px}
 <div><label for="l_rot">Drehung</label><select id="l_rot"></select></div>
 <div><label for="l_off">Versatz in Punkten (leer = mittig)</label><input id="l_off" type="number" min="0" max="376"></div>
 </div>
-<label><input type="checkbox" id="l_hs">Status vor jedem Auftrag abfragen (wie die Hersteller-App)</label>
 <button id="l_save">Speichern</button><button id="l_cal" class="sec">Rolle einmessen</button><button id="l_test" class="sec">Testdruck</button>
 <div class="msg" id="m_l"></div></section>
 
@@ -77,7 +74,6 @@ code{font-size:13px}
 <div><label for="r_rot">Drehung</label><select id="r_rot"></select></div>
 <div><label for="r_off">Versatz in Punkten (leer = mittig)</label><input id="r_off" type="number" min="0" max="376"></div>
 </div>
-<label><input type="checkbox" id="r_hs" checked>Status vor jedem Auftrag abfragen</label>
 <button id="r_save">Anlegen</button><button id="r_new" class="sec">Neu</button>
 <div class="msg" id="m_r"></div></section>
 
@@ -120,7 +116,7 @@ code{font-size:13px}
 <button id="b_fw">Hochladen</button>
 <progress id="p_fw" max="100" value="0" hidden></progress>
 <div class="msg" id="m_fw"></div></section>
-<p class="mut"><a href="/api">API-Beschreibung</a></p>
+<p class="mut"><a href="https://github.com/AreYouThereAndi2/SpoolmanScale/blob/main/docs/druckbruecke-api.md" target="_blank" rel="noopener">API-Beschreibung (GitHub)</a></p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -136,7 +132,7 @@ async function api(path,opt,retry){
  j.status=r.status;return j;
 }
 function jpost(path,body,method){return api(path,{method:method||'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
-const ERR={'busy':'Gerade belegt (anderer Auftrag oder Suche).','no printer':'Kein Drucker gewählt.','connect failed':'Drucker nicht erreichbar. Eingeschaltet? In Reichweite? PIN richtig?','write failed':'Übertragung abgebrochen.','api key':'API-Schlüssel falsch.','scope':'Der Schlüssel darf das nicht (Admin nötig).','printer not ready':'Drucker meldet „nicht bereit“ (Papier? Deckel?).','media mismatch':'Diese Rolle ist nicht eingelegt.','does not fit':'Passt nicht auf das Etikett.','too many':'Zu viele Einträge.','last admin key':'Der letzte Admin-Schlüssel kann nicht weg, solange es andere gibt.','admin key first':'Der erste Schlüssel muss ein Admin-Schlüssel sein.','exists':'Diese Kennung gibt es schon.','read-only':'Bei eingebauten Rollen sind Name und Größe fest.','not a label roll':'Einmessen geht nur bei Etiketten.'};
+const ERR={'busy':'Gerade belegt (anderer Auftrag oder Suche).','no printer':'Kein Drucker gewählt.','connect failed':'Drucker nicht erreichbar. Eingeschaltet? In Reichweite? PIN richtig?','write failed':'Übertragung abgebrochen.','api key':'API-Schlüssel falsch.','scope':'Der Schlüssel darf das nicht (Admin nötig).','media mismatch':'Diese Rolle ist nicht eingelegt.','does not fit':'Passt nicht auf das Etikett.','too many':'Zu viele Einträge.','last admin key':'Der letzte Admin-Schlüssel kann nicht weg, solange es andere gibt.','admin key first':'Der erste Schlüssel muss ein Admin-Schlüssel sein.','exists':'Diese Kennung gibt es schon.','read-only':'Bei eingebauten Rollen sind Name und Größe fest.','not a label roll':'Einmessen geht nur bei Etiketten.'};
 function err(j){let t=ERR[j.error]||j.error||'Fehler';if(j.field)t+=' ('+j.field+')';return t}
 function ago(s,up){const d=up-s;return d<60?'vor '+d+' s':d<3600?'vor '+Math.round(d/60)+' min':'vor '+Math.round(d/3600)+' h'}
 function mm(v){return v===null||v===undefined?'':String(v).replace('.',',')}
@@ -149,7 +145,6 @@ async function status(){
  const p=j.printer;
  $('s_pr').textContent=p.address?((p.name||'Drucker')+' ('+p.address+')'+(p.paired?', gekoppelt':'')):'keiner gewählt';
  $('s_conn').textContent=j.busy?'druckt / sucht ...':p.connected?'verbunden':'getrennt (verbindet beim nächsten Auftrag)';
- $('s_bat').textContent=p.battery===null?'unbekannt':p.battery+' %';
  const md=j.media;$('s_media').textContent=md.name+' – Layout '+md.layout_w_dots+' × '+(md.layout_h_dots===null?'beliebig':md.layout_h_dots)+' Punkte';
  const l=j.last;
  $('s_last').textContent=l?((l.ok?'OK':'Fehler: '+err(l))+', '+l.bytes+' Bytes, '+l.ms+' ms, '+ago(l.at,j.uptime)):'noch keiner';
@@ -179,10 +174,10 @@ function showLoaded(){const m=cur();if(!m)return;const c=m.kind==='continuous';
  $('l_gapw').hidden=c;$('l_feedw').hidden=!c;$('l_cal').hidden=c;
  $('l_gap').value=m.gap_mm===null?'':m.gap_mm;$('l_feed').value=m.feed_mm===null?'':m.feed_mm;
  $('l_den').value=m.density;$('l_spd').value=m.speed===null?'':m.speed;
- rotOpts($('l_rot'),c);$('l_rot').value=m.rotation;$('l_off').value=m.x_offset_auto?'':m.x_offset_dots;$('l_hs').checked=m.handshake}
+ rotOpts($('l_rot'),c);$('l_rot').value=m.rotation;$('l_off').value=m.x_offset_auto?'':m.x_offset_dots}
 $('l_sel').onchange=async()=>{const id=$('l_sel').value;const j=await jpost('/api/media/loaded',{id});
  if(j.ok){loaded=j.loaded;showLoaded();msg('m_l','Eingelegt: '+cur().name,true);status()}else{$('l_sel').value=loaded;msg('m_l',err(j),false)}};
-$('l_save').onclick=async()=>{const m=cur();const b={density:num('l_den'),speed:num('l_spd'),rotation:Number($('l_rot').value),x_offset_dots:num('l_off'),handshake:$('l_hs').checked};
+$('l_save').onclick=async()=>{const m=cur();const b={density:num('l_den'),speed:num('l_spd'),rotation:Number($('l_rot').value),x_offset_dots:num('l_off')};
  if(m.kind==='label')b.gap_mm=num('l_gap');else b.feed_mm=num('l_feed');
  const j=await jpost('/api/media/'+m.id,b,'PUT');if(j.ok){msg('m_l','Gespeichert.',true);loadMedia()}else msg('m_l',err(j),false)};
 $('l_cal').onclick=async()=>{const b=$('l_cal');b.disabled=true;msg('m_l','Messe ein (der Drucker schiebt Etiketten vor) ...');
@@ -202,14 +197,14 @@ function listRolls(){const ul=$('r_list');ul.innerHTML='';
 function kindChanged(){const c=$('r_kind').value==='continuous';$('r_lw').hidden=c;$('r_gw').hidden=c;$('r_fw').hidden=!c;rotOpts($('r_rot'),c)}
 $('r_kind').onchange=kindChanged;
 function editRoll(m){editId=m?m.id:null;$('r_title').textContent=m?'Rolle „'+m.name+'“ bearbeiten':'Neue Rolle anlegen';$('r_save').textContent=m?'Speichern':'Anlegen';
- const f=m||{name:'',kind:'label',width_mm:50,length_mm:30,gap_mm:3,feed_mm:5,density:10,speed:null,rotation:0,x_offset_auto:true,handshake:true,builtin:false};
+ const f=m||{name:'',kind:'label',width_mm:50,length_mm:30,gap_mm:3,feed_mm:5,density:10,speed:null,rotation:0,x_offset_auto:true,builtin:false};
  $('r_name').value=f.name;$('r_kind').value=f.kind;$('r_w').value=f.width_mm;$('r_l').value=f.length_mm===null?'':f.length_mm;
  $('r_gap').value=f.gap_mm===null?3:f.gap_mm;$('r_feed').value=f.feed_mm===null?5:f.feed_mm;$('r_den').value=f.density;$('r_spd').value=f.speed===null?'':f.speed;
- kindChanged();$('r_rot').value=f.rotation;$('r_off').value=f.x_offset_auto?'':f.x_offset_dots;$('r_hs').checked=f.handshake;
+ kindChanged();$('r_rot').value=f.rotation;$('r_off').value=f.x_offset_auto?'':f.x_offset_dots;
  for(const id of['r_name','r_kind','r_w','r_l'])$(id).disabled=!!f.builtin;if(m)$('r_name').focus()}
 $('r_new').onclick=()=>editRoll(null);
 $('r_save').onclick=async()=>{const c=$('r_kind').value==='continuous';const m=editId&&media.find(x=>x.id===editId);
- const b={density:num('r_den'),speed:num('r_spd'),rotation:Number($('r_rot').value),x_offset_dots:num('r_off'),handshake:$('r_hs').checked};
+ const b={density:num('r_den'),speed:num('r_spd'),rotation:Number($('r_rot').value),x_offset_dots:num('r_off')};
  if(!m||!m.builtin){b.name=$('r_name').value.trim();b.kind=$('r_kind').value;b.width_mm=num('r_w');if(!c)b.length_mm=num('r_l')}
  if(c)b.feed_mm=num('r_feed');else b.gap_mm=num('r_gap');
  const j=editId?await jpost('/api/media/'+editId,b,'PUT'):await jpost('/api/media',b);

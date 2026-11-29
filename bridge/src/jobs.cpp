@@ -31,10 +31,6 @@ static bool writeToPrinter(const uint8_t* data, size_t len, void*) {
   return jobWrite(data, len);
 }
 
-static void logHeap(const char* what) {
-  logLine("%s: heap %u free, %u largest", what, (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMaxAllocHeap());
-}
-
 static TsplParams paramsFor(const MediaProfile& m, const MediaGeom& g, int copies) {
   TsplParams p;
   p.continuous = m.kind == MEDIA_CONTINUOUS;
@@ -78,7 +74,6 @@ void jobReplyJson(const JobReply& r, const MediaProfile& m, JsonObject o) {
     if (r.layoutW >= 0) o["layout_w_dots"] = r.layoutW;
     if (r.layoutH >= 0) o["layout_h_dots"] = r.layoutH;
     if (r.needH >= 0) o["height_dots"] = r.needH;
-    if (r.result.status == JOB_NOT_READY) o["printer_status"] = printerLastStatus();
     return;
   }
   o["bytes"] = r.result.bytes;
@@ -97,7 +92,7 @@ int jobMedia(const String& requested, MediaProfile* out) {
 
 // Prints a frame (layout orientation, in the scratch) turned per profile.
 static void printFrame(JobReply& r, const MediaProfile& m, const MediaGeom& g, const ScratchArea& area, int copies) {
-  const JobStatus st = jobBegin(m.handshake);
+  const JobStatus st = jobBegin();
   if (st != JOB_OK) {
     fail(r, jobHttpStatus(st), jobErrorText(st));
     r.result.status = st;
@@ -105,16 +100,15 @@ static void printFrame(JobReply& r, const MediaProfile& m, const MediaGeom& g, c
   }
   uint32_t handle = 0;
   const uint8_t* frame = scratchMap(area, &handle);
-  bool ok = false;
   if (frame) {
+    // A write that fails marks the job; jobEnd() reports it.
     TsplSink ts(paramsFor(m, g, copies), g.printable_h, writeToPrinter, nullptr);
-    ok = frameEmit(frame, g.layout_w, g.layout_h, m.rotation, ts, s_rowB) && ts.finish();
+    if (frameEmit(frame, g.layout_w, g.layout_h, m.rotation, ts, s_rowB)) ts.finish();
     r.pages = ts.pages();
     scratchUnmap(handle);
   }
   fromResult(r, jobEnd(false));
   if (!frame) fail(r, 500, "scratch");
-  (void)ok;
 }
 
 // ================================================================ bitmap
@@ -200,7 +194,7 @@ static void bmHeaderDone(int headerBytes) {
       return;
     }
   } else {
-    const JobStatus st = jobBegin(b.m.handshake);
+    const JobStatus st = jobBegin();
     if (st != JOB_OK) {
       b.reply.result.status = st;
       bmFail(jobHttpStatus(st), jobErrorText(st));
@@ -231,7 +225,6 @@ void bitmapStart(const MediaProfile& m, int copies, int rawW, int rawH, int cont
   b.g = mediaGeomOf(m);
   b.copies = copies;
   b.contentLength = contentLength;
-  logHeap("Bitmap");
   if (rawW > 0 || rawH > 0) {
     b.iw = rawW;
     b.ih = rawH;
@@ -308,7 +301,6 @@ void bitmapEnd() {
     if (b.fs->finish()) printFrame(b.reply, b.m, b.g, b.area, b.copies);
     else fail(b.reply, 500, "scratch");
   }
-  logHeap("Bitmap done");
   bmCleanup();
 }
 
@@ -580,7 +572,6 @@ static int layoutDoc(DocJob* d, JobReply& r) {
 JobReply docPrepare(const String& mediaQuery, MediaProfile* m, int* outW, int* outH) {
   JobReply r;
   docFinish();
-  logHeap("Document");
   s_doc = new (std::nothrow) DocJob();
   if (!s_doc) {
     fail(r, 503, "no memory");
@@ -673,7 +664,7 @@ static bool emitDoc(DocJob* d, RowSink& sink) {
   if (!band || !img) {
     free(band);
     free(img);
-    logHeap("Document: no memory for the band");
+    logLine("Document: no memory for the band, %u largest block", (unsigned)ESP.getMaxAllocHeap());
     return false;
   }
   BorderSink bs(sink, W, d->outH);
@@ -709,7 +700,7 @@ static JobReply printDoc(DocJob* d) {
     printFrame(r, d->m, d->g, area, d->copies);
     return r;
   }
-  const JobStatus st = jobBegin(d->m.handshake);
+  const JobStatus st = jobBegin();
   if (st != JOB_OK) {
     r.result.status = st;
     fail(r, jobHttpStatus(st), jobErrorText(st));
@@ -735,9 +726,7 @@ JobReply docPrint() {
     fail(r, 500, "no document");
     return r;
   }
-  r = printDoc(s_doc);
-  logHeap("Document done");
-  return r;
+  return printDoc(s_doc);
 }
 
 // ================================================================ test label
@@ -792,7 +781,7 @@ JobReply jobCalibrate(const MediaProfile& m, String* replyHex, String* replyText
     fail(r, 400, "not a label roll");
     return r;
   }
-  const JobStatus st = jobBegin(m.handshake);
+  const JobStatus st = jobBegin();
   if (st != JOB_OK) {
     r.result.status = st;
     fail(r, jobHttpStatus(st), jobErrorText(st));

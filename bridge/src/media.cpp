@@ -29,7 +29,6 @@ static MediaProfile mk(const char* id, const char* name, uint8_t kind, int w10, 
   p.xOffset = -1;
   p.feed10 = feed10;
   p.builtin = true;
-  p.handshake = true;
   return p;
 }
 
@@ -90,7 +89,6 @@ void mediaBegin() {
       b.rotation = stored.rotation;
       b.xOffset = stored.xOffset;
       b.feed10 = stored.feed10;
-      b.handshake = stored.handshake;
     }
   }
   int customs = 0;
@@ -206,7 +204,6 @@ void mediaToJson(const MediaProfile& p, JsonObject o) {
   o["x_offset_dots"] = g.x_offset;
   o["x_offset_auto"] = p.xOffset < 0;
   if (label) o["feed_mm"] = nullptr; else putMm(o, "feed_mm", p.feed10);
-  o["handshake"] = p.handshake;
   o["builtin"] = p.builtin;
   o["printable_w_dots"] = g.printable_w;
   if (label) o["printable_h_dots"] = g.printable_h; else o["printable_h_dots"] = nullptr;
@@ -341,10 +338,7 @@ int mediaApplyJson(MediaProfile& p, JsonObjectConst in, bool create, const char*
     if (f < 0) FAIL("feed_mm");
     p.feed10 = f;
   }
-  if (has(in, "handshake")) {
-    if (!in["handshake"].is<bool>()) FAIL("handshake");
-    p.handshake = in["handshake"].as<bool>();
-  }
+  // "handshake" (up to 0.2.1) is accepted and ignored.
   return 0;
 }
 
