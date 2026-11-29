@@ -65,6 +65,3 @@ void     docFinish();
 // ---- the test label for a roll (rendered with the bridge's font)
 JobReply jobTestLabel(const MediaProfile& m, const String& ip, const String& host);
 
-// ---- gap detection: SIZE/GAP of the roll, then GAPDETECT; the printer's
-// answer (if any) is logged and returned as hex.
-JobReply jobCalibrate(const MediaProfile& m, String* replyHex, String* replyText);

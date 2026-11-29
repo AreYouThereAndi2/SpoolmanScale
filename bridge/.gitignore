@@ -2,3 +2,9 @@
 /lib/WebServer/
 /src/assets_gz.h
 /.pio/
+# Left behind by the ESP-IDF build of custom_sdkconfig (platformio.ini).
+/sdkconfig.*
+/.dummy/
+/managed_components/
+/dependencies.lock
+/CMakeLists.txt

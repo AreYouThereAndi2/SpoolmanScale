@@ -15,7 +15,7 @@
 // Shown in /api/status, the page and to ESP Web Tools. CI compares a
 // bridge-v* tag against BRIDGE_VERSION, so the two cannot drift apart.
 #define BRIDGE_NAME    "Druckbrücke"
-#define BRIDGE_VERSION "0.2.5"
+#define BRIDGE_VERSION "0.2.7"
 // The API generation in /api/status ("api"); clients tell v0.1.0 by its absence.
 #define BRIDGE_API     "0.2"
 
@@ -36,6 +36,15 @@ struct BridgeConfig {
 };
 
 extern BridgeConfig cfg;
+
+// Heap that malloc() can hand out (byte-addressable DRAM). ESP.getFreeHeap()
+// and ESP.getMaxAllocHeap() count MALLOC_CAP_INTERNAL, which on the ESP32
+// includes the IRAM left over after the code: 32-bit access only, no use to
+// Bluedroid, WiFi or a String. Since 0.2.6 that leftover is about 33 kB
+// (it was 6 kB), so the old numbers would look far better than they are.
+uint32_t heapFree();
+uint32_t heapLargest();
+uint32_t heapMinFree();
 
 void configLoad();
 void configSaveWifi(const String& ssid, const String& pass);

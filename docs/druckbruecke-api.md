@@ -43,7 +43,7 @@ X-Api-Key: <Schlüssel>
 | Recht | darf |
 |---|---|
 | `print` | Status, Rollen lesen (`GET /api/media…`), alle Druckaufrufe (`/api/print`, `/api/print/bitmap`, `/api/print/document`, Vorschau, `/api/test`) |
-| `admin` | alles: zusätzlich Schlüssel, Rollen anlegen/ändern/löschen, eingelegte Rolle, Einmessen, Drucker suchen und wählen, Einstellungen, WLAN, Firmware-Update |
+| `admin` | alles: zusätzlich Schlüssel, Rollen anlegen/ändern/löschen, eingelegte Rolle, Drucker suchen und wählen, Einstellungen, WLAN, Firmware-Update |
 
 - Höchstens **10** Schlüssel. Jeder hat `id`, `name`, `scopes`, `created`, `last_used` (UTC, `null` solange die Uhr per NTP noch nicht gestellt ist bzw. nie benutzt). „Zuletzt benutzt“ wird nur etwa alle 15 Minuten in den Flash geschrieben; nach einem Neustart kann es etwas älter sein.
 - Der Schlüssel selbst (32 Zeichen) wird **nur beim Anlegen** gezeigt. Gespeichert ist nur sein SHA-256-Wert.
@@ -67,7 +67,6 @@ Fehler kommen als `{"ok":false,"error":"<kurzer Text>"}`, manchmal mit mehr Feld
 | 400 | `too large` | Bild größer als das Etikett (mit `layout_w_dots`, `layout_h_dots`) oder Endlos länger als 2 m |
 | 400 | `not a pbm`, `bad size`, `incomplete` | Bild-Body nicht lesbar, Größe fehlt, zu wenig Daten |
 | 400 | `copies` | `copies` nicht 1–20, oder mehrere Kopien eines Endlos-Bildes über 100 mm |
-| 400 | `not a label roll` | Einmessen einer Endlosrolle |
 | 401 | `api key` | Schlüssel fehlt oder falsch |
 | 403 | `scope` | Schlüssel darf das nicht |
 | 404 | `unknown media` | Rolle gibt es nicht (mit `loaded`, `requested`) |
@@ -105,10 +104,13 @@ Ohne Einstellung ist `typonos-50x30` eingelegt. Bei eingebauten Rollen lassen si
 |---|---|---|
 | `id` | Text | Kennung `[a-z0-9-]{1,24}`. Bei eigenen Rollen frei wählbar oder aus dem Namen gebildet („Größe 40 × 60“ → `groesse-40-60`) |
 | `name` | Text | Anzeigename, höchstens 32 Zeichen |
-| `kind` | `label` / `continuous` | Etiketten mit Lücke / Endlospapier (Kassenrolle) |
+| `kind` | `label` / `continuous` | Etiketten / Endlospapier (Kassenrolle) |
 | `width_mm` | Zahl | Rollenbreite, 10–120 mm, Zehntel erlaubt |
 | `length_mm` | Zahl / `null` | Etikettenlänge in Vorschubrichtung, 5–300 mm; `null` bei Endlos |
 | `gap_mm` | Zahl / `null` | Lücke zwischen Etiketten, 0–20 mm; `null` bei Endlos |
+| `sensor` | `gap` / `mark` / `null` | Etiketten: wie der Drucker das nächste Etikett findet. `gap` (Standard) = Lücke, TSPL `GAP <gap_mm> mm,0 mm`; `mark` = schwarze Markierung auf der Rückseite, TSPL `BLINE <mark_mm> mm,<mark_offset_mm> mm` statt `GAP`. Auch bei eingebauten Rollen änderbar. `null` bei Endlos (dort immer `GAP 0 mm,0 mm`) |
+| `mark_mm` | Zahl / `null` | Höhe der schwarzen Markierung, 0,5–20 mm (Standard 3); nur bei `sensor` `mark` benutzt, `null` bei Endlos |
+| `mark_offset_mm` | Zahl / `null` | Zusätzlicher Vorschub nach der Markierung, 0–50 mm (Standard 0); `null` bei Endlos |
 | `density` | 0–15 | Druckdichte (TSPL `DENSITY`) |
 | `speed` | Zahl / `null` | TSPL `SPEED` 1–15, `null` = Voreinstellung des Druckers |
 | `rotation` | 0 / 90 / 180 / 270 | Wie das Etikett **gelesen** wird, relativ zum Vorschub. Clients legen in Leserichtung an, die Druckbrücke dreht. 90 = im Uhrzeigersinn. Endlos: nur 0 oder 180 |
@@ -163,10 +165,10 @@ curl -H "X-Api-Key: $KEY" http://printbridge.local/api/media
 ```json
 {"ok":true,"loaded":"dymo-99012","media":[
  {"id":"typonos-50x30","name":"TYPONOS 50 × 30","kind":"label","width_mm":50,"length_mm":30,"gap_mm":6,
-  "density":10,"speed":null,"rotation":0,"x_offset_dots":0,"x_offset_auto":true,"feed_mm":null,
+  "sensor":"gap","mark_mm":3,"mark_offset_mm":0,"density":10,"speed":null,"rotation":0,"x_offset_dots":0,"x_offset_auto":true,"feed_mm":null,
   "builtin":true,"printable_w_dots":384,"printable_h_dots":240,"layout_w_dots":384,"layout_h_dots":240},
  {"id":"dymo-99012","name":"Dymo 99012 (36 × 89)","kind":"label","width_mm":36,"length_mm":89,"gap_mm":5,
-  "density":10,"speed":null,"rotation":90,"x_offset_dots":48,"x_offset_auto":true,"feed_mm":null,
+  "sensor":"gap","mark_mm":3,"mark_offset_mm":0,"density":10,"speed":null,"rotation":90,"x_offset_dots":48,"x_offset_auto":true,"feed_mm":null,
   "builtin":true,"printable_w_dots":288,"printable_h_dots":712,"layout_w_dots":712,"layout_h_dots":288},
  …]}
 ```
@@ -229,21 +231,7 @@ curl -X DELETE -H "X-Api-Key: $KEY" http://printbridge.local/api/media/versand-4
 curl -X POST -H "X-Api-Key: $KEY" http://printbridge.local/api/media/typonos-50x30/reset
 ```
 
-**`POST /api/media/{id}/calibrate`** (admin) – Lücke einmessen. Nur für die eingelegte Etikettenrolle. Die Druckbrücke schickt `SIZE`, `GAP` und den TSPL-Befehl **`GAPDETECT`**, wartet bis zu 8 s auf eine Antwort, schreibt sie ins Log und gibt sie zurück:
-
-```json
-{"ok":true,"command":"GAPDETECT","reply_hex":"","reply_text":""}
-```
-
-> Ob der PM240 `GAPDETECT` überhaupt kennt, ist **nicht bekannt** (ungetestet). Wenn er nichts tut oder nichts antwortet, bleibt `reply_hex` leer. Eine Rückmeldung mit dem seriellen Log hilft.
-
-```
-curl -X POST -H "X-Api-Key: $KEY" http://printbridge.local/api/media/typonos-50x30/calibrate
-```
-
-```python
-print(requests.post(f"{BRIDGE}/api/media/typonos-50x30/calibrate", headers=KEY, timeout=30).json())
-```
+**Lücke einmessen:** Das macht der PM240 selbst. Nach dem Einlegen einer neuen Rolle die Vorschubtaste des Druckers **doppelt drücken**: Er schiebt Etiketten vor, druckt eine Selbsttestseite (mit Bluetooth-Adresse und Firmware) und hält genau an der Lücke. Den früheren Aufruf `POST /api/media/{id}/calibrate` (TSPL `GAPDETECT`) gibt es seit 0.2.6 nicht mehr: Der PM240 ignoriert `GAPDETECT` (kein Vorschub, keine Antwort).
 
 ### POST /api/print/bitmap
 
@@ -531,7 +519,7 @@ PRINT 1
 
 ```
 
-Das entspricht Byte für Byte dem, was die Hersteller-App Labelife schickt (Maße mit einer Nachkommastelle, `BITMAP` Modus 1, Leerzeile am Ende). `BITMAP x` ist der Versatz der Rolle. Endlospapier: `GAP 0.0 mm,0 mm`, Seiten zu höchstens 800 Zeilen (100 mm), jede mit eigenem `SIZE`/`BITMAP`/`PRINT`, am Ende `FEED <Vorschub in Punkten>`; Drehung 180 als `DIRECTION 1,0`. Ob sich die Seiten auf dem PM240 lückenlos aneinanderreihen, ist noch nicht getestet.
+Das entspricht Byte für Byte dem, was die Hersteller-App Labelife schickt (Maße mit einer Nachkommastelle, `BITMAP` Modus 1, Leerzeile am Ende). `BITMAP x` ist der Versatz der Rolle. Rollen mit `"sensor":"mark"` bekommen statt `GAP` die Zeile `BLINE <mark_mm> mm,<mark_offset_mm> mm` (z. B. `BLINE 3.0 mm,0.0 mm`); am PM240 noch nicht ausprobiert. Endlospapier: `GAP 0.0 mm,0 mm`, Seiten zu höchstens 800 Zeilen (100 mm), jede mit eigenem `SIZE`/`BITMAP`/`PRINT`, am Ende `FEED <Vorschub in Punkten>`; Drehung 180 als `DIRECTION 1,0`. Ob sich die Seiten auf dem PM240 lückenlos aneinanderreihen, ist noch nicht getestet.
 
 ## Unterschiede zu v0.1.0
 
@@ -550,3 +538,9 @@ Aufräumen ohne neue Funktionen; die Firmware ist kleiner.
 - Keine Statusabfrage (`ESC ! ?`, `ESC ! o`) und kein `BATTERY?`/`CONFIG?` mehr vor einem Auftrag; der PM240 druckt ohne. Damit entfallen `503 printer not ready`, `printer_status` und `printer.battery` in `/api/status`.
 - Rollen: `handshake` wird nicht mehr zurückgegeben; beim Anlegen und Ändern wird es angenommen und ignoriert. Gespeicherte Rollen bleiben erhalten.
 - `GET /api` leitet auf diese Seite weiter, statt eine eigene Übersicht zu zeigen.
+
+## Änderungen in 0.2.6
+
+- Entfernt: `POST /api/media/{id}/calibrate` (antwortet jetzt `404 not found`). Eingemessen wird am Drucker: Vorschubtaste doppelt drücken.
+- Rollen: neu `sensor` (`gap` oder `mark`), `mark_mm`, `mark_offset_mm` für Etikettenrollen mit schwarzer Markierung auf der Rückseite (TSPL `BLINE` statt `GAP`). Gespeicherte Rollen werden übernommen und behalten die Lücke (`gap`).
+- `heap` und `heap_largest` in `/api/status` zählen nur noch Speicher, den die Firmware für Daten nutzen kann (ohne den übrigen IRAM, der nur 32-Bit-Zugriffe erlaubt).

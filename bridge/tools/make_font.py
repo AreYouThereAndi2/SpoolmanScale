@@ -40,6 +40,50 @@ ascent, descent = font.getmetrics()
 top_pad = max(0, (LINE - ascent - descent + 1) // 2)
 baseline = top_pad + ascent
 
+# Letters with a diaeresis (and the diaeresis itself). At 19 px DejaVu puts
+# the two dots of a, u, A and O one dot apart. Scaled, that gap is as wide
+# as the shift of bold, so the second copy filled it, and in print the dots
+# of a large bold "ü" ran together into a bar (user's labels, 29.11.).
+# Spread to at least MIN_DOT_GAP dots: then bold leaves half the gap at
+# every size.
+DIAERESIS = {0xA8, 0xC4, 0xCB, 0xCF, 0xD6, 0xDC, 0xE4, 0xEB, 0xEF, 0xF6, 0xFC, 0xFF}
+MIN_DOT_GAP = 2
+
+
+def spread_dots(img):
+    bbox = img.getbbox()
+    if bbox is None:
+        return
+    x0, top, x1, _ = bbox
+    # The dots: the rows from the top of the ink down to the first empty row.
+    rows = []
+    for y in range(top, img.height):
+        if not any(img.getpixel((x, y)) for x in range(x0, x1)):
+            break
+        rows.append(y)
+    cols = [x for x in range(x0, x1) if any(img.getpixel((x, y)) for y in rows)]
+    runs = []
+    for x in cols:
+        if runs and x == runs[-1][1] + 1:
+            runs[-1][1] = x
+        else:
+            runs.append([x, x])
+    if len(runs) != 2:
+        return
+    gap = runs[1][0] - runs[0][1] - 1
+    if gap >= MIN_DOT_GAP:
+        return
+    # Both dots move outwards, the right one first when the shift is odd
+    # (DejaVu sets the pair a little left of the middle).
+    need = MIN_DOT_GAP - gap
+    left, right = need // 2, (need + 1) // 2
+    dots = {(x, y) for y in rows for x in range(x0, x1) if img.getpixel((x, y))}
+    for x, y in dots:
+        img.putpixel((x, y), 0)
+    for x, y in dots:
+        img.putpixel((x - left if x <= runs[0][1] else x + right, y), 1)
+
+
 glyphs = []
 data = bytearray()
 for cp in CODEPOINTS:
@@ -48,6 +92,8 @@ for cp in CODEPOINTS:
     d = ImageDraw.Draw(img)
     d.fontmode = "1"
     d.text((8, baseline), ch, font=font, fill=1, anchor="ls")
+    if cp in DIAERESIS:
+        spread_dots(img)
     adv = int(round(font.getlength(ch)))
     bbox = img.getbbox()
     if bbox is None or cp in (0x20, 0xA0):

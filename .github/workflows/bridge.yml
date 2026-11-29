@@ -75,8 +75,45 @@ jobs:
             exit 1
           fi
           echo "version=$VERSION" >> $GITHUB_OUTPUT
+      # bridge/platformio.ini has custom_sdkconfig: the first build compiles
+      # ESP-IDF (about 3 minutes) and writes the result into the platform's
+      # framework-arduinoespressif32-libs package, with a checksum of the
+      # settings in bridge/sdkconfig.defaults. Both are kept in a cache keyed
+      # on platformio.ini, laid over the freshly installed package before the
+      # build. When the key matches but the checksum does not, the platform
+      # just compiles again.
+      - name: Install the platform and its packages
+        run: pio pkg install -d bridge
+      - name: Restore the ESP-IDF build
+        id: idf-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/bridge-idf
+          key: ${{ runner.os }}-bridge-idf-${{ hashFiles('bridge/platformio.ini') }}
+      - name: Lay the cached ESP-IDF build over the package
+        if: steps.idf-cache.outputs.cache-hit == 'true'
+        run: |
+          LIBS=~/.platformio/packages/framework-arduinoespressif32-libs
+          rm -rf "$LIBS/esp32"
+          cp -a ~/bridge-idf/esp32 "$LIBS/esp32"
+          cp ~/bridge-idf/sdkconfig "$LIBS/sdkconfig"
+          cp ~/bridge-idf/sdkconfig.defaults bridge/sdkconfig.defaults
       - name: Build
         run: pio run -d bridge
+      - name: Keep the ESP-IDF build for the next run
+        if: steps.idf-cache.outputs.cache-hit != 'true'
+        run: |
+          LIBS=~/.platformio/packages/framework-arduinoespressif32-libs
+          mkdir -p ~/bridge-idf
+          cp -a "$LIBS/esp32" ~/bridge-idf/esp32
+          cp "$LIBS/sdkconfig" ~/bridge-idf/sdkconfig
+          cp bridge/sdkconfig.defaults ~/bridge-idf/sdkconfig.defaults
+      - name: Save the ESP-IDF build
+        if: steps.idf-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/bridge-idf
+          key: ${{ steps.idf-cache.outputs.cache-primary-key }}
       - name: Refuse a binary larger than the app slot
         # min_spiffs.csv: two app slots of 0x1E0000 bytes. An update over the
         # web page writes into the other slot and fails if it does not fit.

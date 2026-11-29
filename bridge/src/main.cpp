@@ -32,7 +32,8 @@ void setup() {
   printerBegin();
   netBegin();
   webBegin();
-  logLine("Heap: %u free, %u largest block", (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMaxAllocHeap());
+  logLine("Heap: %u free, %u largest block, IRAM %u more (32-bit only)", (unsigned)heapFree(),
+          (unsigned)heapLargest(), (unsigned)(ESP.getFreeHeap() - heapFree()));
 }
 
 void loop() {
@@ -42,8 +43,8 @@ void loop() {
   keysLoop();
   if (millis() - s_heapLog > HEAP_LOG_MS) {
     s_heapLog = millis();
-    logLine("Heap: %u free, %u min, %u largest block", (unsigned)ESP.getFreeHeap(),
-            (unsigned)ESP.getMinFreeHeap(), (unsigned)ESP.getMaxAllocHeap());
+    logLine("Heap: %u free, %u min, %u largest block", (unsigned)heapFree(),
+            (unsigned)heapMinFree(), (unsigned)heapLargest());
   }
   delay(2);
 }

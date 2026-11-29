@@ -6,12 +6,42 @@
 #include "bridge.h"
 
 static const char* NVS_NS = "bridge";
-#define BLOB_VERSION 1
+// 2 since 0.2.6 (sensor, mark10, markOffset10). Version 1 blobs, from 0.2.0
+// to 0.2.5, are read and take the gap sensor; they are rewritten as version 2
+// the next time the roll is saved.
+#define BLOB_VERSION 2
 
 struct MediaBlob {
   uint8_t version;
   MediaProfile p;
 };
+
+// The profile as 0.2.0 to 0.2.5 stored it.
+struct MediaProfileV1 {
+  char     id[25];
+  char     name[MEDIA_NAME_MAX + 1];
+  uint8_t  kind;
+  uint16_t width10;
+  uint16_t length10;
+  uint16_t gap10;
+  uint8_t  density;
+  uint8_t  speed;
+  uint16_t rotation;
+  int16_t  xOffset;
+  uint16_t feed10;
+  bool     builtin;
+  uint8_t  reserved;
+};
+
+struct MediaBlobV1 {
+  uint8_t version;
+  MediaProfileV1 p;
+};
+
+// The length tells the versions apart; 110 bytes is what 0.2.0 to 0.2.5
+// wrote on the ESP32.
+static_assert(sizeof(MediaBlobV1) == 110, "layout of the 0.2.x media blob");
+static_assert(sizeof(MediaBlob) != sizeof(MediaBlobV1), "blob versions need different lengths");
 
 static MediaProfile mk(const char* id, const char* name, uint8_t kind, int w10, int l10, int gap10,
                        int density, int rotation, int feed10) {
@@ -29,6 +59,9 @@ static MediaProfile mk(const char* id, const char* name, uint8_t kind, int w10, 
   p.xOffset = -1;
   p.feed10 = feed10;
   p.builtin = true;
+  p.sensor = SENSOR_GAP;
+  p.mark10 = MEDIA_MARK_DEFAULT10;
+  p.markOffset10 = 0;
   return p;
 }
 
@@ -49,10 +82,39 @@ static void key(char* out, char kind, int i) {
   snprintf(out, 8, "m%c%d", kind, i);
 }
 
+static bool loadBlobV1(Preferences& p, const char* k, MediaProfile* out) {
+  MediaBlobV1 b;
+  if (p.getBytes(k, &b, sizeof(b)) != sizeof(b) || b.version != 1) return false;
+  memset(out, 0, sizeof(*out));
+  memcpy(out->id, b.p.id, sizeof(out->id));
+  memcpy(out->name, b.p.name, sizeof(out->name));
+  out->id[sizeof(out->id) - 1] = '\0';
+  out->name[sizeof(out->name) - 1] = '\0';
+  out->kind = b.p.kind;
+  out->width10 = b.p.width10;
+  out->length10 = b.p.length10;
+  out->gap10 = b.p.gap10;
+  out->density = b.p.density;
+  out->speed = b.p.speed;
+  out->rotation = b.p.rotation;
+  out->xOffset = b.p.xOffset;
+  out->feed10 = b.p.feed10;
+  out->builtin = b.p.builtin;
+  // b.p.reserved held "handshake" up to 0.2.1: not a sensor.
+  out->sensor = SENSOR_GAP;
+  out->mark10 = MEDIA_MARK_DEFAULT10;
+  out->markOffset10 = 0;
+  return true;
+}
+
 static bool loadBlob(Preferences& p, const char* k, MediaProfile* out) {
   MediaBlob b;
-  if (!p.isKey(k) || p.getBytesLength(k) != sizeof(b)) return false;
+  if (!p.isKey(k)) return false;
+  const size_t len = p.getBytesLength(k);
+  if (len == sizeof(MediaBlobV1)) return loadBlobV1(p, k, out);
+  if (len != sizeof(b)) return false;
   if (p.getBytes(k, &b, sizeof(b)) != sizeof(b) || b.version != BLOB_VERSION) return false;
+  if (b.p.sensor > SENSOR_MARK) b.p.sensor = SENSOR_GAP;
   b.p.id[sizeof(b.p.id) - 1] = '\0';
   b.p.name[sizeof(b.p.name) - 1] = '\0';
   *out = b.p;
@@ -89,6 +151,9 @@ void mediaBegin() {
       b.rotation = stored.rotation;
       b.xOffset = stored.xOffset;
       b.feed10 = stored.feed10;
+      b.sensor = stored.sensor;
+      b.mark10 = stored.mark10;
+      b.markOffset10 = stored.markOffset10;
     }
   }
   int customs = 0;
@@ -198,6 +263,15 @@ void mediaToJson(const MediaProfile& p, JsonObject o) {
   putMm(o, "width_mm", p.width10);
   if (label) putMm(o, "length_mm", p.length10); else o["length_mm"] = nullptr;
   if (label) putMm(o, "gap_mm", p.gap10); else o["gap_mm"] = nullptr;
+  if (label) {
+    o["sensor"] = p.sensor == SENSOR_MARK ? "mark" : "gap";
+    putMm(o, "mark_mm", p.mark10);
+    putMm(o, "mark_offset_mm", p.markOffset10);
+  } else {
+    o["sensor"] = nullptr;
+    o["mark_mm"] = nullptr;
+    o["mark_offset_mm"] = nullptr;
+  }
   o["density"] = p.density;
   if (p.speed) o["speed"] = p.speed; else o["speed"] = nullptr;
   o["rotation"] = p.rotation;
@@ -303,6 +377,22 @@ int mediaApplyJson(MediaProfile& p, JsonObjectConst in, bool create, const char*
     const int g = mmField(in["gap_mm"], 0, 20);
     if (g < 0) FAIL("gap_mm");
     p.gap10 = g;
+  }
+  if (p.kind == MEDIA_LABEL && has(in, "sensor")) {
+    const char* s = in["sensor"] | "";
+    if (!strcmp(s, "gap")) p.sensor = SENSOR_GAP;
+    else if (!strcmp(s, "mark")) p.sensor = SENSOR_MARK;
+    else FAIL("sensor");
+  }
+  if (p.kind == MEDIA_LABEL && has(in, "mark_mm")) {
+    const int v = mmField(in["mark_mm"], 0.5f, 20);
+    if (v < 0) FAIL("mark_mm");
+    p.mark10 = v;
+  }
+  if (p.kind == MEDIA_LABEL && has(in, "mark_offset_mm")) {
+    const int v = mmField(in["mark_offset_mm"], 0, 50);
+    if (v < 0) FAIL("mark_offset_mm");
+    p.markOffset10 = v;
   }
   if (has(in, "density")) {
     if (!in["density"].is<int>() || in["density"].as<int>() < 0 || in["density"].as<int>() > 15) FAIL("density");
