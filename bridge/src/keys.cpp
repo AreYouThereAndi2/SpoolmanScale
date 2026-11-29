@@ -111,7 +111,7 @@ void keysBegin() {
   char k[8];
   for (int i = 0; i < KEYS_MAX; i++) {
     slotKey(k, i);
-    s_used[i] = p.getBytesLength(k) == sizeof(ApiKey) && p.getBytes(k, &s_keys[i], sizeof(ApiKey)) == sizeof(ApiKey) &&
+    s_used[i] = p.isKey(k) && p.getBytesLength(k) == sizeof(ApiKey) && p.getBytes(k, &s_keys[i], sizeof(ApiKey)) == sizeof(ApiKey) &&
                 s_keys[i].version == BLOB_VERSION;
     if (s_used[i]) {
       s_keys[i].id[8] = '\0';
