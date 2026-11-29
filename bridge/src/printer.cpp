@@ -435,3 +435,15 @@ bool printerLastJobJson(JsonObject last) {
 }
 
 #pragma GCC diagnostic pop
+
+bool printerStopForUpdate() {
+  if (xSemaphoreTake(s_lock, pdMS_TO_TICKS(3000)) != pdTRUE) return false;
+  const uint32_t before = ESP.getFreeHeap();
+  if (linkUp()) bt.disconnect();
+  s_wasUp = false;
+  bt.end();
+  logLine("BT: stopped for the update, heap %u -> %u free, %u largest block",
+          (unsigned)before, (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMaxAllocHeap());
+  // s_lock stays taken: no job may start until the restart.
+  return true;
+}
