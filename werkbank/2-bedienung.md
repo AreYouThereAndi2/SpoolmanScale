@@ -40,6 +40,18 @@ Kurze Hinweise:
 - WLAN-Passwort und API-Schlüssel kommen nur mit, wenn das Häkchen gesetzt ist. Die Datei dann sicher aufbewahren.
 - **Einspielen** schreibt die Datei zurück, danach startet die Waage neu. Gerätewerte wie die Firmware-Version oder ob ein HX711 gefunden wurde, misst die Waage selbst neu.
 
+## Raumklima (Klimasensor SHT4x)
+
+Mit einem SHT4x (Aufbau: [Stufe 6](1-aufbau.md#stufe-6-klimasensor-sht4x-optional-ab-v01016)) zeigt die Waage das Raumklima:
+
+- **Kopfzeile:** ein Tropfen mit Luftfeuchte und Temperatur, z. B. „52 %  21°“. Ein Tipp öffnet den Klima-Bildschirm. Wird die Kopfzeile zu voll, fällt zuerst die Temperatur weg, dann der ganze Chip.
+- **Klima-Bildschirm:** Luftfeuchte und Temperatur groß, ihr Bereich über den gezeigten Zeitraum und je eine Kurve. Die Zeitachse wächst mit dem Verlauf von 1 bis 24 Stunden. Der Knopf **°C** oben wechselt die Raumtemperatur auf **°F** und zurück (Druck- und Trocknungstemperaturen bleiben in °C). Das **?** erklärt, was gemessen und gespeichert wird.
+- **Trocknungserinnerung:** Im Menü Waage stehen die Werte auf ihrer Kachel. Auf dem Bildschirm der Erinnerung führt die Zeile **Raumklima** zum Klima-Bildschirm. Ist die Erinnerung an, steht daneben der Schalter **Raumklima einrechnen**: Feuchte Tage zählen dann mehr, trockene weniger (Tagesmittel der Luftfeuchte durch 50 %, zwischen einem halben und zwei Tagen). Ab Werk aus. Im Modus Material gilt das nur für Materialien, die nicht luftdicht lagern.
+- **Weboberfläche → Trocknung:** die Werte, die letzten 24 Stunden mit Tief, Hoch und Mittel und alle gespeicherten Tage. Dort lässt sich der Schalter ebenfalls setzen. Unter Status steht eine Zeile mit den Werten.
+- **Für Home Assistant oder BamBuddy:** `/status.json` enthält `climate` mit `present`, `t` und `rh` (letzte Messung, °C, %), `age` (Sekunden seit der Messung) und `tAvg`/`rhAvg` (über etwa 5 Minuten geglättet, so zeigt es die Waage). Ein REST-Sensor in Home Assistant kann das abfragen.
+
+Gemessen wird einmal pro Minute. Die letzten 24 Stunden überstehen Neustart und Update, aber keinen Stromausfall. Jeder Tag wird mit Mittel-, Tief- und Höchstwerten im Flash gespeichert (über zwei Jahre), der laufende Tag stündlich gesichert, sodass ein Stromausfall höchstens eine Stunde kostet. Diese Tage liegen in einem eigenen Bereich des Datenspeichers und überstehen Updates.
+
 ## BamBuddy mit Spoolman: welches Inventar?
 
 BamBuddy antwortet unter zwei Adressen: mit seinem eigenen Inventar (`/api/v1/inventory`) oder, wenn in BamBuddy Spoolman eingeschaltet ist, mit Spoolman dahinter (`/api/v1/spoolman/inventory`). Die Waage fragt BamBuddy, welches gilt (`/api/v1/settings/spoolman`). Das beantwortet BamBuddy aber nur einem API-Schlüssel mit **„Read Status“**. Ohne diese Berechtigung nahm die Waage stillschweigend das eigene Inventar, was hinter Spoolman falsch ist.
