@@ -1722,6 +1722,9 @@ enum StringID {
   STR_LBL_L_NET,
   STR_LBL_L_EMPTY,
 
+  // Remembered WiFi networks: the connected one becomes the preferred one
+  STR_WIFI_PREFER,  // saved networks popup
+
   STR_COUNT
 };
 

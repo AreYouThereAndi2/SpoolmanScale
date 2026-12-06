@@ -3809,6 +3809,11 @@ const char* const STRINGS[][3] = {
   { "Bett",      "Bed",         "Lit" },  // STR_LBL_L_BED
   { "Netto",     "Net",         "Net" },  // STR_LBL_L_NET
   { "Leerspule", "Empty spool", "Bobine vide" },  // STR_LBL_L_EMPTY
+
+  // Remembered WiFi networks: the connected one becomes the preferred one
+  { "Bevorzugen",
+    "Make preferred",
+    "Préférer" },  // STR_WIFI_PREFER
 };
 
 StringID tagWriteResultString(uint8_t code) {
