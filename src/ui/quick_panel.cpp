@@ -282,7 +282,7 @@ static void tare() {
     return;
   }
   const int32_t raw = scaleHardwareTareReading();
-  saveTareOffset(raw);
+  saveTareOffset(raw, "TARE quick panel");
   scale_weight_g = 0.0f;
   resetScaleFilter();
   if (lbl_scale_weight) lv_label_set_text(lbl_scale_weight, "0 g");

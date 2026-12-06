@@ -74,10 +74,12 @@ jobs:
         run: python3 test/test_bb_weight_report.py
       - name: Test drying reminder material row
         run: python3 test/test_drying_material.py
-      - name: Test always write asks before a maker's record
-        run: python3 test/test_tag_own_rules.py
       - name: Test second tag rules
         run: python3 test/test_second_tag_rules.py
+      - name: Test always write asks before a maker's record
+        run: python3 test/test_tag_own_rules.py
+      - name: Test zero point watch
+        run: python3 test/test_zero_check.py
 
   build:
     name: Build ${{ matrix.env }}

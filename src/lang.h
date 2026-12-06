@@ -1728,6 +1728,11 @@ enum StringID {
   // Second tag: a Bambu chip of another spool
   STR_TAG2_OTHER_SPOOL,  // second tag card, a Bambu chip of another spool
 
+  // Self diagnosis: a stored zero that held a load
+  STR_DIAG_ZERO_BANNER,
+  STR_DIAG_ZERO_TITLE,
+  STR_DIAG_ZERO_TEXT,
+
   STR_COUNT
 };
 

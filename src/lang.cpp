@@ -3819,6 +3819,17 @@ const char* const STRINGS[][3] = {
   { "Dieser Bambu-Tag gehört zu einer anderen Spule und wird nicht verknüpft.",
     "This Bambu tag belongs to another spool and is not linked.",
     "Ce tag Bambu appartient à une autre bobine, il ne sera pas lié." },  // STR_TAG2_OTHER_SPOOL
+
+  // Self diagnosis: a stored zero that held a load
+  { "Nullpunkt passt nicht",
+    "Zero point is off",
+    "Point zéro décalé" },  // STR_DIAG_ZERO_BANNER
+  { "Nullpunkt passt nicht",
+    "Zero point is off",
+    "Point zéro décalé" },  // STR_DIAG_ZERO_TITLE
+  { "Beim Start zeigte die Waage deutlich unter 0 g. Meist lag beim gespeicherten Nullpunkt etwas auf, zum Beispiel eine Spule.\n\nNimm alles von der Waage und drücke TARE.\n\nSinkt die Zahl danach beim Auflegen, statt zu steigen, sind am Verstärker (NAU7802 oder HX711) A+ und A- vertauscht.",
+    "At start the scale read well below 0 g. Usually something lay on the pad as the stored zero was set, a spool for example.\n\nTake everything off the pad and press TARE.\n\nIf the number then goes down instead of up when you load the pad, A+ and A- are swapped on the amplifier (NAU7802 or HX711).",
+    "Au démarrage, la balance affichait bien moins de 0 g. Souvent, le zéro a été fait avec une bobine sur le plateau.\n\nRetirez tout du plateau et appuyez sur TARE.\n\nSi ensuite le nombre baisse en chargeant le plateau, A+ et A- sont inversés sur l'amplificateur (NAU7802 ou HX711)." },  // STR_DIAG_ZERO_TEXT
 };
 
 StringID tagWriteResultString(uint8_t code) {
