@@ -2312,7 +2312,22 @@ void appLoop() {
         // shares I2C_EXT with the NAU7802 it would take the scale down too.
         if (nfc_miss_streak >= NFC_HEALTHCHECK_AFTER_MISSES) {
           nfc_miss_streak = 0;
-          if (!nfcHardwarePing()) {
+          // A reader that only lost its power for a moment still answers the
+          // ping, but forgot SAMConfig and detects no card any more: on the
+          // user's scale (06.12.2026, v0.10.14) no tag was seen at all after
+          // boot, every restart included. SAMConfig again on every check;
+          // it is one short command (upstream 10f5644).
+          static bool refresh_logged = false;
+          const bool alive = nfcHardwarePing();
+          if (alive) {
+            const bool refreshed = nfcHardwareRefresh();
+            if (!refresh_logged || !refreshed) {
+              logSDf("NFC: idle check, reader answers, SAMConfig %s (%lu polls, %lu misses)",
+                     refreshed ? "re-sent" : "FAILED", nfc_stat_scans, nfc_stat_misses);
+              refresh_logged = true;
+            }
+          }
+          if (!alive) {
             uint32_t ver = 0;
             bool recovered = nfcHardwareReinit(&ver);
             nfc_stat_reinits++;

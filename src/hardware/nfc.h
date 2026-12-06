@@ -9,6 +9,10 @@
 bool nfcHardwareBegin(TwoWire* wire, int8_t reset_pin, int8_t irq_pin,
                       uint32_t* firmware_version = nullptr);
 bool nfcHardwarePing();
+// Sends SAMConfig again. A PN532 that lost its power for a moment (a dip on
+// the 3.3 V rail, the board's reset line) answers GetFirmwareVersion as before
+// but comes back in its default mode and detects no card until SAMConfig.
+bool nfcHardwareRefresh();
 bool nfcHardwareReinit(uint32_t* firmware_version = nullptr);
 // What a uid buffer handed to nfcReadPassiveTarget() has to hold. ISO 14443-3A
 // knows three sizes - 4, 7 and 10 bytes - and the library copies whatever the

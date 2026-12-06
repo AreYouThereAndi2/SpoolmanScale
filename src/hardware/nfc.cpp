@@ -26,6 +26,10 @@ bool nfcHardwarePing() {
   return nfc && nfc->getFirmwareVersion() != 0;
 }
 
+bool nfcHardwareRefresh() {
+  return nfc && nfc->SAMConfig();
+}
+
 // Re-runs begin() and SAMConfig() on the existing instance. Returns true once
 // the reader answers again.
 bool nfcHardwareReinit(uint32_t* firmware_version) {
