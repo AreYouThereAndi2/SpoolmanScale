@@ -8,6 +8,7 @@
 #include "hardware/sd_logger.h"
 #include "lang.h"
 #include "services/drying_config.h"
+#include "services/drying_material_rules.h"
 #include "theme.h"
 
 static int dryingAlertLevel(const char* last_dried_local, const char* material);
@@ -151,12 +152,8 @@ static int dryingAlertLevel(const char* last_dried_local, const char* material) 
   int yellow_thresh = g_dry_man_yellow;
   int red_thresh    = g_dry_man_red;
   if (g_dry_mode == 1) {
-    int mat_idx = -1;
-    for (int i = 0; i < DRY_MAT_COUNT; i++) {
-      if (strncasecmp(material, DRY_MAT_NAMES[i], strlen(DRY_MAT_NAMES[i])) == 0) {
-        mat_idx = i; break;
-      }
-    }
+    // The longest prefix wins, so PCTG counts with PETG, not under PC.
+    const int mat_idx = dryMaterialIndex(material, DRY_MAT_NAMES, DRY_MAT_COUNT);
     if (mat_idx >= 0) {
       float mult = g_dry_mat_sealed[mat_idx] ? g_dry_mult_sealed : 1.0f;
       yellow_thresh = (int)(g_dry_mat_yellow[mat_idx] * mult);
