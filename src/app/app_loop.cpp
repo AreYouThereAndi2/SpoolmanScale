@@ -2332,8 +2332,10 @@ void appLoop() {
           // user's scale (06.12.2026, v0.10.14) no tag was seen at all after
           // boot, every restart included. SAMConfig again on every check;
           // it is one short command (upstream 10f5644).
+          // A chip that answers the ping but refuses SAMConfig gets the full
+          // re-init below, like one that does not answer at all.
           static bool refresh_logged = false;
-          const bool alive = nfcHardwarePing();
+          bool alive = nfcHardwarePing();
           if (alive) {
             const bool refreshed = nfcHardwareRefresh();
             if (!refresh_logged || !refreshed) {
@@ -2341,6 +2343,7 @@ void appLoop() {
                      refreshed ? "re-sent" : "FAILED", nfc_stat_scans, nfc_stat_misses);
               refresh_logged = true;
             }
+            alive = refreshed;
           }
           if (!alive) {
             uint32_t ver = 0;
