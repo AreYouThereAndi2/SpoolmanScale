@@ -22,8 +22,9 @@
 // 768, which silently truncated the card_uids explanation mid sentence - the
 // scroll container below exists so a paragraph can be read, and a buffer that
 // quietly drops the end defeats it. Static storage, so the extra bytes cost
-// nothing that matters.
-#define INFO_TEXT_BUF   1024
+// nothing that matters. 1280 since the room climate's help texts, which
+// reach 999 bytes in French.
+#define INFO_TEXT_BUF   1280
 #define INFO_TITLE_BUF   48
 
 // How long a success stands before it closes itself. Long enough to read a
