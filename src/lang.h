@@ -1742,6 +1742,23 @@ enum StringID {
   STR_CLIMATE_T_RANGE_FMT,  // "20.6 to 22.3 °C", two temperatures and the unit
   STR_CLIMATE_HELP,  // the ? on the climate screen
 
+  // Room climate on the web drying page: the last 24 hours and every kept day
+  STR_W_CLIMATE_24H,
+  STR_W_CLIMATE_ALL_DAYS,
+  STR_W_CLIMATE_DAYS_EMPTY,
+  STR_W_CLIMATE_KEY_MEAN,
+  STR_W_CLIMATE_KEY_RH,
+  STR_W_CLIMATE_KEY_T,
+  STR_W_CLIMATE_NOTE,
+  STR_W_CLIMATE_SO_FAR,
+  STR_W_CLIMATE_STATS_FMT,
+  STR_W_CLIMATE_SUM1_FMT,
+  STR_W_CLIMATE_SUM_FMT,
+  STR_W_CLIMATE_TIP_RH_FMT,
+  STR_W_CLIMATE_TIP_T_FMT,
+  STR_W_CLIMATE_TODAY,
+  STR_W_CLIMATE_TODAY_FMT,
+
   STR_COUNT
 };
 

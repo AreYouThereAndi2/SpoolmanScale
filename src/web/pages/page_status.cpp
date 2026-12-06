@@ -22,6 +22,7 @@
 #include "services/user_options.h"
 #include "ui/weight_format.h"
 #include "web/web_access.h"
+#include "web/web_climate.h"
 #include "web/web_shell.h"
 // Last on purpose: T() is a macro and ArduinoJson uses T as a template
 // parameter, so lang.h has to come after anything that pulls it in.
@@ -230,6 +231,8 @@ static String body() {
     h += w;
     h += F("</span></div>");
   }
+  // The room climate in one line; its curves live on the drying page.
+  h += webClimateStatusRow();
   h += row(T(STR_W_R_NFC),   pill(nfc_ok, STR_W_S_READY, STR_W_S_MISSING));
   // What answers on the external bus, in the words the boot log uses. Both
   // rows above say "missing" for a chip that is broken, unpowered or wired to
