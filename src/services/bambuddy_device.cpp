@@ -1,7 +1,6 @@
 #include "bambuddy_device.h"
 
 #include <Arduino.h>
-#include <math.h>
 #include <string.h>
 
 #include "app/app_state.h"
@@ -11,6 +10,7 @@
 #include "hardware/sd_logger.h"
 #include "services/auto_weight_state.h"
 #include "services/bambuddy_api.h"
+#include "services/bb_weight_report.h"
 #include "services/backend.h"
 #include "services/user_options.h"
 #include "services/wifi_manager.h"
@@ -23,9 +23,8 @@
 // up and refusing the key would otherwise produce a request per loop.
 #define BB_REGISTER_RETRY_MS  30000
 // Live weight for the web interface. At most one per second, and only when
-// the reading moved far enough to be worth a request.
+// the reading moved or came to rest (bb_weight_report.h).
 #define BB_WEIGHT_MIN_GAP_MS   1000
-#define BB_WEIGHT_MIN_DELTA_G     2.0f
 // The heartbeat and the weight report go out from a task of their own. They
 // used to run on the loop task, where a server that does not answer (timeouts
 // and refused connections, 4 to 5 seconds each, a dozen times in six minutes
@@ -53,6 +52,7 @@ static unsigned long s_last_weight_ms   = 0;
 static uint32_t      s_weight_gap_ms    = BB_WEIGHT_MIN_GAP_MS;
 static uint32_t      s_hb_gap_ms        = BB_HEARTBEAT_MS;
 static float         s_last_weight_g    = -9999.0f;
+static bool          s_last_stable      = false;
 // Spread of the readings since the last report, which is what decides
 // whether the value handed to the web interface counts as settled.
 static float         s_win_min          =  1e9f;
@@ -325,20 +325,23 @@ void bambuddyDeviceTick() {
     if (scale_weight_g > s_win_max) s_win_max = scale_weight_g;
 
     if (s_job.slot == BBS_IDLE && millis() - s_last_weight_ms >= s_weight_gap_ms) {
-      if (fabsf(scale_weight_g - s_last_weight_g) >= BB_WEIGHT_MIN_DELTA_G) {
-        // Settled means the readings of the past second stayed inside the
-        // same window the automatic weighing waits for. Reporting it lets
-        // the web interface distinguish a spool being placed from one that
-        // is lying still.
+      // Settled means the readings of the past second stayed inside the
+      // same window the automatic weighing waits for. Reporting it lets
+      // the web interface distinguish a spool being placed from one that
+      // is lying still, and a load that comes to rest within a few grams is
+      // reported once more, or BamBuddy stays on "Settling...".
+      const bool stable = (s_win_max - s_win_min) < AUTO_WEIGHT_THRESH_G;
+      if (bbWeightReportDue(scale_weight_g, s_last_weight_g, stable, s_last_stable)) {
         s_job.kind = BBK_WEIGHT;
         strncpy(s_job.base, base, sizeof(s_job.base) - 1);
         s_job.base[sizeof(s_job.base) - 1] = '\0';
         strncpy(s_job.key, key ? key : "", sizeof(s_job.key) - 1);
         s_job.key[sizeof(s_job.key) - 1] = '\0';
         s_job.grams  = scale_weight_g;
-        s_job.stable = (s_win_max - s_win_min) < AUTO_WEIGHT_THRESH_G;
+        s_job.stable = stable;
         s_job.raw    = scaleHardwareReadRaw();
         s_last_weight_g = scale_weight_g;
+        s_last_stable   = stable;
         submitJob();
       }
       s_last_weight_ms = millis();
