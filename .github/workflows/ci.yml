@@ -80,6 +80,16 @@ jobs:
         run: python3 test/test_tag_own_rules.py
       - name: Test zero point watch
         run: python3 test/test_zero_check.py
+      - name: Test SHT4x frames
+        run: python3 test/test_sht4x_rules.py
+      - name: Test climate smoothing and 24 hour history
+        run: python3 test/test_climate_rules.py
+      - name: Test climate day records
+        run: python3 test/test_climate_day_rules.py
+      - name: Test climate day ring on raw flash
+        run: python3 test/test_climate_ring.py
+      - name: Test climate running day checkpoint
+        run: python3 test/test_climate_checkpoint.py
 
   build:
     name: Build ${{ matrix.env }}

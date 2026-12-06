@@ -40,3 +40,5 @@ uint8_t i2cScanFormat(TwoWire &wire, char *out, size_t out_len);
 // reader and the ADC would have to wait for.
 void i2cScanRefresh(TwoWire &wire);
 const char *i2cScanLast();
+// Whether the last i2cScanRefresh() found this address.
+bool i2cScanSaw(uint8_t addr);

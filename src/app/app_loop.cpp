@@ -80,6 +80,7 @@
 #include "services/backend.h"
 #include "services/breadcrumb.h"
 #include "services/diagnostics.h"
+#include "hardware/climate_sensor.h"
 #include "hardware/i2c_scan.h"
 #include "ui/diag_banner.h"
 #include "ui/ams_assign_popup.h"
@@ -819,6 +820,7 @@ void appLoop() {
     i2c_rescan_pending = false;
     i2cScanRefresh(I2C_EXT);
     logSDf("I2C_EXT rescan (diagnosis): %s", i2cScanLast());
+    climateSensorPoll(true);
     // The second writer of scl_ok, and it has to ask the same question as the
     // 5 s probe: a chip that is wired but switched off in the settings must
     // not come back as present, or the header lights up again.
@@ -1851,6 +1853,12 @@ void appLoop() {
       nfc_recover_tries = 0;
     }
   }
+
+  // The climate sensor shares I2C_EXT with the reader and the ADC. It paces
+  // itself to a reading a minute and never waits on the chip: the command
+  // goes out on one pass and the six bytes of the answer are fetched on a
+  // later one, under a millisecond of bus time each.
+  climateSensorPoll();
 
   // What the device would tell its owner if it could talk. Paces itself, so it
   // is called unconditionally; the banner call below is a compare on every

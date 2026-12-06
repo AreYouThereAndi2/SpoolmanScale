@@ -7,7 +7,9 @@
 
 #include "app/app_state.h"
 #include "app_config.h"
+#include "hardware/climate_sensor.h"
 #include "hardware/i2c_scan.h"
+#include "services/climate_store.h"
 #include "hardware/sd_logger.h"
 #include "services/backend.h"
 #include "services/device_name.h"
@@ -46,6 +48,29 @@ static const char* rssiWord(int r) {
   return "weak";
 }
 
+// The climate sensor as it stands, for a page, Home Assistant or BamBuddy to
+// poll: {"present":false} without one; otherwise its address, serial number,
+// the latest reading with its age in seconds (raw, two decimals, for comparing
+// against a reference hygrometer) and the smoothed values the scale shows.
+// Always Celsius, whatever the display is set to (upstream 3c72093).
+static String climateJson() {
+  if (!climateSensorPresent()) return F("{\"present\":false}");
+  char b[224];
+  int n = snprintf(b, sizeof(b), "{\"present\":true,\"addr\":\"0x%02X\",\"serial\":\"%08lX\"",
+                   climateSensorAddress(), (unsigned long)climateSensorSerial());
+  ClimateReading r;
+  if (n > 0 && n < (int)sizeof(b) && climateSensorReading(&r)) {
+    n += snprintf(b + n, sizeof(b) - n, ",\"t\":%.2f,\"rh\":%.2f,\"age\":%lu",
+                  r.temp_c, r.rh_pct, (unsigned long)((millis() - r.at_ms) / 1000UL));
+  }
+  float ts = 0, rhs = 0;
+  if (n > 0 && n < (int)sizeof(b) && climateStoreSmoothed(&ts, &rhs)) {
+    n += snprintf(b + n, sizeof(b) - n, ",\"tAvg\":%.2f,\"rhAvg\":%.2f", ts, rhs);
+  }
+  if (n > 0 && n < (int)sizeof(b) - 1) snprintf(b + n, sizeof(b) - n, "}");
+  return String(b);
+}
+
 static String statusJson() {
   String j = "{";
   j += "\"version\":\"" + jsonEsc(FW_VERSION) + "\"";
@@ -79,6 +104,7 @@ static String statusJson() {
   }
   j += ",\"nfc\":" + String(nfc_ok ? "true" : "false");
   j += ",\"i2c\":\"" + jsonEsc(i2cScanLast()) + "\"";
+  j += ",\"climate\":" + climateJson();
   {
     // Two forms on purpose. "diag" is the code, always English, for whoever is
     // reading a paste of this JSON in a support thread; "diagText" is what the
@@ -370,6 +396,8 @@ static void routes(WebServer &srv) {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_STATUS))) return;
     i2cScanRefresh(I2C_EXT);
     logSDf("I2C_EXT rescan: %s", i2cScanLast());
+    // A climate sensor that came or went since the last scan.
+    climateSensorPoll(true);
     srv.send(200, "application/json",
              String("{\"i2c\":\"") + jsonEsc(i2cScanLast()) + "\"}");
   });
