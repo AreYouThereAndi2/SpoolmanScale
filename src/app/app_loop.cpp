@@ -1866,6 +1866,21 @@ void appLoop() {
   //      Unknown      → ignore
   // ============================================================
   if (nfc_ok) {
+    // The reader is set up before WiFi starts, and on the user's scale it came
+    // out of WiFi's start-up without its SAMConfig: no card was detected until
+    // the idle check below re-sent it 30 s later (06.12.2026). So it is re-sent
+    // once a few seconds after the connection is up as well.
+    {
+      static bool refreshed_after_wifi = false;
+      static unsigned long wifi_up_ms = 0;
+      if (!refreshed_after_wifi && WiFi.status() == WL_CONNECTED) {
+        if (wifi_up_ms == 0) wifi_up_ms = millis();
+        if (millis() - wifi_up_ms >= 3000) {
+          refreshed_after_wifi = true;
+          logSDf("NFC: SAMConfig re-sent after WiFi start (%s)", nfcHardwareRefresh() ? "ok" : "FAILED");
+        }
+      }
+    }
     // The poll finds the same tag several times a second. This says so once,
     // so the log reads as "a tag was put on" rather than as a scan trace.
     static char logged_uid[26] = "";
