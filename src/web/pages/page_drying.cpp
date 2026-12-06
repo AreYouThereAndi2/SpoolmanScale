@@ -12,6 +12,8 @@
 
 #include "app/app_state.h"
 #include "hardware/sd_logger.h"
+#include "hardware/climate_sensor.h"
+#include "services/drying_climate.h"
 #include "services/drying_config.h"
 #include "services/prefs_store.h"
 #include "web/web_access.h"
@@ -87,8 +89,24 @@ static String body() {
   h += F("'><span class='suffix'>&times;</span>"
          "<span class='hint' style='flex:1'>");
   h += T(STR_W_DRY_MULT_HINT);
-  h += F("</span></div></div>"
-         "<div class='inrow' style='margin-top:18px'><button onclick='saveDry()'>");
+  h += F("</span></div></div>");
+  // Count the room climate in (upstream ca259bf): only with a sensor, and
+  // saved with the thresholds below.
+  if (climateSensorPresent()) {
+    h += F("<div class='field' style='margin-top:18px'><label class='check'>"
+           "<span class='switch'><input type='checkbox' id='dcl'");
+    h += g_dry_climate ? F(" checked") : F("");
+    h += F("><i></i></span>");
+    h += T(STR_W_DRY_CLIMATE_SWITCH);
+    h += F("</label><p class='note'>");
+    h += T(STR_W_DRY_CLIMATE_NOTE);
+    h += F("<br>");
+    char recent[96];
+    dryingClimateRecentText(recent, sizeof(recent));
+    h += recent;
+    h += F("</p></div>");
+  }
+  h += F("<div class='inrow' style='margin-top:18px'><button onclick='saveDry()'>");
   h += T(STR_W_SAVE);
   h += F("</button><button class='danger' onclick='resetDry()'>");
   h += T(STR_W_DEFAULTS);
@@ -114,9 +132,11 @@ static String body() {
          "red:parseInt(document.querySelector('[name=\"r_'+m+'\"]').value)||1,"
          "sealed:sr?sr.checked:false};});"
          "const mult=parseFloat($('dm').value)||1;"
+         "const body={mult_sealed:mult,materials:arr};"
+         "const cl=$('dcl');if(cl)body.climate=cl.checked;"
          "fetch('/api/drying',{method:'POST',"
          "headers:{'Content-Type':'application/json'},"
-         "body:JSON.stringify({mult_sealed:mult,materials:arr})})"
+         "body:JSON.stringify(body)})"
          ".then(r=>r.json()).then(d=>flash('dry-s',d.ok?WS.ok:WS.err,!d.ok,4000))"
          ".catch(()=>flash('dry-s',WS.err,true,4000));}"
          "function resetDry(){"
@@ -139,6 +159,7 @@ static void routes(WebServer &srv) {
     json += "\"man_yellow\":" + String(g_dry_man_yellow) + ",";
     json += "\"man_red\":" + String(g_dry_man_red) + ",";
     json += "\"mult_sealed\":" + String(g_dry_mult_sealed, 1) + ",";
+    json += "\"climate\":" + String(g_dry_climate ? "true" : "false") + ",";
     json += "\"materials\":[";
     for (int i = 0; i < DRY_MAT_COUNT; i++) {
       if (i > 0) json += ",";
@@ -169,6 +190,7 @@ static void routes(WebServer &srv) {
       if (g_dry_mult_sealed > 10.0f) g_dry_mult_sealed = 10.0f;
       prefsPutFloat("dry_mult_s", g_dry_mult_sealed);
     }
+    if (doc["climate"].is<bool>()) dryingSetClimate(doc["climate"].as<bool>());
     if (!doc["materials"].isNull()) {
       JsonArray arr = doc["materials"].as<JsonArray>();
       for (JsonObject obj : arr) {

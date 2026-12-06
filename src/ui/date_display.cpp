@@ -7,6 +7,8 @@
 
 #include "hardware/sd_logger.h"
 #include "lang.h"
+#include "services/drying_climate.h"
+#include "services/drying_climate_rules.h"
 #include "services/drying_config.h"
 #include "services/drying_material_rules.h"
 #include "theme.h"
@@ -151,11 +153,13 @@ static int dryingAlertLevel(const char* last_dried_local, const char* material) 
   if (days < 0) return -1;
   int yellow_thresh = g_dry_man_yellow;
   int red_thresh    = g_dry_man_red;
-  if (g_dry_mode == 1) {
+  bool sealed = false;
+  if (g_dry_mode == DRY_MODE_MATERIAL) {
     // The longest prefix wins, so PCTG counts with PETG, not under PC.
     const int mat_idx = dryMaterialIndex(material, DRY_MAT_NAMES, DRY_MAT_COUNT);
     if (mat_idx >= 0) {
-      float mult = g_dry_mat_sealed[mat_idx] ? g_dry_mult_sealed : 1.0f;
+      sealed = g_dry_mat_sealed[mat_idx];
+      float mult = sealed ? g_dry_mult_sealed : 1.0f;
       yellow_thresh = (int)(g_dry_mat_yellow[mat_idx] * mult);
       red_thresh    = (int)(g_dry_mat_red[mat_idx]    * mult);
     } else {
@@ -164,6 +168,9 @@ static int dryingAlertLevel(const char* last_dried_local, const char* material) 
       return -1;
     }
   }
+  // Humid days count more, dry ones less, for spools in the room air
+  // (upstream ca259bf, behind its switch).
+  if (dryClimateApplies(g_dry_climate, g_dry_mode, sealed)) days = dryingClimateDays(days);
   if (days >= red_thresh)    return 2;
   if (days >= yellow_thresh) return 1;
   return 0;
