@@ -1,9 +1,9 @@
 {
-  "stable": "v0.10.14",
-  "stable_sha256": "d91bf5b3afb3053545b31d56d40499d024769eb5c5644bc558c822ec6538f6b5",
-  "prerelease": "v0.10.14",
-  "prerelease_sha256": "d91bf5b3afb3053545b31d56d40499d024769eb5c5644bc558c822ec6538f6b5",
+  "stable": "v0.10.15",
+  "stable_sha256": "6126bc69de36cdefd585db2ab026dd46d0e9b6c20e241bcbcc4a480cbd3f9bd1",
+  "prerelease": "v0.10.15",
+  "prerelease_sha256": "6126bc69de36cdefd585db2ab026dd46d0e9b6c20e241bcbcc4a480cbd3f9bd1",
   "url": "https://github.com/AreYouThereAndi2/SpoolmanScale/releases/latest",
-  "prerelease_size": 3309520,
-  "stable_size": 3309520
+  "prerelease_size": 3309920,
+  "stable_size": 3309920
 }
