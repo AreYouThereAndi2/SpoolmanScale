@@ -3830,6 +3830,29 @@ const char* const STRINGS[][3] = {
   { "Beim Start zeigte die Waage deutlich unter 0 g. Meist lag beim gespeicherten Nullpunkt etwas auf, zum Beispiel eine Spule.\n\nNimm alles von der Waage und drücke TARE.\n\nSinkt die Zahl danach beim Auflegen, statt zu steigen, sind am Verstärker (NAU7802 oder HX711) A+ und A- vertauscht.",
     "At start the scale read well below 0 g. Usually something lay on the pad as the stored zero was set, a spool for example.\n\nTake everything off the pad and press TARE.\n\nIf the number then goes down instead of up when you load the pad, A+ and A- are swapped on the amplifier (NAU7802 or HX711).",
     "Au démarrage, la balance affichait bien moins de 0 g. Souvent, le zéro a été fait avec une bobine sur le plateau.\n\nRetirez tout du plateau et appuyez sur TARE.\n\nSi ensuite le nombre baisse en chargeant le plateau, A+ et A- sont inversés sur l'amplificateur (NAU7802 ou HX711)." },  // STR_DIAG_ZERO_TEXT
+
+  // Room climate (SHT4x): header chip, climate screen, drying tile
+  { "Raumklima",
+    "Room climate",
+    "Climat ambiant" },  // STR_W_C_CLIMATE
+  { "Luftfeuchte",
+    "Humidity",
+    "Humidité" },  // STR_W_R_HUMIDITY
+  { "jetzt",
+    "now",
+    "maintenant" },  // STR_W_CLIMATE_NOW
+  { "Verlauf %s",
+    "History %s",
+    "Historique %s" },  // STR_CLIMATE_SPAN_FMT
+  { "%d bis %d %%",
+    "%d to %d %%",
+    "%d à %d %%" },  // STR_CLIMATE_RH_RANGE_FMT
+  { "%.1f bis %.1f %s",
+    "%.1f to %.1f %s",
+    "%.1f à %.1f %s" },  // STR_CLIMATE_T_RANGE_FMT
+  { "Der Sensor misst einmal pro Minute Temperatur und Luftfeuchte. Angezeigt wird ein Mittel über etwa 5 Minuten, damit kurzer Luftzug den Wert nicht springen lässt.\n\nDer Verlauf reicht 24 Stunden zurück: die letzten 10 Minuten Messung für Messung, davor ein Mittelwert je 10 Minuten. Er übersteht Neustart und Standby, aber keinen Stromausfall. Dazu hält die Waage für jeden Tag Mittel- und Höchstwerte fest, über zwei Jahre lang, als Grundlage für die Trocknungserinnerung.\n\nWozu: Der Verlauf zeigt, wie trocken das Filament lagert. Je feuchter die Luft, desto schneller nimmt Filament Wasser auf und desto früher lohnt sich Trocknen. Gemessen wird an der Waage: Ihre Abwärme kann die Temperatur etwas höher und die Luftfeuchte etwas niedriger zeigen.\n\nDen Verlauf und alle gespeicherten Tage zeigt die Seite Trocknung im Browser. Der Knopf mit °C oben wechselt die Raumtemperatur zu °F und zurück.",
+    "The sensor measures temperature and humidity once a minute. The value shown is an average over about 5 minutes, so a short draught does not make it jump.\n\nThe history reaches back 24 hours: the last 10 minutes reading by reading, before that one mean per 10 minutes. It survives a restart and the standby, but not a power cut. The scale also keeps the mean and highest values of every day for over two years, as the basis for the drying reminder.\n\nWhat for: the history shows how dry the filament is stored. The more humid the air, the faster filament takes up water and the sooner drying pays off. It is measured at the scale: its own heat can make the temperature read a little high and the humidity a little low.\n\nThe Drying page in the browser shows the history and every kept day. The °C button above switches the room temperature to °F and back.",
+    "Le capteur mesure la température et l'humidité une fois par minute. La valeur affichée est une moyenne sur environ 5 minutes, pour qu'un courant d'air ne la fasse pas sauter.\n\nL'historique remonte sur 24 heures : les 10 dernières minutes mesure par mesure, avant cela une moyenne par tranche de 10 minutes. Il survit à un redémarrage et à la veille, mais pas à une coupure de courant. La balance garde aussi, pour chaque jour et pendant plus de deux ans, les valeurs moyennes et maximales, base du rappel de séchage.\n\nÀ quoi bon : l'historique montre à quel point le filament est stocké au sec. Plus l'air est humide, plus le filament absorbe vite l'eau et plus tôt un séchage s'impose. La mesure se fait sur la balance : sa propre chaleur peut afficher une température un peu plus haute et une humidité un peu plus basse.\n\nLa page Séchage du navigateur affiche l'historique et tous les jours enregistrés. Le bouton °C en haut passe la température ambiante en °F et inversement." },  // STR_CLIMATE_HELP
 };
 
 StringID tagWriteResultString(uint8_t code) {

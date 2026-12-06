@@ -144,6 +144,8 @@ void buildUI() {
   lv_obj_set_style_text_color(hdr_lbl, lv_color_hex(UI_COL_INK_FAINT), 0);
   lv_obj_set_style_text_font(hdr_lbl, &lv_font_montserrat_ext_12, 0);
   lv_obj_align(hdr_lbl, LV_ALIGN_LEFT_MID, 8, 0);
+  // The chip row on the right gives way before it reaches this.
+  headerSetTitleLabel(hdr_lbl);
 
   // SD card indicator in header - only visible when sd_available.
   // Positions of this and the five chips right of it come from

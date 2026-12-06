@@ -77,6 +77,13 @@ extern bool show_system_pending;
 extern bool show_ota_pending;
 extern bool show_info_pending;
 extern bool show_drying_reminder_pending;
+// The climate screen: where it is opened from (ClimateScreenFrom, 0 none),
+// and Back on it. The loop replaces the drying reminder in the same pass.
+extern uint8_t show_climate_pending;
+extern bool climate_back_pending;
+// The header is laid out again on the next loop pass: a climate sensor came
+// or went, or the room temperature changed its unit.
+extern bool header_redraw_pending;
 
 // The OTA screen asked for a check while the background task held the TLS
 // connection. Retried from appLoop() once it is free, and given up on after

@@ -18,3 +18,8 @@ void updateHeaderStatus();
 // Packs the header chips right to left with one gap each. Call after any
 // change to their texts - updateHeaderStatus() does it itself.
 void layoutHeaderChips();
+
+// The name and version on the left of the header, which the chip row must
+// not reach (the climate chip gives way first).
+#include <lvgl.h>
+void headerSetTitleLabel(lv_obj_t *lbl);

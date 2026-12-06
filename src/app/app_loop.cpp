@@ -81,6 +81,8 @@
 #include "services/breadcrumb.h"
 #include "services/diagnostics.h"
 #include "hardware/climate_sensor.h"
+#include "ui/climate_screen.h"
+#include "ui/header_climate.h"
 #include "hardware/i2c_scan.h"
 #include "ui/diag_banner.h"
 #include "ui/ams_assign_popup.h"
@@ -820,7 +822,7 @@ void appLoop() {
     i2c_rescan_pending = false;
     i2cScanRefresh(I2C_EXT);
     logSDf("I2C_EXT rescan (diagnosis): %s", i2cScanLast());
-    climateSensorPoll(true);
+    if (climateSensorPoll(true)) header_redraw_pending = true;
     // The second writer of scl_ok, and it has to ask the same question as the
     // 5 s probe: a chip that is wired but switched off in the settings must
     // not come back as present, or the header lights up again.
@@ -876,6 +878,24 @@ void appLoop() {
   if (show_bb_cap_pending) {
     show_bb_cap_pending = false;
     showBamBuddyCapPopup(bb_cap_measured_g, bb_cap_label_g);
+  }
+  // Before the drying reminder: Back to it is built in the same pass.
+  if (show_climate_pending) {
+    const ClimateScreenFrom from = (ClimateScreenFrom)show_climate_pending;
+    show_climate_pending = CLIMATE_FROM_NONE;
+    if (from == CLIMATE_FROM_DRYING && scr_drying_reminder) {
+      lv_obj_del(scr_drying_reminder);
+      scr_drying_reminder = nullptr;
+    }
+    showClimateScreen(from);
+  }
+  if (climate_back_pending) {
+    climate_back_pending = false;
+    climateScreenBack();
+  }
+  if (header_redraw_pending) {
+    header_redraw_pending = false;
+    updateHeaderStatus();
   }
   if (show_drying_reminder_pending) {
     show_drying_reminder_pending = false;
@@ -1858,7 +1878,11 @@ void appLoop() {
   // itself to a reading a minute and never waits on the chip: the command
   // goes out on one pass and the six bytes of the answer are fetched on a
   // later one, under a millisecond of bus time each.
-  climateSensorPoll();
+  // The header is laid out again only when the chip would show other numbers.
+  if (climateSensorPoll()) {
+    climateScreenRefresh();
+    if (headerClimateStale()) updateHeaderStatus();
+  }
 
   // What the device would tell its owner if it could talk. Paces itself, so it
   // is called unconditionally; the banner call below is a compare on every

@@ -7,6 +7,7 @@
 
 #include "app/app_state.h"
 #include "app_config.h"
+#include "app/deferred_actions.h"
 #include "hardware/climate_sensor.h"
 #include "hardware/i2c_scan.h"
 #include "services/climate_store.h"
@@ -397,7 +398,7 @@ static void routes(WebServer &srv) {
     i2cScanRefresh(I2C_EXT);
     logSDf("I2C_EXT rescan: %s", i2cScanLast());
     // A climate sensor that came or went since the last scan.
-    climateSensorPoll(true);
+    if (climateSensorPoll(true)) header_redraw_pending = true;
     srv.send(200, "application/json",
              String("{\"i2c\":\"") + jsonEsc(i2cScanLast()) + "\"}");
   });
