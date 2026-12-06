@@ -12,7 +12,9 @@
 #include "hardware/barcode_scanner.h"
 #include "services/f2b_api.h"
 #include "hardware/display_power.h"
+#include "hardware/climate_sensor.h"
 #include "hardware/i2c_scan.h"
+#include "services/climate_store.h"
 #include "hardware/nfc.h"
 #include "hardware/pins.h"
 #include "services/user_options.h"
@@ -213,6 +215,12 @@ void appSetup() {
     Serial.printf("ERROR! (bus: %s)\n", i2cScanLast());
     logSDf("NFC init FAILED (bus: %s)", i2cScanLast());
   }
+  // The room climate (upstream 3c72093, 9e8e59c): what RTC memory kept of the
+  // history, then the sensor the boot scan saw. After the reader, so nothing
+  // probes the bus between the serial number command and its answer; the
+  // loop collects that answer and measures once a minute from then on.
+  climateStoreBegin();
+  climateSensorPoll(true);
   // After the reader: the PN532 constructor leaves an input mode on its IRQ
   // placeholder pin, which is the scanner's default RX, and the UART has to
   // be the last to configure it.

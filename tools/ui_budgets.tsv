@@ -146,6 +146,7 @@ STR_DIAG_PN532_MUTE_BANNER	14	334	NEVER	src/ui/diag_banner.cpp:89 464 px label, 
 STR_DIAG_UNCAL_BANNER	14	334	NEVER	src/ui/diag_banner.cpp:89 464 px label, -24 icon, -106 widest STR_DIAG_TAP
 STR_DIAG_INVERTED_BANNER	14	334	NEVER	src/ui/diag_banner.cpp:89 464 px label, -24 icon, -106 widest STR_DIAG_TAP
 STR_DIAG_NOISY_BANNER	14	334	NEVER	src/ui/diag_banner.cpp:89 464 px label, -24 icon, -106 widest STR_DIAG_TAP
+STR_DIAG_ZERO_BANNER	14	334	NEVER	src/ui/diag_banner.cpp:89 464 px label, -24 icon, -106 widest STR_DIAG_TAP
 
 # --- found by the width sweep of 16/09/2026 ---------------------------------
 # Every warning of check() was followed to its real widget. These are the places
@@ -240,3 +241,5 @@ STR_TARE_ENTER_RANGE	12	168	WRAP:4	src/ui/tare_entry.cpp s_lbl_info, COL_W = 168
 STR_TARE_ENTER_OVER	12	168	WRAP:3	src/ui/tare_entry.cpp s_lbl_info, COL_W = 168
 STR_LBL_CAL_EDGE	16	289	NEVER	src/services/label_render.cpp calibration page, 40 mm label less frame and margins, one bold dot
 STR_AMS_MAIN_ASSIGN	16	190	NEVER	src/ui/main_screen.cpp zone 4 AMS button 254 px, -8 air, -56 for the window countdown
+STR_DRY_CLIMATE_SWITCH	16	210	NEVER	src/ui/drying_reminder_screen.cpp climateSwitch: 278 px button, 14 px pads, 30 px ON/OFF, 8 px gap
+STR_CLIMATE_SPAN_FMT	12	150	NEVER	src/ui/climate_screen.cpp span caption above the ranges, drawn from x 318 to the right edge

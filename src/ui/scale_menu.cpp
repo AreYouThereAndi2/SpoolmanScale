@@ -17,6 +17,7 @@
 #include "services/backend_api.h"
 #include "lang.h"
 #include "services/drying_config.h"
+#include "ui/climate_screen.h"
 #include "services/prefs_store.h"
 #include "services/tag_write.h"
 #include "services/user_options.h"
@@ -103,6 +104,8 @@ void buildScaleSubScreen() {
     strncpy(buf_s, mode_lbl[g_dry_mode < 3 ? g_dry_mode : 0], sizeof(buf_s)-1);
     buf_s[sizeof(buf_s)-1] = '\0';
     lv_obj_t *btn = makeListBtn(list, LV_SYMBOL_WARNING, buf_t, buf_s);
+    // The live room climate before the arrow, with a climate sensor.
+    climateTileValues(btn);
     lv_obj_add_event_cb(btn, [](lv_event_t *e){
       logSD("BTN: Scale-Sub -> Drying Reminder");
       show_drying_reminder_pending = true;

@@ -16,6 +16,7 @@
 !tools/**
 !test/
 !test/**
+!LICENSE
 # Python caches the tools leave behind.
 **/__pycache__/
 # A bench helper that stays on the machine it was written for.

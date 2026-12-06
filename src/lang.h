@@ -1722,6 +1722,52 @@ enum StringID {
   STR_LBL_L_NET,
   STR_LBL_L_EMPTY,
 
+  // Remembered WiFi networks: the connected one becomes the preferred one
+  STR_WIFI_PREFER,  // saved networks popup
+
+  // Second tag: a Bambu chip of another spool
+  STR_TAG2_OTHER_SPOOL,  // second tag card, a Bambu chip of another spool
+
+  // Self diagnosis: a stored zero that held a load
+  STR_DIAG_ZERO_BANNER,
+  STR_DIAG_ZERO_TITLE,
+  STR_DIAG_ZERO_TEXT,
+
+  // Room climate (SHT4x): header chip, climate screen, drying tile
+  STR_W_C_CLIMATE,
+  STR_W_R_HUMIDITY,
+  STR_W_CLIMATE_NOW,  // right end of the 24 h axis
+  STR_CLIMATE_SPAN_FMT,  // climate screen: "History 24 h", %s is the span
+  STR_CLIMATE_RH_RANGE_FMT,  // "46 to 58 %", two whole percent
+  STR_CLIMATE_T_RANGE_FMT,  // "20.6 to 22.3 °C", two temperatures and the unit
+  STR_CLIMATE_HELP,  // the ? on the climate screen
+
+  // Room climate on the web drying page: the last 24 hours and every kept day
+  STR_W_CLIMATE_24H,
+  STR_W_CLIMATE_ALL_DAYS,
+  STR_W_CLIMATE_DAYS_EMPTY,
+  STR_W_CLIMATE_KEY_MEAN,
+  STR_W_CLIMATE_KEY_RH,
+  STR_W_CLIMATE_KEY_T,
+  STR_W_CLIMATE_NOTE,
+  STR_W_CLIMATE_SO_FAR,
+  STR_W_CLIMATE_STATS_FMT,
+  STR_W_CLIMATE_SUM1_FMT,
+  STR_W_CLIMATE_SUM_FMT,
+  STR_W_CLIMATE_TIP_RH_FMT,
+  STR_W_CLIMATE_TIP_T_FMT,
+  STR_W_CLIMATE_TODAY,
+  STR_W_CLIMATE_TODAY_FMT,
+
+  // Room climate in the drying reminder
+  STR_DRY_CLIMATE_SWITCH,  // drying reminder: the switch beside the climate row
+  STR_W_DRY_CLIMATE_SWITCH,
+  STR_W_DRY_CLIMATE_NOTE,
+  STR_W_DRY_CLIMATE_RECENT_FMT,  // %d mean humidity, %.2f mean factor
+  STR_W_DRY_CLIMATE_NO_DAYS,
+  STR_DRY_HELP,  // the ? on the drying reminder
+  STR_DRY_HELP_CLIMATE,  // the same with a climate sensor
+
   STR_COUNT
 };
 

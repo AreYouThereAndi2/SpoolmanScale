@@ -37,6 +37,7 @@ Die Anleitung hat drei Teile:
 | Waage live (Rohwert, Streuung, Kalibrierung) und Nullpunkt nachführen | Weboberfläche → Waage | alle |
 | Alle Einstellungen sichern und wiederherstellen | Weboberfläche → Einstellungen → Sichern und wiederherstellen | alle |
 | Neue Spulen über filament_to_bambuddy, Etiketten im Handy-Layout | Adresse von filament_to_bambuddy eintragen | BamBuddy |
+| Raumklima mit SHT4x (optional): Tropfen in der Kopfzeile, Klima-Bildschirm, Verlauf, Trocknungserinnerung nach Luftfeuchte | automatisch, sobald der Sensor an I2C hängt ([Aufbau Stufe 6](werkbank/1-aufbau.md#stufe-6-klimasensor-sht4x-optional-ab-v01016), [Bedienung](werkbank/2-bedienung.md#raumklima-klimasensor-sht4x)) | alle |
 
 Alles bezieht sich auf den Drucker, der in der AMS-Ansicht gewählt ist (Chip „1/2 P1S“): der Power-Button, die Abfrage nach dem Druck und das Abschalten.
 

@@ -323,6 +323,30 @@ Der TYPONOS PM240 verbindet sich per **Bluetooth**, es gibt nichts zu verdrahten
 
 Steht filament_to_bambuddy in den Einstellungen, druckt die Waage das Etikett im Layout, das du am Handy angeordnet hast. Mehr dazu unter [Etikettendrucker TYPONOS PM240](2-bedienung.md#etikettendrucker-typonos-pm240).
 
+### Stufe 6: Klimasensor SHT4x (optional, ab v0.10.16)
+
+Ein SHT40, SHT41 oder SHT45 misst Temperatur und Luftfeuchte am Platz der Waage. Die Firmware erkennt ihn beim Start von selbst, es gibt nichts einzuschalten. Ohne ihn läuft alles wie bisher.
+
+| SHT4x | geht an |
+|---|---|
+| VCC / VIN | **3,3 V**: Ausgang (OUT) des 3,3-V-Reglers aus Stufe 1 |
+| GND | Pin 2 (schwarz) |
+| SDA | Pin 3 (gelb, GPIO 10), parallel zum PN532 |
+| SCL | Pin 4 (grün, GPIO 11), parallel zum PN532 |
+
+- Der Sensor hängt am selben Bus wie der PN532 (I2C_EXT). Die Waage fragt ihn einmal pro Minute ab, jeweils für weniger als eine Millisekunde, und wartet nie auf ihn. NFC und Waage merken davon nichts.
+- **Adresse 0x44** (SHT40-AD1B, z. B. Adafruit). Die Varianten mit 0x45 und 0x46 erkennt die Waage auch.
+- **Nicht an 5 V:** Der SHT4x verträgt höchstens 3,6 V. Ein Breakout mit eigenem Regler (VIN 3–5 V) läuft auch an 3,3 V.
+- Den Sensor **außerhalb des Gehäuses** oder an einem kurzen Kabel anbringen, weg von Display und ESP32: Deren Wärme lässt die Temperatur zu hoch und die Luftfeuchte zu niedrig erscheinen.
+
+**Prüfen:**
+
+- [ ] Weboberfläche → Status → **I2C**: dort steht `0x44 SHT4x` neben `0x24 PN532`.
+- [ ] Nach etwa einer Sekunde erscheint oben in der Kopfzeile ein Tropfen mit Luftfeuchte und Temperatur.
+- [ ] `http://<waage>/status.json` hat ein Objekt `climate` mit `"present":true`, `t` und `rh`.
+
+Steht der Sensor nicht in der I2C-Zeile: SDA und SCL vertauscht, keine 3,3 V am Sensor, oder ein Kabel ist zu lang. In der Weboberfläche unter Status kann der Bus neu abgesucht werden.
+
 ## Firmware installieren
 
 Die Firmware dieses Forks ist größer als 3 MB und braucht die 6-MB-Partitionstabelle. **Einmal per USB flashen**, danach kommen Updates über WLAN.

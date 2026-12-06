@@ -70,6 +70,28 @@ jobs:
         run: python3 test/test_wifi_known_rules.py
       - name: Test label layout size per roll
         run: python3 test/test_label_layout_rules.py
+      - name: Test BamBuddy live weight report
+        run: python3 test/test_bb_weight_report.py
+      - name: Test drying reminder material row
+        run: python3 test/test_drying_material.py
+      - name: Test second tag rules
+        run: python3 test/test_second_tag_rules.py
+      - name: Test always write asks before a maker's record
+        run: python3 test/test_tag_own_rules.py
+      - name: Test zero point watch
+        run: python3 test/test_zero_check.py
+      - name: Test SHT4x frames
+        run: python3 test/test_sht4x_rules.py
+      - name: Test climate smoothing and 24 hour history
+        run: python3 test/test_climate_rules.py
+      - name: Test climate day records
+        run: python3 test/test_climate_day_rules.py
+      - name: Test climate day ring on raw flash
+        run: python3 test/test_climate_ring.py
+      - name: Test climate running day checkpoint
+        run: python3 test/test_climate_checkpoint.py
+      - name: Test room climate in the drying reminder
+        run: python3 test/test_drying_climate_rules.py
 
   build:
     name: Build ${{ matrix.env }}

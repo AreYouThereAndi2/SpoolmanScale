@@ -147,11 +147,10 @@ BambuScanResult scanTag(uint8_t *uid, uint8_t uid_len) {
   Serial.printf("%d/48 blocks read\n", success_count);
   if (sd_verbose) logSDf("[verbose] NFC: %d/48 blocks read", success_count);
 
-  uint8_t block0[16];
-  if (nfcReadMifareBlock(0, block0)) {
-    memcpy(scan_buf.blocks[0], block0, 16);
-    scan_buf.block_ok[0] = true;
-  }
+  // No second read of block 0: it comes with sector 0 above, and read after
+  // the last sector it is outside the authenticated sector, so the tag NAKs.
+  // Measured upstream on the PN532 (28.11.2026): it failed every time and
+  // cost 4-17 ms per scan.
 
   parseTagData(scan_buf);
 

@@ -28,7 +28,7 @@
 #define BAMBU_CATALOG_STALL_MS    20000UL
 #define BAMBU_CATALOG_POLL_MS     10
 
-#define CAT_OFFSET        FLASH_LOG_BYTES
+#define CAT_OFFSET        DATA_BAMBU_CATALOG_OFFSET
 #define CAT_SECTOR        4096UL
 #define CAT_MAGIC         0x54414342UL   // "BCAT"
 #define CAT_VERSION       2      // 2: the ETag the copy was downloaded under

@@ -4,8 +4,12 @@
 #include <Arduino.h>
 #include <cstring>
 
+#include "app_config.h"
+#include "hardware/sd_logger.h"
+#include "services/diagnostics.h"
 #include "services/prefs_store.h"
 #include "services/user_options.h"
+#include "services/zero_check.h"
 
 
 void saveCalFactor(float factor) {
@@ -20,10 +24,27 @@ void saveBagWeight(float weight) {
   Serial.printf("bag_weight saved: %.1fg\n", weight);
 }
 
-void saveTareOffset(int32_t offset) {
+void saveTareOffsetFrom(int32_t offset, int32_t old_zero, const char *source) {
   zero_offset = offset;
   prefsPutInt("zero_offset", offset);
   Serial.printf("zero_offset saved: %d\n", offset);
+
+  // Before this line a zero that held a spool could not be traced: the boot
+  // only logs the value, never who set it and with how much on the pad.
+  const bool calibrated = cal_factor != CAL_FACTOR_DEFAULT;
+  float removed_g = 0.0f;
+  if (zeroShiftGrams(offset, old_zero, cal_factor, calibrated, &removed_g)) {
+    logSDf("Zero: set by %s, removed %+.0f g (raw %d, was %d)", source, removed_g,
+           (int)offset, (int)old_zero);
+  } else {
+    logSDf("Zero: set by %s, scale not calibrated (raw %d, was %d)", source,
+           (int)offset, (int)old_zero);
+  }
+  diagnosticsNoteZeroSaved();
+}
+
+void saveTareOffset(int32_t offset, const char *source) {
+  saveTareOffsetFrom(offset, zero_offset, source);
 }
 
 void resetScaleFilter() {

@@ -23,8 +23,11 @@
 #include "time_service.h"
 #include "user_options.h"
 #include "wifi_known.h"
+#include "wifi_known_rules.h"
+#include "wifi_manager.h"
 #include "web/web_access.h"
 #include "hardware/display.h"
+#include "hardware/sd_logger.h"
 
 
 void loadPrefs() {
@@ -157,6 +160,7 @@ void loadPrefs() {
   g_dry_man_yellow = (int)prefsGetInt("dry_man_y", 30);
   g_dry_man_red = (int)prefsGetInt("dry_man_r", 90);
   g_dry_mult_sealed = prefsGetFloat("dry_mult_s", 2.0f);
+  g_dry_climate = prefsGetBool(DRY_CLIMATE_KEY, false);
   char key[16];
   for (int i = 0; i < DRY_MAT_COUNT; i++) {
     snprintf(key, sizeof(key), "dry_y_%s", DRY_MAT_NAMES[i]);
@@ -183,6 +187,18 @@ void saveWifiCredentials(const char* ssid, const char* pass) {
   prefsPutString("wifi_pass", pass);
   wifiKnownSetPreferred(ssid, pass);
   Serial.printf("WiFi saved: SSID=%s\n", ssid);
+}
+
+bool preferConnectedNetwork(const char* ssid) {
+  char on[WIFI_KNOWN_SSID_BYTES];
+  wifiManagerCurrentSsid(on, sizeof(on));
+  const WifiKnownList& l = wifiKnownList();
+  if (!wifiCanPrefer(l, ssid, on, wifiPreferredSsid())) return false;
+  // A copy: saving moves the entry to the top of the list it points into.
+  const WifiKnownEntry e = l.e[wifiKnownFind(l, ssid)];
+  saveWifiCredentials(e.ssid, e.pass);
+  logSDf("WiFi: %s is now the preferred network, the link stays as it is", e.ssid);
+  return true;
 }
 
 void saveSpoolmanIP(const char* ip) {
