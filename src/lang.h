@@ -1725,6 +1725,9 @@ enum StringID {
   // Remembered WiFi networks: the connected one becomes the preferred one
   STR_WIFI_PREFER,  // saved networks popup
 
+  // Second tag: a Bambu chip of another spool
+  STR_TAG2_OTHER_SPOOL,  // second tag card, a Bambu chip of another spool
+
   STR_COUNT
 };
 

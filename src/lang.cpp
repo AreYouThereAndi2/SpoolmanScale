@@ -3814,6 +3814,11 @@ const char* const STRINGS[][3] = {
   { "Bevorzugen",
     "Make preferred",
     "Préférer" },  // STR_WIFI_PREFER
+
+  // Second tag: a Bambu chip of another spool
+  { "Dieser Bambu-Tag gehört zu einer anderen Spule und wird nicht verknüpft.",
+    "This Bambu tag belongs to another spool and is not linked.",
+    "Ce tag Bambu appartient à une autre bobine, il ne sera pas lié." },  // STR_TAG2_OTHER_SPOOL
 };
 
 StringID tagWriteResultString(uint8_t code) {
