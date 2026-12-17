@@ -248,7 +248,7 @@ void buildFactorScreen() {
         // that is there when the key is pressed.
         if (scale_ready && scaleHardwarePresent() &&
             scaleHardwareSampleRaw(CAL_SAMPLE_MS, &raw, &spread, &n)) {
-          saveTareOffset(raw);
+          saveTareOffset(raw, "calibration");
           scale_weight_g = 0.0f;
           resetScaleFilter();
           lv_label_set_text(lbl_factor_result, T(STR_TARE_OK));

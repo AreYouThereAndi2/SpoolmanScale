@@ -128,3 +128,14 @@ inline uint32_t wifiReturnNextGap(uint32_t gap, bool failed) {
   if (!failed) return WIFI_RETURN_FIRST_MS;
   return gap >= WIFI_RETURN_MAX_MS / 2 ? WIFI_RETURN_MAX_MS : gap * 2;
 }
+
+// Whether the user can make a network the preferred one where it stands, with
+// no new connection: the scale is on it (`on`), the list holds its password,
+// and it is not the preferred one already. On a fallback network this is how
+// the next boot starts there (upstream b870bfd).
+inline bool wifiCanPrefer(const WifiKnownList& l, const char* ssid, const char* on,
+                          const char* preferred) {
+  if (!ssid || !ssid[0] || !on || strcmp(ssid, on) != 0) return false;
+  if (preferred && strcmp(ssid, preferred) == 0) return false;
+  return wifiKnownFind(l, ssid) >= 0;
+}

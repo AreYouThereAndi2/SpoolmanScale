@@ -10,6 +10,7 @@
 #include "hardware/display_power.h"
 #include "hardware/sd_logger.h"
 #include "ui/ams_view.h"
+#include "ui/climate_screen.h"
 #include "ui/ble_devices_screen.h"
 #include "ui/bluetooth_screen.h"
 #include "ui/confirm_popup.h"
@@ -49,6 +50,9 @@ void hideAllOverlays() {
     logSDf("[verbose] hideAllOverlays: %d visible, more_info=%s",
       visible_count, scr_more_info ? "yes(will delete)" : "no");
   }
+
+  // Built on demand and never only hidden, like the more-info screen.
+  closeClimateScreen();
 
   if (scr_more_info) {
     if (sd_verbose) logSD("[verbose] hideAllOverlays: deleting scr_more_info");
@@ -133,6 +137,7 @@ void deleteOtaScreens() {
 // carries a pointer the loop can still write goes through a close helper that
 // drops the pointer with the screen.
 static void deleteSecondaryScreens() {
+  closeClimateScreen();
   closeWifiInfoScreen();
   closeConnectionScreen();
   closeWifiMenuScreen();

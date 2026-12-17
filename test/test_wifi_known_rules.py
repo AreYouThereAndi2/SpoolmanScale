@@ -90,6 +90,17 @@ int main() {
   assert(gap == WIFI_RETURN_MAX_MS);
   assert(wifiReturnNextGap(gap, false) == WIFI_RETURN_FIRST_MS);
 
+  // Only the network the scale is on can become the preferred one without a
+  // new connection, and only when it is known and not preferred already.
+  assert(wifiCanPrefer(k, "Shop", "Shop", "Home"));
+  assert(!wifiCanPrefer(k, "Home", "Home", "Home"));
+  assert(!wifiCanPrefer(k, "Guest", "Shop", "Home"));
+  assert(!wifiCanPrefer(k, "Cafe", "Cafe", "Home"));
+  assert(!wifiCanPrefer(k, "Shop", "", "Home"));
+  assert(!wifiCanPrefer(k, "", "", "Home"));
+  assert(!wifiCanPrefer(k, nullptr, "Shop", "Home"));
+  assert(wifiCanPrefer(k, "Shop", "Shop", nullptr));
+
   return 0;
 }
 """

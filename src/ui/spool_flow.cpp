@@ -17,6 +17,7 @@
 #include "services/user_options.h"
 #include "services/backend_api.h"
 #include "ui/spool_flow_internal.h"
+#include "services/tag_own_rules.h"
 #include "services/tag_write.h"
 #include "ui/confirm_popup.h"
 #include "ui/info_popup.h"
@@ -341,6 +342,19 @@ void deleteSpoolFlowOverlays() {
   releaseScreen(&scr_copy_confirm);
 }
 
+// Whether "always write" asks all the same for the tag on the reader
+// (services/tag_own_rules.h). The cache describes the tag the main poll read
+// last; it counts only when it is this very tag.
+#define TAG_UID_STR_MIN_NTAG 15   // a 7 byte UID, as tagIsWritableNtag() tells it
+static bool alwaysWriteAsks() {
+  const TagInfo* ti = tagCachedInfo();
+  const bool has_uid = tag_present && g_tag.uid_str[0];
+  const bool is_ntag = strlen(g_tag.uid_str) >= TAG_UID_STR_MIN_NTAG;
+  const bool this_tag = strcmp(tagCachedUid(), g_tag.uid_str) == 0;
+  return tagAlwaysWriteAsks(has_uid, is_ntag, this_tag, ti ? ti->fmt : "", ti ? ti->sku : "",
+                            ti ? ti->spool_id : 0);
+}
+
 void handleSpoolFlowDeferredActions() {
   // A link list on its way from the backend worker.
   linkFetchTick();
@@ -499,8 +513,16 @@ void handleSpoolFlowDeferredActions() {
     // "Always" skips the question, not the answer: the write is parked the same
     // way and its result still appears, because a tag that silently failed to
     // take the record would be the worst of both.
-    if (g_tagwrite_mode == TAGWRITE_ALWAYS) startTagWriteNoAsk(id);
-    else                                    showTagWriteAskPopup(id);
+    if (g_tagwrite_mode != TAGWRITE_ALWAYS) showTagWriteAskPopup(id);
+    // "Always" is about the scale's own records: a maker's (ACE, eSun's
+    // OpenSpool), one that cannot be read, one not read yet, or a tag whose
+    // UID is gone is asked about; the question says the old content is lost
+    // (upstream 21beab8, 16d19c3).
+    else if (alwaysWriteAsks()) {
+      logSD("Tag: holds a record the scale did not write, asked despite \"always\"");
+      showTagWriteAskPopup(id);
+    }
+    else                                    startTagWriteNoAsk(id);
   }
   // Behind the tag write on purpose, and behind whatever it started. The
   // record goes onto the tag that is still lying on the reader, so asking for

@@ -80,6 +80,9 @@
 #include "services/backend.h"
 #include "services/breadcrumb.h"
 #include "services/diagnostics.h"
+#include "hardware/climate_sensor.h"
+#include "ui/climate_screen.h"
+#include "ui/header_climate.h"
 #include "hardware/i2c_scan.h"
 #include "ui/diag_banner.h"
 #include "ui/ams_assign_popup.h"
@@ -819,6 +822,7 @@ void appLoop() {
     i2c_rescan_pending = false;
     i2cScanRefresh(I2C_EXT);
     logSDf("I2C_EXT rescan (diagnosis): %s", i2cScanLast());
+    if (climateSensorPoll(true)) header_redraw_pending = true;
     // The second writer of scl_ok, and it has to ask the same question as the
     // 5 s probe: a chip that is wired but switched off in the settings must
     // not come back as present, or the header lights up again.
@@ -839,8 +843,9 @@ void appLoop() {
   // exactly what must not happen inside its own callback.
   if (cal_reset_pending) {
     cal_reset_pending = false;
+    // Zero first, while the old factor can still say in grams what it took.
+    saveTareOffset(0, "calibration reset");
     saveCalFactor(CAL_FACTOR_DEFAULT);
-    saveTareOffset(0);
     resetScaleFilter();
     scale_weight_g = 0.0f;
     logSD("Calibration reset to defaults");
@@ -873,6 +878,24 @@ void appLoop() {
   if (show_bb_cap_pending) {
     show_bb_cap_pending = false;
     showBamBuddyCapPopup(bb_cap_measured_g, bb_cap_label_g);
+  }
+  // Before the drying reminder: Back to it is built in the same pass.
+  if (show_climate_pending) {
+    const ClimateScreenFrom from = (ClimateScreenFrom)show_climate_pending;
+    show_climate_pending = CLIMATE_FROM_NONE;
+    if (from == CLIMATE_FROM_DRYING && scr_drying_reminder) {
+      lv_obj_del(scr_drying_reminder);
+      scr_drying_reminder = nullptr;
+    }
+    showClimateScreen(from);
+  }
+  if (climate_back_pending) {
+    climate_back_pending = false;
+    climateScreenBack();
+  }
+  if (header_redraw_pending) {
+    header_redraw_pending = false;
+    updateHeaderStatus();
   }
   if (show_drying_reminder_pending) {
     show_drying_reminder_pending = false;
@@ -1851,6 +1874,16 @@ void appLoop() {
     }
   }
 
+  // The climate sensor shares I2C_EXT with the reader and the ADC. It paces
+  // itself to a reading a minute and never waits on the chip: the command
+  // goes out on one pass and the six bytes of the answer are fetched on a
+  // later one, under a millisecond of bus time each.
+  // The header is laid out again only when the chip would show other numbers.
+  if (climateSensorPoll()) {
+    climateScreenRefresh();
+    if (headerClimateStale()) updateHeaderStatus();
+  }
+
   // What the device would tell its owner if it could talk. Paces itself, so it
   // is called unconditionally; the banner call below is a compare on every
   // pass where the finding has not changed.
@@ -2332,8 +2365,10 @@ void appLoop() {
           // user's scale (06.12.2026, v0.10.14) no tag was seen at all after
           // boot, every restart included. SAMConfig again on every check;
           // it is one short command (upstream 10f5644).
+          // A chip that answers the ping but refuses SAMConfig gets the full
+          // re-init below, like one that does not answer at all.
           static bool refresh_logged = false;
-          const bool alive = nfcHardwarePing();
+          bool alive = nfcHardwarePing();
           if (alive) {
             const bool refreshed = nfcHardwareRefresh();
             if (!refresh_logged || !refreshed) {
@@ -2341,6 +2376,7 @@ void appLoop() {
                      refreshed ? "re-sent" : "FAILED", nfc_stat_scans, nfc_stat_misses);
               refresh_logged = true;
             }
+            alive = refreshed;
           }
           if (!alive) {
             uint32_t ver = 0;

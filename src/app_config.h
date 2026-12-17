@@ -1,6 +1,6 @@
 #pragma once
 
-#define FW_VERSION  "v0.10.15"
+#define FW_VERSION  "v0.10.16"
 #define DONATION_URL "ko-fi.com/formfollowsfunction"
 
 // Backlight PWM duty on GPIO45, 8 bit, straight through to LovyanGFX. Not a
@@ -68,6 +68,10 @@
 // meant nothing to anyone reading a bus scan.
 #define I2C_ADDR_PN532      0x24
 #define I2C_ADDR_NAU7802    0x2A
+// An SHT4x climate sensor (upstream 3c72093). Sensirion ships the same chip at
+// three addresses (AD1B, BD1B, CD1B); Adafruit uses 0x44, other boards need not.
+#define I2C_ADDR_SHT4X_FIRST 0x44
+#define I2C_ADDR_SHT4X_LAST  0x46
 
 // What a calibration is allowed to produce. A failed I2C read comes back as
 // all ones through Adafruit_BusIO, so an absent ADC delivers a sample of -1

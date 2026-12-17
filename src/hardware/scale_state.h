@@ -4,7 +4,14 @@
 
 void saveCalFactor(float factor);
 void saveBagWeight(float weight);
-void saveTareOffset(int32_t offset);
+// Every new zero writes one log line with `source` (plain ASCII, e.g. "TARE
+// button") and the grams it takes away, so a zero that holds a spool can be
+// traced to the moment it was set (upstream c71ae4a).
+void saveTareOffset(int32_t offset, const char *source);
+// The same with the zero it replaces named by the caller: auto-zero moves
+// zero_offset in RAM first and stores it later, so by then the stored value,
+// not the one in RAM, is what the new one replaces.
+void saveTareOffsetFrom(int32_t offset, int32_t old_zero, const char *source);
 void resetScaleFilter();
 
 // The one writer of "this device has a load cell". Both switches - the row in

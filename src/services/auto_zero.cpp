@@ -42,7 +42,7 @@ void autoZeroNote(float weight_g, float spread_g, bool full, bool tag_on_reader)
   // A pending correction reaches the flash even after tracking was switched
   // off or the pad got loaded: it is the zero the scale is using.
   if (s_unsaved && now - s_saved_ms >= AZ_SAVE_EVERY_MS) {
-    saveTareOffset(zero_offset);
+    saveTareOffsetFrom(zero_offset, s_saved_offset, "auto-zero");
     s_saved_ms = now;
     s_saved_offset = zero_offset;
     s_unsaved = false;

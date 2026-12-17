@@ -6,6 +6,9 @@
 
 #include "services/prefs_store.h"
 
+// Records and sectors are addressed from the partition's first byte.
+static_assert(DATA_LOG_OFFSET == 0, "the log ring starts the data partition");
+
 // ---- layout ---------------------------------------------------------
 //
 // A record is 128 bytes and 32 of them fill a 4 kB sector exactly. That is

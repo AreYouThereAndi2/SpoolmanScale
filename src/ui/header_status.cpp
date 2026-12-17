@@ -8,6 +8,7 @@
 #include <lvgl.h>
 
 #include "services/device_name.h"
+#include "ui/header_climate.h"
 #include "services/mdns_service.h"
 #include "services/user_options.h"
 #include "ui/main_screen_helpers.h"
@@ -30,19 +31,26 @@ static lv_color_t wifiColor() {
 // is why this runs after every text change rather than once at build time.
 #define HDR_CHIP_MARGIN  8
 #define HDR_CHIP_GAP    10
+// Closest the leftmost chip may come to the name and version on the left.
+#define HDR_TITLE_GAP    8
 
-void layoutHeaderChips() {
-  if (!lbl_hdr_sm) return;
-  // A label sized to its content only knows its new width after a layout pass,
-  // and lv_obj_align_to() reads that width. Without this the chips would be
-  // placed from the previous text.
-  lv_obj_update_layout(lv_obj_get_parent(lbl_hdr_sm));
+static lv_obj_t *s_hdr_title = nullptr;
+void headerSetTitleLabel(lv_obj_t *lbl) { s_hdr_title = lbl; }
 
+static bool reachesTitle(lv_obj_t *leftmost) {
+  if (!s_hdr_title || !leftmost) return false;
+  return lv_obj_get_x(leftmost) < lv_obj_get_x(s_hdr_title) + lv_obj_get_width(s_hdr_title) + HDR_TITLE_GAP;
+}
+
+// Right to left from the backend badge; returns the leftmost chip placed.
+static lv_obj_t *packHeaderChips() {
   lv_obj_align(lbl_hdr_sm, LV_ALIGN_RIGHT_MID, -HDR_CHIP_MARGIN, 0);
   lv_obj_t *prev = lbl_hdr_sm;
   // AMS first, so it lands directly left of the backend badge: it belongs to
-  // the backend, and the two read as a pair.
-  lv_obj_t *chain[] = { btn_hdr_ams, lbl_hdr_scl, btn_hdr_nfc, lbl_hdr_wifi, lbl_hdr_bt, lbl_hdr_sd };
+  // the backend, and the two read as a pair. The climate chip last, so it
+  // sits leftmost and is the first to give way.
+  lv_obj_t *chain[] = { btn_hdr_ams, lbl_hdr_scl, btn_hdr_nfc, lbl_hdr_wifi, lbl_hdr_bt, lbl_hdr_sd,
+                        headerClimateChip() };
   for (unsigned i = 0; i < sizeof(chain) / sizeof(chain[0]); i++) {
     // Hidden counts as absent. lv_obj_align_to() reads nothing but the
     // reference object's geometry - the hidden flag never reaches it - so a
@@ -52,6 +60,24 @@ void layoutHeaderChips() {
     if (!chain[i] || lv_obj_has_flag(chain[i], LV_OBJ_FLAG_HIDDEN)) continue;
     lv_obj_align_to(chain[i], prev, LV_ALIGN_OUT_LEFT_MID, -HDR_CHIP_GAP, 0);
     prev = chain[i];
+  }
+  return prev;
+}
+
+void layoutHeaderChips() {
+  if (!lbl_hdr_sm) return;
+  // A label sized to its content only knows its new width after a layout pass,
+  // and lv_obj_align_to() reads that width. Without this the chips would be
+  // placed from the previous text.
+  lv_obj_update_layout(lv_obj_get_parent(lbl_hdr_sm));
+
+  lv_obj_t *leftmost = packHeaderChips();
+  // On the name and version: the climate chip gives way, temperature first,
+  // then the whole chip (upstream 86ac3c1). Nothing else in the row is
+  // optional.
+  while (reachesTitle(leftmost) && headerClimateShrink()) {
+    lv_obj_update_layout(lv_obj_get_parent(lbl_hdr_sm));
+    leftmost = packHeaderChips();
   }
 
   // The address follows the scan counter for the same reason: that counter
@@ -64,6 +90,9 @@ void updateHeaderStatus() {
   if (!lbl_hdr_wifi) return;
 
   lv_obj_set_style_text_color(lbl_hdr_wifi, wifiColor(), 0);
+
+  // The room climate chip, built with the first reading of a sensor.
+  if (lbl_hdr_sm) headerClimateUpdate(lv_obj_get_parent(lbl_hdr_sm));
 
   // Bluetooth follows the master switch: shown while BLE may be used, gone
   // otherwise. The chip chain leaves no hole for a hidden one.
