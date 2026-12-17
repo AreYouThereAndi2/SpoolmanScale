@@ -9,6 +9,8 @@
 #include <uri/UriBraces.h>
 
 #include "assets_gz.h"
+#include "auth.h"
+#include "auth_util.h"
 #include "bridge.h"
 #include "jobs.h"
 #include "keys.h"
@@ -112,6 +114,7 @@ static void sendJson(int code, const JsonDocument& doc) {
 
 // field: which input was wrong (media profiles), nullptr for none.
 static void sendError(int code, const char* error, const char* field = nullptr) {
+  if (code == 429) server.sendHeader("Retry-After", String(authRetryAfter() ? authRetryAfter() : 1));
   JsonDocument doc;
   doc["ok"] = false;
   doc["error"] = error;
@@ -127,12 +130,37 @@ static void sendOk() {
 
 // ---------------------------------------------------------------- auth
 
+static String clientIp() {
+  return server.client().remoteIP().toString();
+}
+
+// 0 when the request may do what scope needs: an API key with the scope, or
+// (when one is set) the admin password as "Authorization: Basic", which
+// counts as admin. No password and no key: open. 401, 403 or 429 (wrong
+// passwords locked out) otherwise.
 static int authCode(uint8_t scope) {
-  return keysCheck(server.header("X-Api-Key"), scope);
+  const bool pw = authHasPassword();
+  if (!pw && keysCount() == 0) return 0;
+  const String key = server.header("X-Api-Key");
+  int c = 401;
+  if (!key.isEmpty()) {
+    c = keysCheck(key, scope);
+    if (c == 0) return 0;
+  }
+  if (pw) {
+    const String basic = server.header("Authorization");
+    if (!basic.isEmpty()) {
+      const int b = authCheckBasic(basic, clientIp());
+      if (b == 0) return 0;
+      // A key that was right but lacks the scope says more than a lockout.
+      if (c != 403) c = b;
+    }
+  }
+  return c;
 }
 
 static const char* authError(int code) {
-  return code == 401 ? "api key" : "scope";
+  return code == 401 ? "api key" : code == 429 ? "too many attempts" : "scope";
 }
 
 static bool require(uint8_t scope) {
@@ -214,7 +242,8 @@ static void handleStatus() {
   doc["keys"] = keysCount();
   // Beyond the spec, for the page: what it shows and fills in.
   doc["hostname"] = cfg.hostname;
-  doc["auth"] = keysCount() > 0;
+  doc["auth"] = keysCount() > 0 || authHasPassword();
+  doc["password"] = authHasPassword();
   doc["uptime"] = millis() / 1000;
   JsonObject w = doc["wifi"].to<JsonObject>();
   w["ssid"] = netSsid();
@@ -687,6 +716,57 @@ static void handleKeysDelete() {
   else sendOk();
 }
 
+// ---------------------------------------------------------------- password
+
+// {"password": "new"} sets or changes it, {"password": null} removes it.
+// With a password set, "current" (the password now) or an admin key is
+// needed as well: a browser that is merely signed in does not suffice.
+static void handlePassword() {
+  if (!require(SCOPE_ADMIN)) return;
+  JsonDocument doc;
+  if (!parseBody(doc)) return;
+  bool present = false;
+  for (JsonPairConst kv : doc.as<JsonObjectConst>())
+    if (!strcmp(kv.key().c_str(), "password")) present = true;
+  JsonVariantConst v = doc["password"];
+  if (!present || (!v.isNull() && !v.is<const char*>())) {
+    sendError(400, "password");
+    return;
+  }
+  if (authHasPassword() && keysCheck(server.header("X-Api-Key"), SCOPE_ADMIN) != 0) {
+    const int c = authCheckPassword(doc["current"] | "", clientIp());
+    if (c) {
+      // 403, not 401: the request itself was signed in, the proof is missing.
+      sendError(c == 429 ? 429 : 403, c == 429 ? "too many attempts" : "current password");
+      return;
+    }
+  }
+  if (v.isNull()) {
+    if (authHasPassword()) {
+      // Without the password, only an admin key could still manage the keys.
+      if (keysCount() > 0 && keysAdminCount() == 0) {
+        sendError(409, "no admin key");
+        return;
+      }
+      authClearPassword();
+    }
+  } else {
+    const char* pw = v.as<const char*>();
+    if (!passwordValid(pw)) {
+      sendError(400, "password");
+      return;
+    }
+    if (!authSetPassword(pw)) {
+      sendError(507, "storage full");
+      return;
+    }
+  }
+  JsonDocument out;
+  out["ok"] = true;
+  out["password"] = authHasPassword();
+  sendJson(200, out);
+}
+
 // ---------------------------------------------------------------- printer
 
 static void handleScan() {
@@ -912,7 +992,7 @@ static void handleNotFound() {
     // (Private Network Access); the extra header says yes to that.
     cors();
     server.sendHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-    server.sendHeader("Access-Control-Allow-Headers", "Content-Type, X-Api-Key, X-Width, X-Height");
+    server.sendHeader("Access-Control-Allow-Headers", "Content-Type, X-Api-Key, Authorization, X-Width, X-Height");
     server.sendHeader("Access-Control-Max-Age", "600");
     if (server.header("Access-Control-Request-Private-Network") == "true") {
       server.sendHeader("Access-Control-Allow-Private-Network", "true");
@@ -939,6 +1019,24 @@ static void handleNotFound() {
 }
 
 static void handleRoot() {
+  // With a password the page asks for it through the browser's own prompt
+  // (its password manager can keep it). Without one, the page is open and
+  // asks for an admin key itself once keys exist, as before 0.2.8.
+  if (authHasPassword()) {
+    const int c = authCode(SCOPE_ADMIN);
+    if (c) {
+      const uint32_t wait = c == 429 ? authRetryAfter() : 0;
+      server.sendHeader("WWW-Authenticate", "Basic realm=\"Druckbruecke\", charset=\"UTF-8\"");
+      server.sendHeader("Cache-Control", "no-store");
+      String body = F("<!doctype html><meta charset=utf-8><title>Druckbr&uuml;cke</title><p>");
+      if (wait) body += "Zu viele falsche Passw&ouml;rter. Bitte " + String(wait) + " s warten und die Seite neu laden.";
+      else body += F("Anmeldung n&ouml;tig: Benutzer <b>admin</b> und das Passwort der Druckbr&uuml;cke.");
+      body += F("<p>Passwort vergessen? Die BOOT-Taste der Druckbr&uuml;cke 10 s gedr&uuml;ckt halten: "
+                "Passwort und API-Schl&uuml;ssel werden gel&ouml;scht, alles andere bleibt.");
+      server.send(401, "text/html; charset=utf-8", body);
+      return;
+    }
+  }
   beginBody(200, "text/html; charset=utf-8", sizeof(WEB_PAGE_GZ), true);
   sendRaw(WEB_PAGE_GZ, sizeof(WEB_PAGE_GZ));
 }
@@ -953,7 +1051,7 @@ static void handleApiPage() {
 }
 
 void webBegin() {
-  static const char* headers[] = { "X-Api-Key", "Access-Control-Request-Private-Network", "X-Width", "X-Height" };
+  static const char* headers[] = { "X-Api-Key", "Authorization", "Access-Control-Request-Private-Network", "X-Width", "X-Height" };
   server.collectHeaders(headers, sizeof(headers) / sizeof(headers[0]));
   server.on("/", HTTP_GET, handleRoot);
   server.on("/favicon.ico", HTTP_GET, []() { server.send(204); });
@@ -972,6 +1070,7 @@ void webBegin() {
   server.on(UriBraces("/api/media/{}"), HTTP_GET, handleMediaGet);
   server.on(UriBraces("/api/media/{}"), HTTP_PUT, handleMediaUpdate);
   server.on(UriBraces("/api/media/{}"), HTTP_DELETE, handleMediaDelete);
+  server.on("/api/password", HTTP_POST, handlePassword);
   server.on("/api/keys", HTTP_GET, handleKeysList);
   server.on("/api/keys", HTTP_POST, handleKeysCreate);
   server.on(UriBraces("/api/keys/{}"), HTTP_PUT, handleKeysUpdate);

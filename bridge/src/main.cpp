@@ -3,7 +3,9 @@
 
 #include <Arduino.h>
 
+#include "auth.h"
 #include "bridge.h"
+#include "button.h"
 #include "keys.h"
 #include "media.h"
 #include "net.h"
@@ -23,6 +25,8 @@ void setup() {
   logLine("%s %s, reset reason %d", BRIDGE_NAME, BRIDGE_VERSION, (int)esp_reset_reason());
   configLoad();
   keysBegin();
+  authBegin();
+  buttonBegin();
   mediaBegin();
   scratchBegin();
   logLine("Printer: %s, hostname %s", cfg.printerAddr.isEmpty() ? "none" : cfg.printerAddr.c_str(),
@@ -41,6 +45,7 @@ void loop() {
   webLoop();
   printerLoop();
   keysLoop();
+  buttonLoop();
   if (millis() - s_heapLog > HEAP_LOG_MS) {
     s_heapLog = millis();
     logLine("Heap: %u free, %u min, %u largest block", (unsigned)heapFree(),
