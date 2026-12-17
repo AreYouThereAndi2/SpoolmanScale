@@ -102,12 +102,24 @@ code{font-size:13px}
 <button id="b_wsave">Verbinden</button>
 <div class="msg" id="m_wifi"></div></section>
 
+<section><h2>Passwort</h2>
+<p class="mut" id="p_hint"></p>
+<input type="text" id="p_user" value="admin" autocomplete="username" hidden>
+<div id="p_curw" hidden><label for="p_cur">Aktuelles Passwort</label><input id="p_cur" type="password" autocomplete="current-password"></div>
+<div class="grid">
+<div><label for="p_new">Neues Passwort (mind. 8 Zeichen)</label><input id="p_new" type="password" autocomplete="new-password"></div>
+<div><label for="p_rep">Noch einmal</label><input id="p_rep" type="password" autocomplete="new-password"></div>
+</div>
+<button id="p_save">Passwort speichern</button><button id="p_del" class="sec" hidden>Passwort entfernen</button>
+<div class="msg" id="m_p"></div></section>
+
 <section><h2>API-Schlüssel</h2>
 <p class="mut" id="k_hint"></p>
 <ul class="list rows" id="k_list"></ul>
 <div class="grid">
 <div><label for="k_name">Name</label><input id="k_name" maxlength="32" placeholder="z. B. Waage"></div>
 <div><label for="k_scope">Darf</label><select id="k_scope"><option value="print">drucken (print)</option><option value="admin">alles (admin)</option></select></div>
+<div style="grid-column:1/3"><label for="k_own">Eigener Schlüssel (leer = zufällig; 12–64 Zeichen, keine Leerzeichen)</label><input id="k_own" maxlength="64" autocomplete="off" spellcheck="false"></div>
 </div>
 <button id="k_add">Schlüssel anlegen</button>
 <div id="k_new" hidden><p class="mut">Neuer Schlüssel – nur jetzt sichtbar, bitte gleich kopieren:</p><div class="secret" id="k_secret"></div><button id="k_copy" class="sec">Kopieren</button></div>
@@ -128,18 +140,21 @@ code{font-size:13px}
 <script>
 const $=id=>document.getElementById(id);
 let key='';try{key=localStorage.getItem('bridgeKey')||''}catch(e){}
-let filled=false,media=[],loaded='',editId=null,keysOn=false;
+let filled=false,media=[],loaded='',editId=null,keysOn=false,pwOn=false;
 function setKey(k){key=k;try{localStorage.setItem('bridgeKey',k)}catch(e){}}
 function msg(id,t,ok){const m=$(id);m.textContent=t;m.className='msg '+(ok===true?'ok':ok===false?'bad':'')}
 async function api(path,opt,retry){
  opt=opt||{};opt.headers=opt.headers||{};if(key)opt.headers['X-Api-Key']=key;
  const r=await fetch(path,opt);
- if((r.status===401||r.status===403)&&!retry){const k=prompt(r.status===403?'Dafür braucht es einen Admin-Schlüssel:':'API-Schlüssel (Admin) der Druckbrücke:');if(k){setKey(k.trim());return api(path,opt,true)}}
+ // With a password the browser signs in itself (Basic); a 401 means it has
+ // the old one, and only a reload brings its prompt back.
+ if(pwOn&&r.status===401&&!retry){if(confirm('Die Anmeldung gilt nicht mehr (Passwort geändert?). Seite neu laden?'))location.reload()}
+ else if(!pwOn&&(r.status===401||r.status===403)&&!retry){const k=prompt(r.status===403?'Dafür braucht es einen Admin-Schlüssel:':'API-Schlüssel (Admin) der Druckbrücke:');if(k){setKey(k.trim());return api(path,opt,true)}}
  let j={};try{j=await r.json()}catch(e){j={ok:false,error:'HTTP '+r.status}}
  j.status=r.status;return j;
 }
 function jpost(path,body,method){return api(path,{method:method||'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
-const ERR={'busy':'Gerade belegt (anderer Auftrag oder Suche).','no printer':'Kein Drucker gewählt.','connect failed':'Drucker nicht erreichbar. Eingeschaltet? In Reichweite? PIN richtig?','write failed':'Übertragung abgebrochen.','api key':'API-Schlüssel falsch.','scope':'Der Schlüssel darf das nicht (Admin nötig).','media mismatch':'Diese Rolle ist nicht eingelegt.','does not fit':'Passt nicht auf das Etikett.','too many':'Zu viele Einträge.','last admin key':'Der letzte Admin-Schlüssel kann nicht weg, solange es andere gibt.','admin key first':'Der erste Schlüssel muss ein Admin-Schlüssel sein.','exists':'Diese Kennung gibt es schon.','read-only':'Bei eingebauten Rollen sind Name und Größe fest.','not a label roll':'Einmessen geht nur bei Etiketten.'};
+const ERR={'busy':'Gerade belegt (anderer Auftrag oder Suche).','no printer':'Kein Drucker gewählt.','connect failed':'Drucker nicht erreichbar. Eingeschaltet? In Reichweite? PIN richtig?','write failed':'Übertragung abgebrochen.','api key':'API-Schlüssel falsch.','scope':'Der Schlüssel darf das nicht (Admin nötig).','media mismatch':'Diese Rolle ist nicht eingelegt.','does not fit':'Passt nicht auf das Etikett.','too many':'Zu viele Einträge.','last admin key':'Der letzte Admin-Schlüssel kann nicht weg, solange es andere gibt.','admin key first':'Der erste Schlüssel muss ein Admin-Schlüssel sein.','exists':'Diese Kennung gibt es schon.','read-only':'Bei eingebauten Rollen sind Name und Größe fest.','not a label roll':'Einmessen geht nur bei Etiketten.','password':'Passwort: 8 bis 64 Zeichen, keine Steuerzeichen.','current password':'Das aktuelle Passwort stimmt nicht.','too many attempts':'Zu viele Fehlversuche – bitte ein paar Sekunden warten.','no admin key':'Ohne Passwort bliebe kein Admin-Schlüssel. Erst einen Admin-Schlüssel anlegen.','key':'Eigener Schlüssel: 12 bis 64 Zeichen, nur A–Z, a–z, 0–9 und Satzzeichen, keine Leerzeichen oder Umlaute.','key exists':'Diesen Schlüssel gibt es schon.'};
 function err(j){let t=ERR[j.error]||j.error||'Fehler';if(j.field)t+=' ('+j.field+')';return t}
 function ago(s,up){const d=up-s;return d<60?'vor '+d+' s':d<3600?'vor '+Math.round(d/60)+' min':'vor '+Math.round(d/3600)+' h'}
 function mm(v){return v===null||v===undefined?'':String(v).replace('.',',')}
@@ -159,8 +174,10 @@ async function status(){
  const w=j.wifi;
  $('s_wifi').textContent=(w.ssid?w.ssid+', '+w.ip+' ('+w.rssi+' dBm), '+j.hostname+'.local':'nicht verbunden')+(w.ap?' | Einrichtungs-WLAN '+w.ap_name+' aktiv':'');
  $('s_fw').textContent=j.name+' '+j.version+' · Speicher frei '+Math.round(j.heap/1024)+' kB';
- keysOn=j.keys>0;
- $('k_hint').textContent=keysOn?'':'Noch kein Schlüssel: Jeder im WLAN kann drucken und alles einstellen. Den ersten Schlüssel als Admin anlegen; dieser Browser merkt ihn sich.';
+ keysOn=j.keys>0;pwOn=!!j.password;
+ $('k_hint').textContent=keysOn?'':pwOn?'Noch kein Schlüssel: Drucken geht nur mit Passwort. Waage und filament_to_bambuddy brauchen einen Schlüssel mit dem Recht „drucken“.':'Noch kein Schlüssel: Jeder im WLAN kann drucken und alles einstellen. Am besten oben ein Passwort festlegen.';
+ $('p_hint').textContent=pwOn?'Diese Seite und alle Einstellungen sind mit einem Passwort geschützt; der Browser fragt beim Öffnen danach (Benutzer admin). Zum Ändern oder Entfernen das aktuelle Passwort eingeben.':keysOn?'Noch kein Passwort: Diese Seite benutzt den in diesem Browser gespeicherten Admin-Schlüssel. Tipp: Ein Passwort festlegen – dann fragt der Browser danach und kann es sich merken.':'Noch kein Passwort: Jeder im WLAN kann alles einstellen. Mit Passwort fragt der Browser beim Öffnen dieser Seite danach (Benutzer admin).';
+ $('p_curw').hidden=!pwOn;$('p_del').hidden=!pwOn;
  if(md.loaded!==loaded&&media.length)loadMedia();
  if(!filled){filled=true;$('i_host').value=j.hostname;
   if(p.address){$('i_addr').value=p.address;$('i_name').value=p.name}
@@ -250,17 +267,23 @@ function when(t){return t?new Date(t).toLocaleString('de-DE'):'–'}
 async function loadKeys(){const j=await api('/api/keys');const ul=$('k_list');ul.innerHTML='';if(!j.ok){msg('m_k',err(j),false);return}
  for(const k of j.keys){const li=document.createElement('li');const t=document.createElement('span');
   t.textContent=k.name+' – '+(k.scopes.includes('admin')?'Admin':'Drucken')+' · angelegt '+when(k.created)+' · zuletzt '+when(k.last_used);li.appendChild(t);
+  const d=document.createElement('span');
+  const v=document.createElement('button');v.className='sec sm';v.textContent='Wert ändern';
+  v.onclick=async()=>{const n=prompt('Neuer Wert für „'+k.name+'“ (12–64 Zeichen, keine Leerzeichen). Wer den alten benutzt, muss ihn dann ändern:');if(n===null)return;
+   const r=await jpost('/api/keys/'+k.id,{key:n.trim()},'PUT');msg('m_k',r.ok?'Geändert.':err(r),r.ok)};d.appendChild(v);
   const x=document.createElement('button');x.className='sec sm';x.textContent='Löschen';
   x.onclick=async()=>{if(!confirm('Schlüssel „'+k.name+'“ löschen? Wer ihn benutzt, kommt dann nicht mehr herein.'))return;
    const r=await api('/api/keys/'+k.id,{method:'DELETE'});msg('m_k',r.ok?'Gelöscht.':err(r),r.ok);loadKeys();status()};
-  li.appendChild(x);ul.appendChild(li)}}
+  d.appendChild(x);li.appendChild(d);ul.appendChild(li)}}
 $('k_add').onclick=async()=>{const name=$('k_name').value.trim();if(!name){msg('m_k','Bitte einen Namen eingeben.',false);return}
- const scope=$('k_scope').value;const first=!keysOn;
- const j=await jpost('/api/keys',{name,scopes:[scope]});
+ const scope=$('k_scope').value;const first=!keysOn;const own=$('k_own').value.trim();
+ const b={name,scopes:[scope]};if(own)b.key=own;
+ const j=await jpost('/api/keys',b);
  if(!j.ok){msg('m_k',err(j),false);return}
- $('k_new').hidden=false;$('k_secret').textContent=j.key;$('k_name').value='';
- // The first admin key: this browser keeps it, or the page would lock itself out.
- if(scope==='admin'&&(first||!key))setKey(j.key);
+ $('k_new').hidden=!!own;$('k_secret').textContent=own?'':j.key;$('k_name').value='';$('k_own').value='';
+ // The first admin key: this browser keeps it, or the page would lock itself
+ // out. With a password the browser signs in with that instead.
+ if(scope==='admin'&&!pwOn&&(first||!key))setKey(j.key);
  msg('m_k','Angelegt.',true);loadKeys();status()};
 $('k_copy').onclick=async()=>{const t=$('k_secret').textContent;try{await navigator.clipboard.writeText(t);msg('m_k','Kopiert.',true)}catch(e){
  const r=document.createRange();r.selectNodeContents($('k_secret'));const s=getSelection();s.removeAllRanges();s.addRange(r);msg('m_k','Markiert – bitte mit Strg+C kopieren.')}};
@@ -269,6 +292,20 @@ $('b_set').onclick=async()=>{const h=$('i_host').value.trim().toLowerCase();
  try{const j=await jpost('/api/settings',{hostname:h});
  msg('m_set',j.ok?'Gespeichert. Erreichbar unter http://'+h+'.local/':j.error==='hostname'?'Hostname: nur a-z, 0-9 und -, höchstens 32 Zeichen.':err(j),j.ok)}catch(e){msg('m_set','Keine Antwort',false)}
  status()};
+// ---- password
+$('p_save').onclick=async()=>{const a=$('p_new').value,b=$('p_rep').value;
+ if(a.length<8){msg('m_p','Mindestens 8 Zeichen.',false);return}
+ if(a!==b){msg('m_p','Die beiden Eingaben sind verschieden.',false);return}
+ if(!pwOn&&!keysOn&&!confirm('Mit Passwort brauchen auch Druckaufträge eine Anmeldung: Waage und filament_to_bambuddy bekommen dann einen Schlüssel mit dem Recht „drucken“ (unten unter API-Schlüssel). Weiter?'))return;
+ const j=await jpost('/api/password',{password:a,current:$('p_cur').value});
+ if(!j.ok){msg('m_p',err(j),false);return}
+ for(const id of['p_cur','p_new','p_rep'])$(id).value='';
+ msg('m_p','Gespeichert. Die Seite lädt gleich neu; der Browser fragt dann nach dem Passwort (Benutzer admin).',true);
+ setTimeout(()=>location.reload(),2500)};
+$('p_del').onclick=async()=>{if(!confirm('Passwort entfernen? '+(keysOn?'Diese Seite braucht dann wieder einen Admin-Schlüssel.':'Dann kann wieder jeder im WLAN drucken und alles einstellen.')))return;
+ const j=await jpost('/api/password',{password:null,current:$('p_cur').value});
+ if(!j.ok){msg('m_p',err(j),false);return}
+ $('p_cur').value='';msg('m_p','Passwort entfernt.',true);status()};
 $('b_logout').onclick=()=>{setKey('');msg('m_set','Vergessen.',true)};
 $('b_fw').onclick=()=>{const f=$('i_fw').files[0];if(!f){msg('m_fw','Bitte eine .bin-Datei wählen.',false);return}
  const x=new XMLHttpRequest();const p=$('p_fw');p.hidden=false;p.value=0;
@@ -282,6 +319,6 @@ $('b_fw').onclick=()=>{const f=$('i_fw').files[0];if(!f){msg('m_fw','Bitte eine 
  msg('m_fw','Lade hoch ... (Bluetooth ist dabei kurz aus)');x.send(f)};
 rotOpts($('l_rot'),false);editRoll(null);
 // Status every 5 s, not while the tab is hidden.
-status().then(()=>{loadMedia();if(keysOn&&key||!keysOn)loadKeys()});setInterval(status,5000);
+status().then(()=>{loadMedia();if(pwOn||keysOn&&key||!keysOn)loadKeys()});setInterval(status,5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)status()});
 </script></body></html>

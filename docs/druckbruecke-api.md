@@ -10,16 +10,16 @@ Diese Seite beschreibt jeden Aufruf. Die maschinenlesbare Fassung ist [`bridge/o
 ## Inhalt
 
 - [Grundlagen](#grundlagen)
-- [Schlüssel und Rechte](#schlüssel-und-rechte)
+- [Schlüssel, Passwort und Rechte](#schlüssel-passwort-und-rechte)
 - [Fehler](#fehler)
 - [Rollen (Medienprofile)](#rollen-medienprofile)
 - [Aufrufe](#aufrufe)
-  - [Status](#get-apistatus), [Rollen](#rollen-verwalten), [Bild drucken](#post-apiprintbitmap), [Dokument drucken](#post-apiprintdocument), [Vorschau](#vorschau), [Testetikett](#post-apitest), [Roh-TSPL](#post-apiprint), [Schlüssel](#schlüssel-verwalten), [Drucker, WLAN, Einstellungen, Update](#gerät)
+  - [Status](#get-apistatus), [Rollen](#rollen-verwalten), [Bild drucken](#post-apiprintbitmap), [Dokument drucken](#post-apiprintdocument), [Vorschau](#vorschau), [Testetikett](#post-apitest), [Roh-TSPL](#post-apiprint), [Schlüssel](#schlüssel-verwalten), [Passwort](#post-apipassword), [Drucker, WLAN, Einstellungen, Update](#gerät)
 - [Beispiel: Kassenbon](#beispiel-kassenbon)
 - [PBM-Bilder erzeugen](#pbm-bilder-erzeugen)
 - [Was die Druckbrücke an den Drucker schickt](#was-die-druckbrücke-an-den-drucker-schickt)
 - [Unterschiede zu v0.1.0](#unterschiede-zu-v010)
-- [Änderungen in 0.2.2](#änderungen-in-022)
+- [Änderungen in 0.2.2](#änderungen-in-022), [0.2.6](#änderungen-in-026), [0.2.8](#änderungen-in-028)
 
 ## Grundlagen
 
@@ -32,13 +32,21 @@ Diese Seite beschreibt jeden Aufruf. Die maschinenlesbare Fassung ist [`bridge/o
 - Bilder: 1 Bit pro Punkt, **1 = schwarz**, höchstwertiges Bit links, jede Zeile auf ganze Bytes aufgefüllt (genau das Format von PBM P4). Bilder und Dokumente werden **in Leserichtung** geschickt; das Drehen für die Rolle übernimmt die Druckbrücke.
 - Ein Druck dauert: Verbinden 1–3 s (wenn die Bluetooth-Verbindung ruht, sie bleibt nach einem Auftrag eine Minute offen), Übertragen etwa 1–7 s für ein 50 × 30-Etikett. Absender sollten bis zu **70 s** auf die Antwort warten.
 
-## Schlüssel und Rechte
+## Schlüssel, Passwort und Rechte
 
-Solange **kein** Schlüssel angelegt ist, ist die Druckbrücke offen (wie v0.1.0 ohne Schlüssel). Mit Schlüsseln braucht jeder Aufruf außer `GET /api/status`, `GET /api` und `GET /` den Header
+Solange **weder ein Schlüssel noch ein Passwort** angelegt ist, ist die Druckbrücke offen (wie v0.1.0 ohne Schlüssel). Sonst braucht jeder Aufruf außer `GET /api/status` und `GET /api` eine Anmeldung, entweder mit dem Header
 
 ```
 X-Api-Key: <Schlüssel>
 ```
+
+oder (seit 0.2.8, wenn ein Passwort gesetzt ist) mit dem **Admin-Passwort** als HTTP Basic:
+
+```
+Authorization: Basic <base64("admin:" + Passwort)>
+```
+
+Das Passwort zählt wie ein `admin`-Schlüssel. Es ist für Menschen gedacht: Mit Passwort verlangt auch `GET /` (die Weboberfläche) die Anmeldung und antwortet sonst `401` mit `WWW-Authenticate: Basic realm="Druckbruecke"`, so dass der Browser selbst danach fragt und sein Passwort-Manager es speichern kann. Benutzername ist `admin` (die Druckbrücke prüft ihn nicht). Programme wie die Waage oder filament_to_bambuddy nehmen weiter einen Schlüssel mit Recht `print`. Ohne Passwort ist `GET /` offen wie bisher, und die Seite fragt selbst nach einem Admin-Schlüssel.
 
 | Recht | darf |
 |---|---|
@@ -46,11 +54,12 @@ X-Api-Key: <Schlüssel>
 | `admin` | alles: zusätzlich Schlüssel, Rollen anlegen/ändern/löschen, eingelegte Rolle, Drucker suchen und wählen, Einstellungen, WLAN, Firmware-Update |
 
 - Höchstens **10** Schlüssel. Jeder hat `id`, `name`, `scopes`, `created`, `last_used` (UTC, `null` solange die Uhr per NTP noch nicht gestellt ist bzw. nie benutzt). „Zuletzt benutzt“ wird nur etwa alle 15 Minuten in den Flash geschrieben; nach einem Neustart kann es etwas älter sein.
-- Der Schlüssel selbst (32 Zeichen) wird **nur beim Anlegen** gezeigt. Gespeichert ist nur sein SHA-256-Wert.
-- Der erste Schlüssel muss ein `admin`-Schlüssel sein, und der letzte `admin`-Schlüssel lässt sich nicht löschen, solange es andere gibt. So sperrt sich niemand aus.
+- Der Schlüssel selbst (32 zufällige Zeichen, oder seit 0.2.8 ein selbst gewählter mit 12–64 Zeichen) wird **nur beim Anlegen** gezeigt. Gespeichert ist nur sein SHA-256-Wert.
+- Ohne Passwort muss der erste Schlüssel ein `admin`-Schlüssel sein, und der letzte `admin`-Schlüssel lässt sich nicht löschen oder herabstufen, solange es andere gibt. So sperrt sich niemand aus. Mit Passwort gilt das nicht (das Passwort ist der Zugang für `admin`); dafür lässt sich das Passwort dann nur entfernen, wenn es keinen Schlüssel oder mindestens einen `admin`-Schlüssel gibt.
+- Das Passwort (8–64 Bytes UTF-8, keine Steuerzeichen) liegt nur als gesalzener SHA-256-Wert (1000 Runden) im Flash. Nach einem falschen Passwort zählt der nächste Versuch erst nach 1 s, nach jedem weiteren doppelt so lange, höchstens 30 s; solange antwortet die Druckbrücke `429 too many attempts` mit `Retry-After`. Ein Browser, der schon richtig angemeldet ist, ist davon nicht betroffen. Falsche Versuche stehen mit der IP im Log.
 - Ein Schlüssel aus v0.1.0 wird beim ersten Start von v0.2.0 zum Admin-Schlüssel **„Standard“** mit demselben Wert. Alte Clients laufen also weiter.
 - Falscher oder fehlender Schlüssel: `401 {"ok":false,"error":"api key"}`. Schlüssel ohne das nötige Recht: `403 {"ok":false,"error":"scope"}`.
-- Schlüssel vergessen: Druckbrücke neu flashen mit „Gerät löschen“.
+- **Schlüssel oder Passwort vergessen:** Bei laufender Druckbrücke die **BOOT-Taste** des Boards **10 s** gedrückt halten (die blaue LED blinkt schnell, dann leuchtet sie 2 s). Alle Schlüssel und das Passwort sind dann gelöscht, die Druckbrücke startet neu und ist offen. WLAN, Drucker, Rollen und Hostname bleiben. Nicht beim Einstecken oder Reset gedrückt halten: dann startet der Chip seinen Flash-Lader statt der Firmware.
 
 ## Fehler
 
@@ -67,14 +76,19 @@ Fehler kommen als `{"ok":false,"error":"<kurzer Text>"}`, manchmal mit mehr Feld
 | 400 | `too large` | Bild größer als das Etikett (mit `layout_w_dots`, `layout_h_dots`) oder Endlos länger als 2 m |
 | 400 | `not a pbm`, `bad size`, `incomplete` | Bild-Body nicht lesbar, Größe fehlt, zu wenig Daten |
 | 400 | `copies` | `copies` nicht 1–20, oder mehrere Kopien eines Endlos-Bildes über 100 mm |
-| 401 | `api key` | Schlüssel fehlt oder falsch |
+| 400 | `key` | eigener Schlüssel nicht 12–64 druckbare ASCII-Zeichen ohne Leerzeichen |
+| 400 | `password` | Passwort nicht 8–64 Bytes, Steuerzeichen, oder Feld `password` fehlt |
+| 401 | `api key` | Schlüssel bzw. Passwort fehlt oder falsch |
 | 403 | `scope` | Schlüssel darf das nicht |
+| 403 | `current password` | `POST /api/password`: das aktuelle Passwort (`current`) fehlt oder stimmt nicht |
+| 429 | `too many attempts` | nach falschen Passwörtern kurz gesperrt; `Retry-After` sagt, wie lange |
 | 404 | `unknown media` | Rolle gibt es nicht (mit `loaded`, `requested`) |
 | 404 | `not found` | unbekannter Pfad oder Schlüssel |
 | 409 | `media mismatch` | Auftrag nennt eine andere Rolle als die eingelegte: `{"ok":false,"error":"media mismatch","loaded":"dymo-99012","requested":"typonos-50x30"}` |
 | 409 | `busy` | ein anderer Auftrag oder eine Suche läuft |
 | 409 | `exists`, `too many`, `builtin`, `not builtin` | Rolle: Kennung vergeben, mehr als 16 eigene, eingebaute löschen, eigene zurücksetzen |
-| 409 | `admin key first`, `last admin key`, `too many` | Schlüssel-Regeln (siehe oben) |
+| 409 | `admin key first`, `last admin key`, `too many`, `key exists` | Schlüssel-Regeln (siehe oben); `key exists`: ein anderer Schlüssel hat schon diesen Wert |
+| 409 | `no admin key` | Passwort entfernen ginge nicht: es gibt Schlüssel, aber keinen `admin`-Schlüssel |
 | 412 | `no printer` | kein Drucker gewählt |
 | 413 | `too large` | Body zu groß (Roh-TSPL 256 KiB, Bild 128 KiB, Dokument 32 KiB) oder gedrehtes Etikett größer als 96 kB |
 | 500 | `scratch` | Zwischenspeicher im Flash nicht nutzbar |
@@ -134,14 +148,14 @@ Immer offen, enthält keine Geheimnisse.
  "busy":false,"jobs":12,
  "last":{"ok":true,"bytes":11683,"ms":2300,"error":"","at":5321},
  "media":{"loaded":"dymo-99012","name":"Dymo 99012 (36 × 89)","kind":"label","layout_w_dots":712,"layout_h_dots":288},
- "keys":2,"hostname":"printbridge","auth":true,"uptime":5400,
+ "keys":2,"hostname":"printbridge","auth":true,"password":true,"uptime":5400,
  "wifi":{"ssid":"Heimnetz","ip":"192.168.0.50","rssi":-58,"ap":false,"ap_name":""},
  "heap":31744,"heap_largest":10228}
 ```
 
 - `api` fehlt bei v0.1.0: Daran erkennen Clients, ob sie Bilder und Dokumente schicken können oder rohes TSPL bauen müssen.
 - `printer.battery` gibt es seit 0.2.2 nicht mehr (bis 0.2.1 immer `null`: die Antwort des PM240 auf `BATTERY?` ist nicht als Prozentzahl lesbar).
-- `auth` ist `true`, sobald Schlüssel existieren; `keys` ist ihre Anzahl.
+- `auth` ist `true`, sobald Schlüssel oder ein Passwort existieren; `keys` ist die Zahl der Schlüssel, `password` (seit 0.2.8) sagt, ob ein Passwort gesetzt ist.
 
 ```
 curl http://printbridge.local/api/status
@@ -381,7 +395,14 @@ Alle mit Recht **admin**.
 
 **`POST /api/keys`** `{"name":"Auftragssoftware","scopes":["print"]}` → `201 {"ok":true,"id":"a81c03fe","name":"Auftragssoftware","scopes":["print"],"created":"…","last_used":null,"key":"Xq7…(32 Zeichen)"}`. Den Wert von `key` gibt es nur dieses eine Mal.
 
-**`PUT /api/keys/{id}`** `{"name":"Waage","scopes":["print"]}` – umbenennen oder Rechte ändern.
+Seit 0.2.8 darf `key` mitgeschickt werden, dann gilt dieser Wert statt eines zufälligen: 12–64 druckbare ASCII-Zeichen (`!` bis `~`), keine Leerzeichen, nicht gleich einem anderen Schlüssel (`409 key exists`). Die Antwort enthält ihn ebenfalls.
+
+```
+curl -H "X-Api-Key: $ADMIN" -H "Content-Type: application/json" \
+     -d '{"name":"Waage","scopes":["print"],"key":"waage-im-keller-2026"}' http://printbridge.local/api/keys
+```
+
+**`PUT /api/keys/{id}`** `{"name":"Waage","scopes":["print"]}` – umbenennen oder Rechte ändern. Seit 0.2.8 ersetzt `"key":"…"` (gleiche Regeln wie beim Anlegen) den Wert des Schlüssels; der alte gilt danach nicht mehr. Die Antwort enthält den Wert nicht.
 
 **`DELETE /api/keys/{id}`** → `{"ok":true}`.
 
@@ -395,6 +416,30 @@ curl -X DELETE -H "X-Api-Key: $ADMIN" http://printbridge.local/api/keys/a81c03fe
 new = requests.post(f"{BRIDGE}/api/keys", json={"name": "Waage", "scopes": ["print"]},
                     headers={"X-Api-Key": ADMIN}, timeout=10).json()
 print("Neuer Schlüssel:", new["key"])
+```
+
+### POST /api/password
+
+Recht **admin** (Schlüssel oder Passwort). Setzt, ändert oder entfernt das Admin-Passwort.
+
+| Body | Wirkung |
+|---|---|
+| `{"password":"neues Passwort"}` | setzt es (8–64 Bytes) |
+| `{"password":"neu","current":"alt"}` | ändert es |
+| `{"password":null,"current":"alt"}` | entfernt es |
+
+Ist schon ein Passwort gesetzt, braucht Ändern und Entfernen zusätzlich `current` (das Passwort, das jetzt gilt) **oder** einen `admin`-Schlüssel im Header `X-Api-Key`; ein Browser, der nur angemeldet ist, reicht nicht. Falsches `current`: `403 current password` (zählt als Fehlversuch). Antwort: `{"ok":true,"password":true}` bzw. `false` nach dem Entfernen.
+
+```
+curl -u admin:altes-passwort -H "Content-Type: application/json" \
+     -d '{"password":"neues-passwort","current":"altes-passwort"}' http://printbridge.local/api/password
+```
+
+```python
+requests.post(f"{BRIDGE}/api/password", json={"password": "mein-druck-passwort"},
+              headers={"X-Api-Key": ADMIN}, timeout=10)
+# danach geht auch:
+requests.get(f"{BRIDGE}/api/keys", auth=("admin", "mein-druck-passwort"), timeout=10)
 ```
 
 ### Gerät
@@ -544,3 +589,13 @@ Aufräumen ohne neue Funktionen; die Firmware ist kleiner.
 - Entfernt: `POST /api/media/{id}/calibrate` (antwortet jetzt `404 not found`). Eingemessen wird am Drucker: Vorschubtaste doppelt drücken.
 - Rollen: neu `sensor` (`gap` oder `mark`), `mark_mm`, `mark_offset_mm` für Etikettenrollen mit schwarzer Markierung auf der Rückseite (TSPL `BLINE` statt `GAP`). Gespeicherte Rollen werden übernommen und behalten die Lücke (`gap`).
 - `heap` und `heap_largest` in `/api/status` zählen nur noch Speicher, den die Firmware für Daten nutzen kann (ohne den übrigen IRAM, der nur 32-Bit-Zugriffe erlaubt).
+
+## Änderungen in 0.2.8
+
+- **Admin-Passwort** für Menschen: `POST /api/password`, HTTP Basic (`Authorization: Basic …`, Benutzer `admin`, Realm `Druckbruecke`) als Alternative zu einem `admin`-Schlüssel bei allen Aufrufen. Mit Passwort verlangt `GET /` die Anmeldung (`401` mit `WWW-Authenticate`). Falsche Passwörter sperren kurz (`429 too many attempts`).
+- Mit Passwort ist die Druckbrücke auch ohne Schlüssel nicht mehr offen: Druckaufträge brauchen dann einen Schlüssel mit `print` (oder das Passwort).
+- Mit Passwort darf der erste Schlüssel ein `print`-Schlüssel sein, und der letzte `admin`-Schlüssel darf weg.
+- **Eigene Schlüsselwerte:** `key` bei `POST /api/keys` und `PUT /api/keys/{id}`. Neue Fehler `400 key`, `409 key exists`.
+- `/api/status`: neu `password`; `auth` ist auch bei Passwort ohne Schlüssel `true`.
+- CORS: `Authorization` ist als Header erlaubt.
+- **BOOT-Taste 10 s** löscht alle Schlüssel und das Passwort (siehe [oben](#schlüssel-passwort-und-rechte)).

@@ -5,6 +5,13 @@ Ein kleines ESP32-Board neben dem Etikettendrucker. Es nimmt Druckaufträge übe
 > [!NOTE]
 > Am echten Board mit PM240 geprüft: Kopplung und Übertragung über Bluetooth Classic klappen, der PM240 druckt `BITMAP`-Aufträge, aber kein `TEXT`, und braucht vor dem Auftrag keine Statusabfrage. Noch nicht alles ist am Drucker ausprobiert (siehe [Offen](#offen)); Rückmeldungen mit dem seriellen Log (115200 Baud) helfen.
 
+## Änderungen in 0.2.8
+
+- **Passwort statt Schlüssel merken:** Die Weboberfläche und alle Einstellungen lassen sich mit einem selbst gewählten Passwort schützen (siehe [Passwort](#passwort)). Der Browser fragt danach und kann es sich merken.
+- **Eigene Schlüssel:** Beim Anlegen eines API-Schlüssels kann man den Wert selbst festlegen; bestehende Schlüssel lassen sich auf einen neuen Wert ändern.
+- **Schlüssel/Passwort vergessen:** BOOT-Taste 10 s halten löscht alle Schlüssel und das Passwort; alles andere bleibt (siehe [unten](#schlüsselpasswort-vergessen)).
+- Bestehende Schlüssel gelten weiter. Ohne Passwort funktioniert die Seite wie bisher mit dem im Browser gespeicherten Admin-Schlüssel und weist auf das Passwort hin.
+
 ## Änderungen in 0.2.6
 
 - **Mehr Arbeitsspeicher.** Die Firmware wird jetzt mit einer eigenen ESP-IDF-Konfiguration gebaut (`custom_sdkconfig` in `platformio.ini`): nur Bluetooth Classic mit SPP, eine Verbindung, kein BLE, kein BLE Mesh, keine Audio-Profile, kein PSRAM-Treiber, die beiden Bluedroid-Tasks mit 4 kB statt 8 kB Stack, weniger WLAN-Puffer, keine WLAN-Aggregation. Fest belegt sind damit rund 12,6 kB weniger (`.data` + `.bss` 58,7 statt 71,4 kB), der Bluetooth-Controller reserviert 2 kB weniger, und beim Start fehlen rund 19 kB an Task-Stacks und WLAN-Puffern, die vorher belegt wurden. Bisher blieben beim Start etwa 30 kB frei, nach einem Druck nur ein 6-kB-Block, bis Bluedroid mitten im Verbindungsaufbau keinen Speicher mehr bekam und abstürzte. `firmware.bin` ist 477 kB kleiner (1,39 statt 1,87 MB).
@@ -103,9 +110,19 @@ Auf der Weboberfläche:
 
 Aufträge, die ausdrücklich eine andere als die eingelegte Rolle nennen, lehnt die Druckbrücke ab (`409 media mismatch`). So kommt kein Kassenbon auf ein Etikett.
 
+## Passwort
+
+Unter **Passwort** lässt sich ein Passwort festlegen (mindestens 8 Zeichen). Danach fragt der Browser beim Öffnen der Seite mit seinem eigenen Anmeldefenster danach – Benutzername **admin** – und kann es wie jedes andere Passwort speichern. Das Passwort darf alles, was ein Admin-Schlüssel darf; die Druckbrücke speichert nur einen gesalzenen Hash davon.
+
+- **Ändern** oder **entfernen** geht nur mit dem aktuellen Passwort (oder einem Admin-Schlüssel). Nach dem Ändern lädt die Seite neu und der Browser fragt nach dem neuen Passwort.
+- Mit Passwort ist die Druckbrücke nicht mehr offen, auch ohne Schlüssel: **Waage und filament_to_bambuddy brauchen dann einen Schlüssel mit dem Recht „drucken“**. Wer schon Schlüssel benutzt, muss nichts ändern.
+- Nach einem falschen Passwort zählt der nächste Versuch erst nach 1 s, nach jedem weiteren doppelt so lange (höchstens 30 s). Fehlversuche stehen mit der IP-Adresse im seriellen Log.
+- Wer schon Schlüssel hat, aber noch kein Passwort: Die Seite läuft weiter mit dem im Browser gespeicherten Admin-Schlüssel und zeigt den Hinweis, ein Passwort festzulegen.
+- Die Druckbrücke spricht nur HTTP. Im eigenen WLAN ist das üblich, aber Passwort und Schlüssel gehen unverschlüsselt durchs Netz – also kein Passwort nehmen, das woanders auch benutzt wird.
+
 ## API-Schlüssel
 
-Unter **API-Schlüssel** lassen sich bis zu zehn Schlüssel anlegen, jeder mit einem Namen und dem Recht **Drucken** (`print`) oder **alles** (`admin`). Der Schlüssel wird nur beim Anlegen einmal angezeigt (Knopf „Kopieren“); die Druckbrücke speichert nur einen Hash davon. Der erste Schlüssel muss ein Admin-Schlüssel sein; der Browser, der ihn anlegt, merkt ihn sich. Ohne Schlüssel ist die Druckbrücke offen – jeder im WLAN kann drucken und alles einstellen.
+Unter **API-Schlüssel** lassen sich bis zu zehn Schlüssel anlegen, jeder mit einem Namen und dem Recht **Drucken** (`print`) oder **alles** (`admin`). Den Wert kann man selbst festlegen (Feld „Eigener Schlüssel“, 12–64 Zeichen ohne Leerzeichen und Umlaute) oder leer lassen, dann würfelt die Druckbrücke 32 Zeichen aus. Ein zufälliger Schlüssel wird nur beim Anlegen einmal angezeigt (Knopf „Kopieren“); die Druckbrücke speichert nur einen Hash davon. Mit „Wert ändern“ bekommt ein bestehender Schlüssel einen neuen Wert. Ohne Passwort muss der erste Schlüssel ein Admin-Schlüssel sein; der Browser, der ihn anlegt, merkt ihn sich. Ohne Schlüssel und ohne Passwort ist die Druckbrücke offen – jeder im WLAN kann drucken und alles einstellen.
 
 Ein Schlüssel aus Version 0.1.0 wird beim Update zum Admin-Schlüssel „Standard“ mit demselben Wert.
 
@@ -131,7 +148,10 @@ Vollständig beschrieben in **[docs/druckbruecke-api.md](../docs/druckbruecke-ap
 | `POST /api/test?media=` | Testetikett | print |
 | `POST /api/media`, `PUT`/`DELETE /api/media/{id}`, `POST /api/media/{id}/reset`, `POST /api/media/loaded` | Rollen verwalten | admin |
 | `GET`/`POST /api/keys`, `PUT`/`DELETE /api/keys/{id}` | Schlüssel | admin |
+| `POST /api/password` | Passwort setzen, ändern, entfernen | admin |
 | `GET /api/scan`, `POST /api/printer`, `POST /api/settings`, `GET /api/wifi/scan`, `POST /api/wifi`, `POST /update` | Gerät | admin |
+
+„admin“ heißt: ein Admin-Schlüssel (`X-Api-Key`) oder das Passwort (`curl -u admin:Passwort`).
 
 Beispiel mit curl:
 
@@ -151,7 +171,23 @@ Das serielle Log (USB, 115200 Baud) zeigt jeden Schritt: WLAN, Bluetooth-Verbind
 
 - **„connect failed“:** Drucker an? Nicht mit dem Handy verbunden? Näher heranstellen. Bei Kopplungsproblemen „Drucker vergessen“ und neu wählen.
 - **Seite nicht erreichbar unter `.local`:** Manche Android-Geräte und Windows ohne Bonjour lösen `.local` nicht auf; dann die IP-Adresse nehmen.
-- **Schlüssel vergessen:** Neu flashen mit „Gerät löschen“ setzt alles zurück.
+- **Schlüssel oder Passwort vergessen:** siehe [unten](#schlüsselpasswort-vergessen); neu flashen ist nicht nötig.
+
+## Schlüssel/Passwort vergessen
+
+Die **BOOT-Taste** auf dem Board (neben dem USB-Anschluss, oft „BOOT“ oder „IO0“) bei laufender Druckbrücke **10 Sekunden gedrückt halten**:
+
+1. Die blaue LED blinkt schnell, solange gezählt wird. Wer vorher loslässt, ändert nichts.
+2. Nach 10 s leuchtet die LED 2 s lang: Alle API-Schlüssel und das Passwort sind gelöscht.
+3. Die Druckbrücke startet neu und ist danach offen. Auf der Seite ein neues Passwort festlegen und neue Schlüssel anlegen (der Waage und filament_to_bambuddy den neuen Druck-Schlüssel eintragen).
+
+Die LED an GPIO2 haben die meisten „NodeMCU“-Boards; das ESP32-DevKitC hat nur eine Betriebs-LED. Dann einfach gut 10 s halten – den Neustart sieht man daran, dass die Seite kurz nicht erreichbar ist.
+
+**Erhalten bleiben** WLAN, gewählter Drucker samt Kopplung, Rollen, eingelegte Rolle und Hostname.
+
+Wichtig: Die Taste erst drücken, wenn die Druckbrücke läuft (ein paar Sekunden nach dem Einstecken). Wird sie beim Einstecken oder beim Drücken von EN/RESET gehalten, startet der ESP32 seinen Flash-Lader statt der Firmware; dann loslassen und kurz EN drücken bzw. neu einstecken. Das serielle Log zeigt jeden Schritt („BOOT button: …“).
+
+Alles zurücksetzen (auch WLAN und Drucker) geht weiterhin durch neues Flashen mit „Gerät löschen“.
 
 ## Technik
 

@@ -2,9 +2,10 @@
 
 #include <Preferences.h>
 #include <esp_random.h>
-#include <mbedtls/sha256.h>
 #include <time.h>
 
+#include "auth.h"
+#include "auth_util.h"
 #include "bridge.h"
 
 static const char* NVS_NS = "bridge";
@@ -34,7 +35,7 @@ static void slotKey(char* out, int i) {
 }
 
 static void sha(const String& s, uint8_t out[32]) {
-  mbedtls_sha256((const unsigned char*)s.c_str(), s.length(), out, 0);
+  sha256((const uint8_t*)s.c_str(), s.length(), out);
 }
 
 static uint32_t now() {
@@ -62,7 +63,7 @@ int keysCount() {
   return n;
 }
 
-static int adminCount() {
+int keysAdminCount() {
   int n = 0;
   for (int i = 0; i < KEYS_MAX; i++) n += s_used[i] && (s_keys[i].scopes & SCOPE_ADMIN);
   return n;
@@ -141,17 +142,14 @@ void keysLoop() {
 }
 
 int keysCheck(const String& presented, uint8_t scope) {
-  if (keysCount() == 0) return 0;
-  if (presented.isEmpty()) return 401;
+  if (presented.isEmpty() || keysCount() == 0) return 401;
   uint8_t h[32];
   sha(presented, h);
   int match = -1;
   for (int i = 0; i < KEYS_MAX; i++) {
     if (!s_used[i]) continue;
     // Constant time over the hash, so the answer time tells nothing.
-    uint8_t diff = 0;
-    for (int b = 0; b < 32; b++) diff |= (uint8_t)(h[b] ^ s_keys[i].hash[b]);
-    if (diff == 0) match = i;
+    if (digestEqual(h, s_keys[i].hash, 32)) match = i;
   }
   if (match < 0) return 401;
   ApiKey& k = s_keys[match];
@@ -212,6 +210,29 @@ static bool nameOk(const char* n) {
   return n[0] && chars <= 32 && strlen(n) <= 64;
 }
 
+// The secret of "in" ("key"): absent or null for a random one. 0, or 400
+// "key" when it is not a valid own key, 409 "key exists" when another key
+// (not slot "except") has the same secret.
+static int ownSecret(JsonObjectConst in, int except, String* secret, const char** error) {
+  JsonVariantConst v = in["key"];
+  if (v.isNull()) return 0;
+  const char* s = v.is<const char*>() ? v.as<const char*>() : "";
+  if (!keySecretValid(s)) {
+    *error = "key";
+    return 400;
+  }
+  uint8_t h[32];
+  sha256((const uint8_t*)s, strlen(s), h);
+  for (int i = 0; i < KEYS_MAX; i++) {
+    if (s_used[i] && i != except && digestEqual(h, s_keys[i].hash, 32)) {
+      *error = "key exists";
+      return 409;
+    }
+  }
+  *secret = s;
+  return 0;
+}
+
 int keysCreate(JsonObjectConst in, JsonObject out, const char** error) {
   const char* name = in["name"] | "";
   if (!nameOk(name)) {
@@ -223,8 +244,8 @@ int keysCreate(JsonObjectConst in, JsonObject out, const char** error) {
     *error = "scopes";
     return 400;
   }
-  if (!(scopes & SCOPE_ADMIN) && adminCount() == 0) {
-    // The first key must be able to manage the rest.
+  if (!(scopes & SCOPE_ADMIN) && keysAdminCount() == 0 && !authHasPassword()) {
+    // The first key must be able to manage the rest (or the password does).
     *error = "admin key first";
     return 409;
   }
@@ -232,18 +253,26 @@ int keysCreate(JsonObjectConst in, JsonObject out, const char** error) {
     *error = "too many";
     return 409;
   }
-  static const char ALPHA[] = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
-  char secret[SECRET_LEN + 1];
-  for (int i = 0; i < SECRET_LEN; i++) secret[i] = ALPHA[esp_random() % (sizeof(ALPHA) - 1)];
-  secret[SECRET_LEN] = '\0';
-  const int i = addKey(name, scopes, String(secret));
+  String secret;
+  const int sc = ownSecret(in, -1, &secret, error);
+  if (sc) return sc;
+  const bool own = !secret.isEmpty();
+  if (!own) {
+    static const char ALPHA[] = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+    char buf[SECRET_LEN + 1];
+    for (int i = 0; i < SECRET_LEN; i++) buf[i] = ALPHA[esp_random() % (sizeof(ALPHA) - 1)];
+    buf[SECRET_LEN] = '\0';
+    secret = buf;
+  }
+  const int i = addKey(name, scopes, secret);
   if (i < 0) {
     *error = "storage full";
     return 507;
   }
   keyJson(s_keys[i], out);
   out["key"] = secret;
-  logLine("Keys: created \"%s\" (%s)", s_keys[i].name, (scopes & SCOPE_ADMIN) ? "admin" : "print");
+  logLine("Keys: created \"%s\" (%s, %s)", s_keys[i].name, (scopes & SCOPE_ADMIN) ? "admin" : "print",
+          own ? "own secret" : "random");
   return 0;
 }
 
@@ -268,16 +297,24 @@ int keysUpdate(const char* id, JsonObjectConst in, JsonObject out, const char** 
       *error = "scopes";
       return 400;
     }
-    if (!(k.scopes & SCOPE_ADMIN) && (s_keys[i].scopes & SCOPE_ADMIN) && adminCount() == 1) {
+    if (!(k.scopes & SCOPE_ADMIN) && (s_keys[i].scopes & SCOPE_ADMIN) && keysAdminCount() == 1 &&
+        !authHasPassword()) {
       *error = "last admin key";
       return 409;
     }
   }
+  String secret;
+  const int sc = ownSecret(in, i, &secret, error);
+  if (sc) return sc;
+  if (!secret.isEmpty()) sha(secret, k.hash);
+  const ApiKey before = s_keys[i];
   s_keys[i] = k;
   if (!save(i)) {
+    s_keys[i] = before;
     *error = "storage full";
     return 507;
   }
+  if (!secret.isEmpty()) logLine("Keys: new secret for \"%s\"", k.name);
   keyJson(s_keys[i], out);
   return 0;
 }
@@ -288,7 +325,7 @@ int keysDelete(const char* id, const char** error) {
     *error = "not found";
     return 404;
   }
-  if ((s_keys[i].scopes & SCOPE_ADMIN) && adminCount() == 1 && keysCount() > 1) {
+  if ((s_keys[i].scopes & SCOPE_ADMIN) && keysAdminCount() == 1 && keysCount() > 1 && !authHasPassword()) {
     *error = "last admin key";
     return 409;
   }
@@ -313,4 +350,19 @@ int keysSetLegacy(const String& secret) {
     return save(idx) ? 0 : 507;
   }
   return addKey(LEGACY_NAME, SCOPE_ADMIN | SCOPE_PRINT, secret) >= 0 ? 0 : 409;
+}
+
+void keysDeleteAll() {
+  Preferences p;
+  p.begin(NVS_NS, false);
+  char k[8];
+  for (int i = 0; i < KEYS_MAX; i++) {
+    slotKey(k, i);
+    if (p.isKey(k)) p.remove(k);
+    s_used[i] = false;
+    s_dirty[i] = false;
+  }
+  if (p.isKey("key")) p.remove("key");
+  p.end();
+  logLine("Keys: all deleted");
 }

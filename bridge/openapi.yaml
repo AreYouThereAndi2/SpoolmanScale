@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Druckbrücke (print bridge)
-  version: 0.2.7
+  version: 0.2.8
   summary: WLAN to Bluetooth Classic bridge for the TYPONOS PM240 label printer.
   description: |
     ESP32 firmware that takes print jobs over HTTP and sends them to a TYPONOS PM240 (TSPL, 203 dpi, 384-dot head = 48 mm)
@@ -12,8 +12,16 @@ info:
     turns them for the loaded roll ("media profile").
 
     Authentication: header `X-Api-Key`. Scopes: `print` (status, reading media,
-    every print endpoint) and `admin` (everything). While no key exists the
-    bridge is open. `GET /api/status` and `GET /api` are always open.
+    every print endpoint) and `admin` (everything). Since 0.2.8 an admin
+    password (`POST /api/password`) can be set; it is sent as HTTP Basic
+    (`Authorization: Basic base64("admin:" + password)`, realm `Druckbruecke`,
+    the user name is not checked) and counts as an admin key on every
+    endpoint. With a password, `GET /` (the web page) asks for it (401 with
+    `WWW-Authenticate`). While neither a key nor a password exists the bridge
+    is open. `GET /api/status` and `GET /api` are always open. After a wrong
+    password further tries are refused for 1 s, doubling up to 30 s
+    (429 `too many attempts` with `Retry-After`); a client whose credentials
+    were already accepted keeps working.
 
     Every answer carries `Access-Control-Allow-Origin: *`. JSON errors look like
     `{"ok": false, "error": "<short text>"}`, sometimes with more fields.
@@ -29,6 +37,7 @@ servers:
     description: default mDNS name (changeable in the settings)
 security:
   - apiKey: []
+  - adminPassword: []
   - {}
 tags:
   - name: status
@@ -37,6 +46,27 @@ tags:
   - name: keys
   - name: device
 paths:
+  /:
+    get:
+      tags: [device]
+      summary: The web page (gzip)
+      description: Open while no password is set. With a password, only HTTP Basic with it (or an admin key) gets the page.
+      security:
+        - adminPassword: []
+        - apiKey: []
+        - {}
+      responses:
+        '200':
+          description: 'The page, gzip-compressed (Content-Encoding gzip)'
+          content:
+            text/html: {}
+        '401':
+          description: Password missing, wrong or locked out for a moment
+          headers:
+            WWW-Authenticate:
+              schema: {type: string, example: 'Basic realm="Druckbruecke", charset="UTF-8"'}
+          content:
+            text/html: {}
   /api:
     get:
       tags: [status]
@@ -368,7 +398,11 @@ paths:
     post:
       tags: [keys]
       summary: Create a key (at most 10); the secret is returned only here
-      description: While no admin key exists, the new key must have scope admin (409 `admin key first`).
+      description: |
+        Without `key` a random 32-character secret is made; with `key` that value is the secret
+        (12-64 printable ASCII characters, no spaces; 400 `key`, 409 `key exists` when another key
+        has it). While no admin key and no password exist, the new key must have scope admin
+        (409 `admin key first`).
       x-scope: admin
       requestBody:
         required: true
@@ -386,7 +420,7 @@ paths:
                   - type: object
                     properties:
                       ok: {type: boolean}
-                      key: {type: string, description: The secret (32 characters). Shown once.}
+                      key: {type: string, description: The secret (random 32 characters or the one sent). Shown once.}
         '400': {$ref: '#/components/responses/Error'}
         '409': {$ref: '#/components/responses/Error'}
   /api/keys/{id}:
@@ -397,7 +431,10 @@ paths:
         schema: {type: string}
     put:
       tags: [keys]
-      summary: Rename a key or change its scopes
+      summary: Rename a key, change its scopes or replace its secret
+      description: |
+        Only the fields sent change. `key` replaces the secret (same rules as on create); it is not
+        returned. Without a password the last admin key cannot lose scope admin (409 `last admin key`).
       x-scope: admin
       requestBody:
         required: true
@@ -416,12 +453,49 @@ paths:
     delete:
       tags: [keys]
       summary: Delete a key
-      description: The last admin key cannot be deleted while other keys exist (409 `last admin key`).
+      description: Without a password, the last admin key cannot be deleted while other keys exist (409 `last admin key`).
       x-scope: admin
       responses:
         '200': {$ref: '#/components/responses/Ok'}
         '404': {$ref: '#/components/responses/Error'}
         '409': {$ref: '#/components/responses/Error'}
+  /api/password:
+    post:
+      tags: [keys]
+      summary: Set, change or remove the admin password
+      description: |
+        `{"password": "..."}` sets it (8-64 bytes of UTF-8, no control characters), `{"password": null}`
+        removes it. While a password is set, changing or removing also needs `current` (the password
+        now) or an admin key in `X-Api-Key`; HTTP Basic alone is not enough (403 `current password`,
+        counted as a failed try). Removing is refused while keys exist but none is admin
+        (409 `no admin key`).
+      x-scope: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password: {type: [string, 'null'], minLength: 8, maxLength: 64}
+                current: {type: string}
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: {type: boolean}
+                  password: {type: boolean, description: Whether a password is set now}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '507': {$ref: '#/components/responses/Error'}
   /api/scan:
     get:
       tags: [device]
@@ -549,6 +623,10 @@ components:
       type: apiKey
       in: header
       name: X-Api-Key
+    adminPassword:
+      type: http
+      scheme: basic
+      description: Since 0.2.8. User `admin` (not checked), the admin password. Counts as scope admin.
   parameters:
     Media:
       name: media
@@ -674,7 +752,8 @@ components:
             layout_h_dots: {type: [integer, 'null']}
         keys: {type: integer}
         hostname: {type: string}
-        auth: {type: boolean}
+        auth: {type: boolean, description: Keys or a password exist}
+        password: {type: boolean, description: Since 0.2.8. An admin password is set}
         uptime: {type: integer}
         wifi:
           type: object
@@ -754,6 +833,12 @@ components:
         scopes:
           type: array
           items: {type: string, enum: [print, admin]}
+        key:
+          type: string
+          minLength: 12
+          maxLength: 64
+          pattern: '^[!-~]{12,64}$'
+          description: Since 0.2.8. Own secret instead of a random one (create) or a new secret (update).
     Document:
       type: object
       required: [items]
