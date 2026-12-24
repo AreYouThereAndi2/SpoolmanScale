@@ -219,8 +219,7 @@ static String localIp() {
 
 // ---------------------------------------------------------------- status
 
-static void handleStatus() {
-  JsonDocument doc;
+void webStatusJson(JsonDocument& doc) {
   doc["ok"] = true;
   doc["name"] = BRIDGE_NAME;
   doc["version"] = BRIDGE_VERSION;
@@ -253,6 +252,11 @@ static void handleStatus() {
   w["ap_name"] = netPortalActive() ? netApName() : String("");
   doc["heap"] = heapFree();
   doc["heap_largest"] = heapLargest();
+}
+
+static void handleStatus() {
+  JsonDocument doc;
+  webStatusJson(doc);
   sendJson(200, doc);
 }
 
@@ -542,33 +546,36 @@ static void handleTest() {
 
 // ---------------------------------------------------------------- media
 
-static void handleMediaList() {
-  if (!require(SCOPE_PRINT)) return;
-  // One profile at a time, measured first, so no large buffer is needed.
-  static const char HEAD1[] = "{\"ok\":true,\"loaded\":\"";
-  static const char HEAD2[] = "\",\"media\":[";
-  static const char TAIL[] = "]}";
-  const char* loaded = mediaLoadedId();
-  size_t len = strlen(HEAD1) + strlen(loaded) + strlen(HEAD2) + strlen(TAIL);
+// One profile at a time, so no large buffer is needed.
+void webMediaList(Print& out) {
+  out.print("{\"ok\":true,\"loaded\":\"");
+  out.print(mediaLoadedId());
+  out.print("\",\"media\":[");
   MediaProfile p;
-  int count = 0;
-  for (int i = 0; mediaAt(i, &p); i++, count++) {
-    JsonDocument d;
-    mediaToJson(p, d.to<JsonObject>());
-    len += measureJson(d) + (i ? 1 : 0);
-  }
-  beginBody(200, "application/json", len, false);
-  RawPrint out;
-  out.print(HEAD1);
-  out.print(loaded);
-  out.print(HEAD2);
-  for (int i = 0; i < count && mediaAt(i, &p); i++) {
+  for (int i = 0; mediaAt(i, &p); i++) {
     JsonDocument d;
     mediaToJson(p, d.to<JsonObject>());
     if (i) out.print(',');
     serializeJson(d, out);
   }
-  out.print(TAIL);
+  out.print("]}");
+}
+
+// Counts what is printed into it, for the Content-Length.
+class CountPrint : public Print {
+ public:
+  size_t write(uint8_t) override { return n++, 1; }
+  size_t write(const uint8_t*, size_t k) override { return n += k, k; }
+  size_t n = 0;
+};
+
+static void handleMediaList() {
+  if (!require(SCOPE_PRINT)) return;
+  CountPrint len;
+  webMediaList(len);
+  beginBody(200, "application/json", len.n, false);
+  RawPrint out;
+  webMediaList(out);
   out.flush();
 }
 

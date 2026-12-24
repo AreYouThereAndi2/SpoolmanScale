@@ -196,6 +196,8 @@ void scannerConfigure(bool enabled, int rx, int tx, uint32_t baud, uint8_t lamp,
   s_reopen_pending = true;
 }
 
+void scannerReopen() { s_reopen_pending = true; }
+
 void scannerApplyPending() {
   if (!s_reopen_pending) return;
   s_reopen_pending = false;

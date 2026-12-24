@@ -1,6 +1,7 @@
 #include "printer.h"
 
 #include "bridge.h"
+#include "light.h"
 
 // BluetoothSerial is marked [[deprecated]] in Arduino core 3.x ("won't be
 // supported in version 4.0.0 by default"). It is still the only Arduino API
@@ -306,6 +307,7 @@ JobStatus jobBegin() {
     return JOB_NO_PRINTER;
   }
   s_busy      = true;
+  lightPrinting(true);
   s_jobStart  = millis();
   s_jobBytes  = 0;
   s_txLen     = 0;
@@ -315,6 +317,7 @@ JobStatus jobBegin() {
     recordLast(JOB_CONNECT_FAILED, 0, ms);
     logLine("Job: connect failed (%lu ms)", (unsigned long)ms);
     s_busy = false;
+    lightPrinting(false);
     xSemaphoreGive(s_lock);
     return JOB_CONNECT_FAILED;
   }
@@ -393,6 +396,7 @@ JobResult jobEnd(bool aborted) {
           (unsigned)r.bytes, (unsigned long)r.ms, (unsigned)heapFree(), (unsigned)heapLargest());
   s_lastUse = millis();
   s_busy = false;
+  lightPrinting(false);
   xSemaphoreGive(s_lock);
   return r;
 }

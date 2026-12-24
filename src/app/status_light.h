@@ -1,0 +1,21 @@
+#pragma once
+
+#include <stdint.h>
+
+// The status light: LEDs on a print bridge on the cable
+// (services/bridge_wire.h).
+//   blue   a known spool lies on the scale
+//   amber  a tag nobody knows, or a warning
+//   green  saved          red  something failed
+//   violet a print runs (the bridge shows that by itself)
+// Dark otherwise, and once the display has dimmed.
+
+enum StatusLightLevel : uint8_t { LIGHT_LEVEL_OFF = 0, LIGHT_LEVEL_DIM, LIGHT_LEVEL_BRIGHT, LIGHT_LEVEL_COUNT };
+
+StatusLightLevel statusLightLevel();                 // NVS "light", default dim
+void statusLightSetLevel(StatusLightLevel level);
+// A few seconds of green, amber or red for a message on the status line, by
+// the colour of its text.
+void statusLightMessage(uint32_t text_color);
+// From the loop, every pass.
+void statusLightLoop();

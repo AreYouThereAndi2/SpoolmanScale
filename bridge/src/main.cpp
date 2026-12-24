@@ -1,4 +1,5 @@
-// Druckbruecke: WLAN -> Bluetooth Classic SPP bridge for the TYPONOS PM240.
+// Druckbruecke: WLAN or a cable from the scale -> Bluetooth Classic SPP, for
+// the TYPONOS PM240.
 // See bridge.h for the why and README.md for the API.
 
 #include <Arduino.h>
@@ -6,12 +7,15 @@
 #include "auth.h"
 #include "bridge.h"
 #include "button.h"
+#include "dht11.h"
 #include "keys.h"
+#include "light.h"
 #include "media.h"
 #include "net.h"
 #include "printer.h"
 #include "scratch.h"
 #include "web.h"
+#include "wire.h"
 
 // How often the free heap goes to the log. Without PSRAM it is the number to
 // watch, and a slow leak shows up here long before a crash.
@@ -36,6 +40,9 @@ void setup() {
   printerBegin();
   netBegin();
   webBegin();
+  dht11Begin();
+  lightBegin();
+  wireBegin();
   logLine("Heap: %u free, %u largest block, IRAM %u more (32-bit only)", (unsigned)heapFree(),
           (unsigned)heapLargest(), (unsigned)(ESP.getFreeHeap() - heapFree()));
 }
@@ -46,6 +53,8 @@ void loop() {
   printerLoop();
   keysLoop();
   buttonLoop();
+  dht11Loop();
+  wireLoop();
   if (millis() - s_heapLog > HEAP_LOG_MS) {
     s_heapLog = millis();
     logLine("Heap: %u free, %u min, %u largest block", (unsigned)heapFree(),

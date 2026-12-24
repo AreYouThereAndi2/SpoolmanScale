@@ -11,6 +11,7 @@
 #include <string.h>
 
 #include "hardware/sd_logger.h"
+#include "services/bridge_wire.h"
 #include "services/mdns_service.h"
 #include "services/tspl_printer.h"
 
@@ -116,6 +117,8 @@ static void dechunk(char* buf) {
 #define PB_ERR_CONNECT  -2
 #define PB_ERR_SEND     -3
 #define PB_ERR_TIMEOUT  -4
+static_assert(BRIDGE_WIRE_NOT_SENT == PB_ERR_CONNECT && BRIDGE_WIRE_BROKE_OFF == PB_ERR_SEND &&
+              BRIDGE_WIRE_NO_ANSWER == PB_ERR_TIMEOUT, "the cable reports failures the same way");
 
 // One request, Connection: close. Returns the HTTP status code or a PB_ERR_.
 // The answer's body, up to out_n - 1 bytes, lands in out. progress is called
@@ -133,6 +136,16 @@ static int request(const char* host_in, const char* api_key, const char* method,
   uint16_t port = 80;
   if (!splitHost(host_in, host, sizeof(host), &port)) return PB_ERR_RESOLVE;
   const bool track = progress != nullptr;
+  if (track) s_phase = BLE_PHASE_CONNECT;
+  // The cable first. When it stays silent, nothing has been sent, and the
+  // bridge is asked over the WLAN after all - unless the cable is all there is.
+  if (bridgeWireUp()) {
+    if (track) { s_total = len; s_sent = 0; if (len) s_phase = BLE_PHASE_SEND; }
+    const int code = bridgeWireRequest(method, path, extra, body, len, wait_ms, out, out_n,
+                                       track ? &s_sent : nullptr, progress);
+    if (code != BRIDGE_WIRE_NOT_SENT) return code;
+  }
+  if (strcmp(host, BRIDGE_WIRE_HOST) == 0) return PB_ERR_CONNECT;
   if (track) s_phase = BLE_PHASE_CONNECT;
   if (progress) progress();
   IPAddress ip;

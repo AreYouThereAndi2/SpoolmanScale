@@ -2732,8 +2732,8 @@ const char* const STRINGS[][2] = {
     "The PM240 does not print over Bluetooth LE, only over classic Bluetooth. Pick the Wi-Fi bridge entry for it." },  // STR_W_P_PM240_HINT
   { "Adresse der Druckbrücke",
     "Print bridge address" },  // STR_W_P_BRIDGE_HOST
-  { "printbridge.local oder eine IP-Adresse, wahlweise mit :Port. Die Brücke selbst wird auf ihrer eigenen Seite eingerichtet.",
-    "printbridge.local or an IP address, optionally with :port. The bridge itself is set up on its own page." },  // STR_W_P_BRIDGE_HOST_HINT
+  { "printbridge.local oder eine IP-Adresse, wahlweise mit :Port. Hängt die Brücke am Kabel, genügt \"kabel\". Sie selbst wird auf ihrer eigenen Seite eingerichtet.",
+    "printbridge.local or an IP address, optionally with :port. For a bridge on the cable, \"kabel\" is enough. The bridge itself is set up on its own page." },  // STR_W_P_BRIDGE_HOST_HINT
   { "API-Schlüssel der Druckbrücke",
     "Print bridge API key" },  // STR_W_P_BRIDGE_KEY
   { "Nur nötig, wenn auf der Brücke einer gesetzt ist. Leer gelassen bleibt der gespeicherte; geleert und gespeichert wird er entfernt. Geprüft wird er erst beim Drucken.",
@@ -2900,6 +2900,16 @@ const char* const STRINGS[][2] = {
     "Spool #%d archived" },  // STR_EMPTY_DONE
   { "Spule #%d nicht archiviert",
     "Spool #%d not archived" },  // STR_EMPTY_FAILED
+  // The print bridge on the cable (services/bridge_wire.h)
+  { "Kabel zur Waage", "Cable to the scale" },  // STR_W_P_CABLE
+  { "verbunden, gedruckt wird über das Kabel", "connected, prints go over the cable" },  // STR_W_P_CABLE_ON
+  { "keins erkannt, es geht über das WLAN", "none found, prints go over the WLAN" },  // STR_W_P_CABLE_OFF
+  { "Statuslicht", "Status light" },  // STR_W_P_LIGHT
+  { "Aus", "Off" },  // STR_W_P_LIGHT_OFF
+  { "Gedimmt", "Dim" },  // STR_W_P_LIGHT_DIM
+  { "Hell", "Bright" },  // STR_W_P_LIGHT_BRIGHT
+  { "Blau: Spule erkannt. Gelb: Tag unbekannt oder Hinweis. Grün: gespeichert. Rot: Fehler. Violett: Etikett wird gedruckt.",
+    "Blue: spool recognised. Amber: unknown tag or a warning. Green: saved. Red: something failed. Violet: a label is printing." },  // STR_W_P_LIGHT_HINT
 };
 
 StringID tagWriteResultString(uint8_t code) {

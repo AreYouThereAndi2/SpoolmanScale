@@ -40,9 +40,23 @@ Kurze Hinweise:
 - WLAN-Passwort und API-Schlüssel kommen nur mit, wenn das Häkchen gesetzt ist. Die Datei dann sicher aufbewahren.
 - **Einspielen** schreibt die Datei zurück, danach startet die Waage neu. Gerätewerte wie die Firmware-Version oder ob ein HX711 gefunden wurde, misst die Waage selbst neu.
 
+## Statuslicht (Druckbrücke am Kabel)
+
+Hängen LEDs an einer Druckbrücke im Gehäuse (Aufbau: [Stufe 7](1-aufbau.md#stufe-7-druckbrücke-im-gehäuse-mit-statuslicht-und-dht11-optional-ab-v01018)), zeigt die Waage damit, was gerade ist:
+
+| Farbe | Bedeutung |
+|---|---|
+| Blau | bekannte Spule liegt auf |
+| Gelb | Tag unbekannt, oder ein Hinweis in der Statuszeile |
+| Grün | gespeichert |
+| Rot | Fehler, Text in der Statuszeile |
+| Violett | Etikett wird gedruckt |
+
+Mit dem gedimmten Display geht auch das Licht aus. Aus, gedimmt oder hell: Weboberfläche → Drucker → **Statuslicht**.
+
 ## Raumklima (Klimasensor SHT4x)
 
-Mit einem SHT4x (Aufbau: [Stufe 6](1-aufbau.md#stufe-6-klimasensor-sht4x-optional-ab-v01016)) zeigt die Waage das Raumklima:
+Mit einem DHT11 an der Druckbrücke ([Stufe 7](1-aufbau.md#stufe-7-druckbrücke-im-gehäuse-mit-statuslicht-und-dht11-optional-ab-v01018)) oder einem SHT4x (Aufbau: [Stufe 6](1-aufbau.md#stufe-6-klimasensor-sht4x-optional-ab-v01016)) zeigt die Waage das Raumklima:
 
 - **Kopfzeile:** ein Tropfen mit Luftfeuchte und Temperatur, z. B. „52 %  21°“. Ein Tipp öffnet den Klima-Bildschirm. Wird die Kopfzeile zu voll, fällt zuerst die Temperatur weg, dann der ganze Chip.
 - **Klima-Bildschirm:** Luftfeuchte und Temperatur groß, ihr Bereich über den gezeigten Zeitraum und je eine Kurve. Die Zeitachse wächst mit dem Verlauf von 1 bis 24 Stunden. Der Knopf **°C** oben wechselt die Raumtemperatur auf **°F** und zurück (Druck- und Trocknungstemperaturen bleiben in °C). Das **?** erklärt, was gemessen und gespeichert wird.

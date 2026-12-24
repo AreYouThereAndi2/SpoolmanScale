@@ -58,8 +58,8 @@ static const char* rssiWord(int r) {
 static String climateJson() {
   if (!climateSensorPresent()) return F("{\"present\":false}");
   char b[224];
-  int n = snprintf(b, sizeof(b), "{\"present\":true,\"addr\":\"0x%02X\",\"serial\":\"%08lX\"",
-                   climateSensorAddress(), (unsigned long)climateSensorSerial());
+  int n = snprintf(b, sizeof(b), "{\"present\":true,\"bridge\":%s,\"addr\":\"0x%02X\",\"serial\":\"%08lX\"",
+                   climateSensorViaBridge() ? "true" : "false", climateSensorAddress(), (unsigned long)climateSensorSerial());
   ClimateReading r;
   if (n > 0 && n < (int)sizeof(b) && climateSensorReading(&r)) {
     n += snprintf(b + n, sizeof(b) - n, ",\"t\":%.2f,\"rh\":%.2f,\"age\":%lu",
