@@ -15,3 +15,7 @@ bool appAdoptSpoolForWeighing(int spool_id);
 // (Spoolman answers 409, upstream b67c31a). `why` goes into the log. Does
 // nothing with the automatic off or before the spool was weighed.
 void appAutoWeighAgain(const char* why);
+
+// Takes back the questions waiting for this spool's removal (storage place,
+// AMS bay): it was archived and goes to neither.
+void appDropRemovalQuestions(int spool_id);

@@ -5,6 +5,12 @@ Ein kleines ESP32-Board neben dem Etikettendrucker. Es nimmt Druckaufträge übe
 > [!NOTE]
 > Am echten Board mit PM240 geprüft: Kopplung und Übertragung über Bluetooth Classic klappen, der PM240 druckt `BITMAP`-Aufträge, aber kein `TEXT`, und braucht vor dem Auftrag keine Statusabfrage. Noch nicht alles ist am Drucker ausprobiert (siehe [Offen](#offen)); Rückmeldungen mit dem seriellen Log (115200 Baud) helfen.
 
+## Änderungen in 0.2.9
+
+- **Lange Bons mit Drehung 180 richtig herum:** Der Drucker drehte jede 100-mm-Seite einzeln, ein längerer Bon kam dadurch mit vertauschten Seiten heraus. Jetzt dreht die Druckbrücke den ganzen Auftrag, bis 25,6 cm Länge; längere lehnt sie mit `400 too large` ab. Ohne Drehung bleibt es bei 2 m.
+- **Testdruck auf Endlosrollen** ist jetzt rund 11 cm lang, mit durchgehenden Seitenlinien und einem Strich alle 10 mm. So sieht man, ob sich die Druckseiten ohne Lücke aneinanderreihen und ob die Länge stimmt.
+- **Flashen im Browser:** eigene Seite mit Installieren-Knopf (siehe [Flashen](#flashen)).
+
 ## Änderungen in 0.2.8
 
 - **Passwort statt Schlüssel merken:** Die Weboberfläche und alle Einstellungen lassen sich mit einem selbst gewählten Passwort schützen (siehe [Passwort](#passwort)). Der Browser fragt danach und kann es sich merken.
@@ -52,13 +58,15 @@ Das Board steht am besten in Bluetooth-Reichweite des Druckers (wenige Meter) un
 
 ## Flashen
 
+**Im Browser** (am einfachsten): **[areyouthereandi2.github.io/SpoolmanScale/bridge](https://areyouthereandi2.github.io/SpoolmanScale/bridge/)** am Computer in Chrome oder Edge öffnen, Board per USB anschließen, „Installieren“. Die Seite bietet immer die Firmware des neuesten Releases ab 0.2.9 an.
+
 **Mit esptool** (Image aus dem GitHub-Release, Tag `bridge-v…`):
 
 ```
 esptool.py --chip esp32 --baud 460800 write_flash 0x0 Druckbruecke.bin
 ```
 
-`Druckbruecke.bin` ist das komplette Image (Bootloader, Partitionstabelle, Anwendung) und gehört an Adresse **0x0**.
+`Druckbruecke.bin` ist das komplette Image (Bootloader, Partitionstabelle, Anwendung) und gehört an Adresse **0x0**. Es überschreibt auch die Einstellungen (WLAN, Drucker, Rollen, Schlüssel); die Browser-Seite lässt sie stehen, wenn der Haken zum Löschen nicht gesetzt ist.
 
 **Selbst bauen** (PlatformIO 6.2 oder neuer):
 
@@ -66,8 +74,6 @@ esptool.py --chip esp32 --baud 460800 write_flash 0x0 Druckbruecke.bin
 pio run -d bridge -t upload
 pio device monitor -b 115200
 ```
-
-**Im Browser** (ESP Web Tools): `bridge/manifest.json` ist dafür vorbereitet. Eine eigene Flasher-Seite gibt es noch nicht (siehe [Offen](#offen)).
 
 Manche Boards gehen nur in den Flash-Modus, wenn man beim Verbinden die Taste **BOOT** gedrückt hält.
 
@@ -205,5 +211,11 @@ Alles zurücksetzen (auch WLAN und Drucker) geht weiterhin durch neues Flashen m
 
 ## Offen
 
-- Am echten PM240 noch nicht ausprobiert: gedrehte Etiketten (Drehrichtung, Versatz), Endlospapier in Seiten (fügen sie sich lückenlos aneinander?), Rollen mit schwarzer Markierung (`BLINE`), `DIRECTION 1` für Drehung 180 auf Endlospapier.
-- Flasher-Seite im Browser: `manifest.json` erwartet das Image unter `bridge/webflasher/Druckbruecke.bin` auf GitHub Pages; der Workflow legt es bisher nur ins Release.
+Am echten PM240 noch nicht ausprobiert. Für jeden Punkt reicht ein **Testdruck** mit der passenden Rolle:
+
+| Was | So testen | Richtig ist |
+|---|---|---|
+| Gedrehte Etiketten | Dymo 99012 einlegen und als eingelegte Rolle wählen, „Testdruck“ | Der Rahmen ist an allen vier Seiten ganz drauf, der Text ist quer lesbar |
+| Endlospapier in Seiten | Kassenrolle, „Testdruck“ | Die Linien links und rechts laufen ohne Lücke durch, die Striche haben überall 10 mm Abstand |
+| Endlospapier mit Drehung 180 | Kassenrolle, Drehung 180, „Testdruck“ | wie oben, der ganze Abschnitt steht auf dem Kopf |
+| Schwarze Markierung (`BLINE`) | Rolle mit Markierung, Erkennung „schwarze Markierung“, zweimal „Testdruck“ | Beide Etiketten sitzen gleich, es wird keins übersprungen |

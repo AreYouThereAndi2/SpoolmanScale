@@ -32,7 +32,6 @@ struct TsplParams {
   int  markOffset10 = 0;   // BLINE extra feed
   int  density = 10;
   int  speed = 0;          // 0: printer default
-  int  direction = 0;      // 0 or 1 (DIRECTION 1 turns the print by 180)
   int  xOffset = 0;        // BITMAP x
   int  printableW = 384;   // dots per row, a multiple of 8
   int  copies = 1;

@@ -11,6 +11,7 @@
 #include "ams_assign_popup.h"
 #include "ams_detail_popup.h"
 #include "ui/printer_popups.h"
+#include "ui/empty_spool_popup.h"
 #include "app/scan_action.h"
 #include "confirm_popup.h"
 #include "info_popup.h"
@@ -45,6 +46,7 @@ bool uiModalWaiting() {
       || isAmsAssignPopupOpen()
       || isAmsDetailPopupOpen()
       || isPrinterPopupOpen()
+      || isEmptySpoolPopupOpen()
       || scanQuestionOpen();
 }
 
@@ -282,6 +284,25 @@ bool lvPoolHasRoomForRow() {
   // business now: a row's blocks are small enough for any gap it has, and a
   // block that finds none goes to PSRAM instead of failing.
   return lvMemInternalRoom(LV_ROW_RESERVE_BYTES);
+}
+
+void lvListRowsBegin(LvListRows* rows, const char* name) {
+  rows->name       = name;
+  rows->psram_from = -1;
+  rows->cut        = false;
+}
+
+bool lvListRowFits(LvListRows* rows, int row) {
+  if (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < LV_LIST_PSRAM_FLOOR_BYTES) {
+    logSDf("%s: PSRAM low, list cut at %d rows", rows->name, row);
+    rows->cut = true;
+    return false;
+  }
+  if (rows->psram_from < 0 && !lvPoolHasRoomForRow()) {
+    rows->psram_from = row;
+    logSDf("%s: internal RAM at its reserve, rows from %d on go to PSRAM", rows->name, row);
+  }
+  return true;
 }
 
 int filamanStatusStrId(int status_id) {

@@ -1,6 +1,6 @@
 {
   "name": "Druckbrücke",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "home_assistant_domain": null,
   "new_install_prompt_erase": true,
   "new_install_improv_wait_time": 0,
@@ -9,8 +9,20 @@
       "chipFamily": "ESP32",
       "parts": [
         {
+          "path": "webflasher/bootloader.bin",
+          "offset": 4096
+        },
+        {
+          "path": "webflasher/partitions.bin",
+          "offset": 32768
+        },
+        {
+          "path": "webflasher/boot_app0.bin",
+          "offset": 57344
+        },
+        {
           "path": "webflasher/Druckbruecke.bin",
-          "offset": 0
+          "offset": 65536
         }
       ]
     }

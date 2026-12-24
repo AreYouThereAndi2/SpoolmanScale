@@ -110,6 +110,12 @@ static void unlinkConfirmCb(lv_event_t *e) {
   unlink_pending = true;
 }
 
+void requestSpoolUnlink(int spool_id) {
+  unlink_all      = true;
+  unlink_spool_id = spool_id;
+  unlink_pending  = true;
+}
+
 static void runUnlink() {
   const bool all      = unlink_all;
   const int  spool_id = unlink_spool_id;
@@ -586,6 +592,8 @@ void fetchAndFillLocationList() {
   // Location rows - API gibt Array von Strings zurück
   int loc_shown = 0;
   bool loc_limit_hit = false;
+  LvListRows rows;
+  lvListRowsBegin(&rows, "LOC");
   for (JsonVariant v : locs) {
     if (loc_shown >= location_list_limit) { loc_limit_hit = true; break; }
     // The whole name: it is what the tap below writes back, and a cut one
@@ -595,11 +603,7 @@ void fetchAndFillLocationList() {
     char* loc_name = s_loc_names[loc_shown];
     snprintf(loc_name, LOCATION_NAME_MAX, "%s", v.as<const char*>() ? v.as<const char*>() : "-");
 
-    // Same reserve as the spool lists, same reason - see lvPoolHasRoomForRow().
-    if (!lvPoolHasRoomForRow()) {
-      logSDf("LOC: LVGL pool low, list cut at %d rows", loc_shown);
-      break;
-    }
+    if (!lvListRowFits(&rows, loc_shown)) { loc_limit_hit = true; break; }
     lv_obj_t *row = lv_btn_create(list);
     if (!row) { logSDf("LOC: no room for a row, list cut at %d", loc_shown); break; }
     lv_obj_set_size(row, 370, 44);

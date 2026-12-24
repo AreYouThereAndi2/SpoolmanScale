@@ -45,9 +45,10 @@ void          amsPickDropPending();
 // safe from anywhere.
 void amsPickShow();
 
-// The same picker, asked for by a tap rather than by a removal: the AMS button
-// on a device without a load cell. Notes the spool and opens the page whether
-// or not the removal question is switched on - the tap is the question.
+// The same picker, asked for by a tap rather than by a removal: an AMS button
+// while a known spool lies on the reader. Notes the spool and opens the page
+// whether or not the removal question is switched on - the tap is the
+// question. A bay picked this way is not asked about again on removal.
 void amsPickOpenFor(int spool_id, const char* spool_name);
 
 // Drops a note nobody acted on. Called from appLoop().

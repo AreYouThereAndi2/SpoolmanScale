@@ -48,6 +48,10 @@ bool scratchAlloc(ScratchRegion r, size_t size, ScratchArea* a) {
   return true;
 }
 
+size_t scratchSize(ScratchRegion r) {
+  return REGION_SIZE[r];
+}
+
 bool scratchWrite(const ScratchArea& a, size_t pos, const void* data, size_t len) {
   if (!s_part || pos + len > a.size) return false;
   return esp_partition_write(s_part, a.off + pos, data, len) == ESP_OK;

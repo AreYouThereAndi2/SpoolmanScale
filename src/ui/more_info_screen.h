@@ -14,3 +14,7 @@ void handleMoreInfoDeferredActions();
 void hideMoreInfoOverlays();
 // Frees the unlink confirmation, for the navigation.
 void closeMoreInfoPopups();
+
+// Releases every tag binding of the loaded spool on the next loop pass, as the
+// unlink button does, and asks afterwards whether to erase the tag.
+void requestSpoolUnlink(int spool_id);

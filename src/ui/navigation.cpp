@@ -16,6 +16,7 @@
 #include "ui/confirm_popup.h"
 #include "ui/connection_screen.h"
 #include "ui/extra_fields_screen.h"
+#include "ui/empty_spool_popup.h"
 #include "ui/language_screen.h"
 #include "ui/nfc_reset_popup.h"
 #include "ui/ota_github.h"
@@ -114,6 +115,7 @@ void hideAllOverlays() {
   // under the new screen. The deletes are asynchronous, so this is safe from
   // the callbacks hideAllOverlays() is reached from.
   closeConfirmPopups();
+  closeEmptySpoolPopup();
   closeRebootPopup();
   closeNfcResetHint();
   closeFactoryResetPopup();

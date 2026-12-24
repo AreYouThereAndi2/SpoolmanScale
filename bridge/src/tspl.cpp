@@ -64,7 +64,8 @@ bool TsplSink::startPage() {
     mm(g, sizeof(g), _p.continuous ? 0 : _p.gap10);
     putf("GAP %s,0 mm\r\n", g);
   }
-  putf("DIRECTION %d,0\r\nDENSITY %d\r\n", _p.direction, _p.density);
+  // Always 0: what has to be turned arrives turned.
+  putf("DIRECTION 0,0\r\nDENSITY %d\r\n", _p.density);
   if (_p.speed > 0) putf("SPEED %d\r\n", _p.speed);
   return putf("CLS\r\nBITMAP %d,0,%d,%d,1,", _p.xOffset, _p.printableW / 8, rows);
 }

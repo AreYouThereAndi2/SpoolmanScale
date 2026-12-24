@@ -1761,6 +1761,19 @@ enum StringID {
   STR_DRY_HELP,  // the ? on the drying reminder
   STR_DRY_HELP_CLIMATE,  // the same with a climate sensor
 
+  // An empty spool after weighing (ui/empty_spool_popup.cpp)
+  STR_EMPTY_ASK,
+  STR_EMPTY_ASK_SUB,
+  STR_EMPTY_ASK_INFO,
+  STR_EMPTY_TITLE,
+  STR_EMPTY_QUESTION,
+  STR_EMPTY_HINT,
+  STR_EMPTY_ARCHIVE_FREE,
+  STR_EMPTY_ARCHIVE_ONLY,
+  STR_EMPTY_NOT_NOW,
+  STR_EMPTY_DONE,
+  STR_EMPTY_FAILED,
+
   STR_COUNT
 };
 

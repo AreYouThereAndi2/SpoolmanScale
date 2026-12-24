@@ -60,15 +60,34 @@ void logLvMem(const char* tag, int rows);
 // Whether internal RAM can still take one more list row. Asked before a row is
 // built rather than after each object in it: a row is five objects, and
 // running out between the second and the third was the crash above. Since
-// LVGL can fall back to PSRAM that crash is gone, but a list still stops
-// here: rows in PSRAM scroll with a stutter, so a list is no longer than the
-// old pool allowed.
+// LVGL can fall back to PSRAM that crash is gone. A list goes on there, see
+// lvListRowFits() below; a card or a tile that asks here is not built.
 //
 // The reserve scales with the pointer width, so the same number covers the
 // device and the 64 bit host the simulator runs on, where every object is
 // about twice the size.
 #define LV_ROW_RESERVE_BYTES  (3072u * (sizeof(void*) / 4u))
 bool lvPoolHasRoomForRow();
+
+// A list that goes on past the internal reserve instead of stopping there
+// (upstream fc067ce3). The rows before the reserve stay in internal RAM, the
+// rest are built in PSRAM: scrolling down to those may stutter, but a row left
+// out cannot be chosen at all, and the newest spool was the one that went
+// missing. Only for a list with an upper bound of its own (spool_list_limit,
+// LINK_GROUP_MAX, location_list_limit): this stops it only when PSRAM itself
+// runs short.
+//
+// One LvListRows per list build, begun before the first row. `cut` is set
+// when a row was refused, for the hint that the list is incomplete.
+#define LV_LIST_PSRAM_FLOOR_BYTES  (128u * 1024u)
+struct LvListRows {
+  const char* name;        // for the log, e.g. "FilteredSpoolList"
+  int         psram_from;  // first row built past the reserve, -1: none
+  bool        cut;         // a row was refused, the list is incomplete
+};
+void lvListRowsBegin(LvListRows* rows, const char* name);
+// Asked before row `row` (0 based) is built; false only when PSRAM is short.
+bool lvListRowFits(LvListRows* rows, int row);
 
 // Neutral grey for a colour swatch with no usable colour behind it.
 #define SWATCH_FALLBACK_COLOR UI_COL_SWATCH_NONE

@@ -145,6 +145,37 @@ jobs:
           name: Druckbruecke-${{ steps.version.outputs.version }}-${{ github.sha }}
           path: out/*.bin
           retention-days: 14
+      - name: Publish the image for the flasher page
+        # GitHub Pages serves bridge/index.html from main. The page installs
+        # the files in bridge/webflasher/; a release download cannot stand in
+        # for them: those come without CORS headers. Four parts, not the
+        # complete image: that one is padded over the NVS at 0x9000 and would
+        # wipe WLAN, printer, rolls and keys. One commit with these files on
+        # top of main, whatever the tag points at; the push is tried again
+        # when something else lands on main meanwhile.
+        if: github.ref_type == 'tag'
+        run: |
+          B=bridge/.pio/build/esp32dev
+          mkdir -p /tmp/flasher
+          cp bridge/manifest.json $B/bootloader.bin $B/partitions.bin /tmp/flasher/
+          cp $B/firmware.bin /tmp/flasher/Druckbruecke.bin
+          # otadata, blank: boots app0, where the page puts the firmware.
+          cp "$(find ~/.platformio/packages -path '*framework-arduinoespressif32*' -name boot_app0.bin | head -1)" /tmp/flasher/boot_app0.bin
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for try in 1 2 3; do
+            git fetch origin +refs/heads/main:refs/remotes/origin/main
+            git checkout -f -B ci-main origin/main
+            mkdir -p bridge/webflasher
+            cp /tmp/flasher/*.bin bridge/webflasher/
+            cp /tmp/flasher/manifest.json bridge/manifest.json
+            git add bridge/webflasher/*.bin bridge/manifest.json
+            git diff --cached --quiet && exit 0
+            git commit -m "CI: publish Druckbruecke ${{ steps.version.outputs.version }}"
+            git push origin ci-main:main && exit 0
+          done
+          echo "::error::could not push the flasher image to main"
+          exit 1
       - name: Create GitHub Release
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2

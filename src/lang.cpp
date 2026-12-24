@@ -2876,6 +2876,30 @@ const char* const STRINGS[][2] = {
     "The drying reminder colours the drying date of every spool: green, amber from the first threshold, red from the second. It counts the days since the last drying.\n\nMaterial: every material has its own thresholds, set in the browser. A material stored airtight has its thresholds multiplied by the factor for airtight storage.\n\nManual: two thresholds for every spool, set here with a tap." },  // STR_DRY_HELP
   { "Die Trocknungserinnerung färbt bei jeder Spule das Trocknungsdatum: grün, gelb ab der ersten Schwelle, rot ab der zweiten. Gezählt werden die Tage seit dem letzten Trocknen.\n\nMaterial: Jedes Material hat eigene Schwellen, einstellbar im Browser. Lagert ein Material luftdicht, werden seine Schwellen mit dem Faktor für luftdichte Lagerung multipliziert.\n\nManuell: Zwei Schwellen für alle Spulen, hier zum Antippen.\n\nRaumklima einrechnen: Mit dem Klimasensor zählt jeder Tag nach seiner mittleren Luftfeuchte. 50 % zählt als ein Tag. Bei 60 % zählen 5 Tage wie 6, bei 40 % wie 4. Höchstens zählt ein Tag doppelt, mindestens halb. Tage ohne Messung zählen als ein Tag, daher wirkt das Klima erst nach und nach. Im Modus Material gilt es nur für Materialien, die nicht luftdicht lagern, im Modus Manuell für alle Spulen. Das Filament sollte im selben Raum wie die Waage lagern.",
     "The drying reminder colours the drying date of every spool: green, amber from the first threshold, red from the second. It counts the days since the last drying.\n\nMaterial: every material has its own thresholds, set in the browser. A material stored airtight has its thresholds multiplied by the factor for airtight storage.\n\nManual: two thresholds for every spool, set here with a tap.\n\nCount room climate: with the climate sensor, every day counts by its mean humidity. At 50 % a day counts as one. At 60 %, 5 days count as 6; at 40 %, as 4. A day counts at most double and at least half. Days without a measurement count as one day, so the climate shows its effect only over time. In the material mode it applies only to materials not stored airtight, in the manual mode to every spool. The filament should be kept in the same room as the scale." },  // STR_DRY_HELP_CLIMATE
+
+  // An empty spool after weighing
+  { "Leere Spule erkennen",
+    "Detect empty spools" },  // STR_EMPTY_ASK
+  { "Nach dem Wiegen Archivieren anbieten",
+    "Offer to archive after weighing" },  // STR_EMPTY_ASK_SUB
+  { "Bleiben nach dem Wiegen höchstens 10 g Filament übrig, fragt die Waage, ob die Spule leer ist. Archivieren + Tag frei: Die Spule kommt ins Archiv und ihr NFC-Tag wird gelöst, damit er auf die nächste Rolle kann. Die Waage fragt danach, ob sie die Daten auf dem Tag löschen soll. Gesperrt wird ein Tag nie. Gefragt wird nur, wenn ein Leergewicht hinterlegt ist.",
+    "When at most 10 g of filament are left after weighing, the scale asks whether the spool is empty. Archive + free tag: the spool is archived and its NFC tag is released, ready for the next spool. The scale then asks whether to erase the data on the tag. A tag is never locked. It only asks when an empty weight is stored." },  // STR_EMPTY_ASK_INFO
+  { "Spule #%d",
+    "Spool #%d" },  // STR_EMPTY_TITLE
+  { "Spule leer? Noch %.0f g übrig.",
+    "Spool empty? %.0f g left." },  // STR_EMPTY_QUESTION
+  { "Mit freiem Tag kannst du ihn auf die nächste Rolle kleben.",
+    "A freed tag can go onto the next spool." },  // STR_EMPTY_HINT
+  { "Archivieren + Tag frei",
+    "Archive + free tag" },  // STR_EMPTY_ARCHIVE_FREE
+  { "Nur archivieren",
+    "Archive only" },  // STR_EMPTY_ARCHIVE_ONLY
+  { "Nicht jetzt",
+    "Not now" },  // STR_EMPTY_NOT_NOW
+  { "Spule #%d archiviert",
+    "Spool #%d archived" },  // STR_EMPTY_DONE
+  { "Spule #%d nicht archiviert",
+    "Spool #%d not archived" },  // STR_EMPTY_FAILED
 };
 
 StringID tagWriteResultString(uint8_t code) {

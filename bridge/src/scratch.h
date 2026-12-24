@@ -30,6 +30,7 @@ void   scratchBegin();
 // Erases enough sectors for size bytes. False when there is no partition or
 // the region is too small.
 bool   scratchAlloc(ScratchRegion r, size_t size, ScratchArea* a);
+size_t scratchSize(ScratchRegion r);
 bool   scratchWrite(const ScratchArea& a, size_t pos, const void* data, size_t len);
 // Maps the area for reading; scratchUnmap() when done.
 const uint8_t* scratchMap(const ScratchArea& a, uint32_t* handle);

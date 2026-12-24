@@ -11,7 +11,8 @@
 
 // Rows per TSPL page on continuous paper (100 mm). The printer gets each
 // page as SIZE/BITMAP/PRINT of its own, so neither side holds a long
-// receipt whole. Untested on the PM240: whether pages join without a gap.
+// receipt whole. The test print on a continuous roll shows whether the
+// pages join without a gap.
 #define SEG_ROWS 800
 // The longest continuous job, in rows (2 m).
 #define MAX_CONT_ROWS 16000
@@ -42,9 +43,6 @@ static TsplParams paramsFor(const MediaProfile& m, const MediaGeom& g, int copie
   p.markOffset10 = m.markOffset10;
   p.density = m.density;
   p.speed = m.speed;
-  // Continuous paper cannot be turned in RAM (it streams); the printer
-  // turns it instead. Labels are turned by the bridge, DIRECTION stays 0.
-  p.direction = (p.continuous && m.rotation == 180) ? 1 : 0;
   p.xOffset = g.x_offset;
   p.printableW = g.printable_w;
   p.copies = copies;
@@ -53,14 +51,30 @@ static TsplParams paramsFor(const MediaProfile& m, const MediaGeom& g, int copie
   return p;
 }
 
-// A label that is turned goes through the flash scratch.
+// A turned job goes through the flash scratch. A receipt too: turned by the
+// printer (DIRECTION 1, up to 0.2.8) every page was turned on its own, so a
+// receipt of several pages came out with its pages in the wrong order.
 static bool needsFrame(const MediaProfile& m) {
-  return m.kind == MEDIA_LABEL && m.rotation != 0;
+  return m.rotation != 0;
 }
 
 static void fail(JobReply& r, int code, const char* error) {
   r.code = code;
   r.error = error;
+}
+
+// Room for a turned job of h rows, or the reply says how many rows fit.
+static bool frameAlloc(JobReply& r, int w, int h, ScratchArea* area) {
+  if (scratchAlloc(SCRATCH_FRAME, (size_t)rowBytes(w) * h, area)) return true;
+  const int most = (int)(scratchSize(SCRATCH_FRAME) / rowBytes(w));
+  if (h > most) {
+    r.layoutW = w;
+    r.layoutH = most;
+    fail(r, 400, "too large");
+  } else {
+    fail(r, 500, "scratch");
+  }
+  return false;
 }
 
 static void fromResult(JobReply& r, const JobResult& res) {
@@ -93,8 +107,10 @@ int jobMedia(const String& requested, MediaProfile* out) {
   return strcmp(out->id, mediaLoadedId()) == 0 ? 0 : 409;
 }
 
-// Prints a frame (layout orientation, in the scratch) turned per profile.
-static void printFrame(JobReply& r, const MediaProfile& m, const MediaGeom& g, const ScratchArea& area, int copies) {
+// Prints a frame (layout orientation, h rows, in the scratch) turned per
+// profile.
+static void printFrame(JobReply& r, const MediaProfile& m, const MediaGeom& g, int h, const ScratchArea& area,
+                       int copies) {
   const JobStatus st = jobBegin();
   if (st != JOB_OK) {
     fail(r, jobHttpStatus(st), jobErrorText(st));
@@ -104,10 +120,16 @@ static void printFrame(JobReply& r, const MediaProfile& m, const MediaGeom& g, c
   uint32_t handle = 0;
   const uint8_t* frame = scratchMap(area, &handle);
   if (frame) {
+    // PRINT n repeats one page only: a longer receipt is sent once per copy.
+    const bool resend = m.kind == MEDIA_CONTINUOUS && h > SEG_ROWS && copies > 1;
     // A write that fails marks the job; jobEnd() reports it.
-    TsplSink ts(paramsFor(m, g, copies), g.printable_h, writeToPrinter, nullptr);
-    if (frameEmit(frame, g.layout_w, g.layout_h, m.rotation, ts, s_rowB)) ts.finish();
-    r.pages = ts.pages();
+    bool ok = true;
+    for (int c = 0; c < (resend ? copies : 1) && ok; c++) {
+      TsplSink ts(paramsFor(m, g, resend ? 1 : copies), m.kind == MEDIA_LABEL ? g.printable_h : h, writeToPrinter,
+                  nullptr);
+      ok = frameEmit(frame, g.layout_w, h, m.rotation, ts, s_rowB) && ts.finish();
+      r.pages += ts.pages();
+    }
     scratchUnmap(handle);
   }
   fromResult(r, jobEnd(false));
@@ -186,12 +208,11 @@ static void bmHeaderDone(int headerBytes) {
   b.oy = label ? (b.g.layout_h - b.ih) / 2 : 0;
   b.totalRows = label ? b.g.layout_h : b.ih;
   if (needsFrame(b.m)) {
-    const size_t bytes = (size_t)rowBytes(b.g.layout_w) * b.g.layout_h;
-    if (!scratchAlloc(SCRATCH_FRAME, bytes, &b.area)) {
-      bmFail(413, "too large");
+    if (!frameAlloc(b.reply, b.g.layout_w, b.totalRows, &b.area)) {
+      b.failed = true;
       return;
     }
-    b.fs = new (std::nothrow) ScratchFrameSink(b.area, b.g.layout_w, b.g.layout_h);
+    b.fs = new (std::nothrow) ScratchFrameSink(b.area, b.g.layout_w, b.totalRows);
     if (!b.fs) {
       bmFail(503, "no memory");
       return;
@@ -301,7 +322,7 @@ void bitmapEnd() {
     if (b.reply.code == 200) fromResult(b.reply, res);
     else b.reply.result = res;
   } else if (!b.failed && b.fs) {
-    if (b.fs->finish()) printFrame(b.reply, b.m, b.g, b.area, b.copies);
+    if (b.fs->finish()) printFrame(b.reply, b.m, b.g, b.totalRows, b.area, b.copies);
     else fail(b.reply, 500, "scratch");
   }
   bmCleanup();
@@ -634,10 +655,11 @@ JobReply docPrepare(const String& mediaQuery, MediaProfile* m, int* outW, int* o
   return r;
 }
 
-// Draws the frame of the test label over the rows that pass.
+// Draws the frame of the test label over the rows that pass; on a continuous
+// roll also a tick every 10 mm, to hold a ruler against.
 class BorderSink : public RowSink {
  public:
-  BorderSink(RowSink& out, int w, int h) : _out(out), _w(w), _h(h) {}
+  BorderSink(RowSink& out, int w, int h, bool ticks) : _out(out), _w(w), _h(h), _ticks(ticks) {}
   bool row(const uint8_t* bits) override {
     const int rb = rowBytes(_w);
     memcpy(s_rowA, bits, rb);
@@ -646,6 +668,7 @@ class BorderSink : public RowSink {
     } else {
       bitsFill(s_rowA, _w, 0, 3);
       bitsFill(s_rowA, _w, _w - 3, 3);
+      if (_ticks && _y % (10 * DOTS_PER_MM) < 2) bitsFill(s_rowA, _w, 0, 24);
     }
     _y++;
     return _out.row(s_rowA);
@@ -654,6 +677,7 @@ class BorderSink : public RowSink {
  private:
   RowSink& _out;
   int _w, _h, _y = 0;
+  bool _ticks;
 };
 
 // All rows of the document in reading orientation into sink.
@@ -670,7 +694,7 @@ static bool emitDoc(DocJob* d, RowSink& sink) {
     logLine("Document: no memory for the band, %u largest block", (unsigned)heapLargest());
     return false;
   }
-  BorderSink bs(sink, W, d->outH);
+  BorderSink bs(sink, W, d->outH, d->m.kind == MEDIA_CONTINUOUS);
   RowSink& out = d->border ? (RowSink&)bs : sink;
   // s_rowB is the shrink buffer; BorderSink uses s_rowA.
   const bool ok = docEmit(d->items, d->n, W, d->contentH, d->m.kind == MEDIA_LABEL ? d->g.layout_h : 0, d->valign,
@@ -690,17 +714,13 @@ static JobReply printDoc(DocJob* d) {
   r.height = d->outH;
   if (needsFrame(d->m)) {
     ScratchArea area;
-    const size_t bytes = (size_t)rowBytes(d->g.layout_w) * d->g.layout_h;
-    if (!scratchAlloc(SCRATCH_FRAME, bytes, &area)) {
-      fail(r, 413, "too large");
-      return r;
-    }
-    ScratchFrameSink fs(area, d->g.layout_w, d->g.layout_h);
+    if (!frameAlloc(r, d->g.layout_w, d->outH, &area)) return r;
+    ScratchFrameSink fs(area, d->g.layout_w, d->outH);
     if (!emitDoc(d, fs) || !fs.finish()) {
       fail(r, 503, "no memory");
       return r;
     }
-    printFrame(r, d->m, d->g, area, d->copies);
+    printFrame(r, d->m, d->g, d->outH, area, d->copies);
     return r;
   }
   const JobStatus st = jobBegin();
@@ -767,6 +787,17 @@ JobReply jobTestLabel(const MediaProfile& m, const String& ip, const String& hos
     it.align = DOC_CENTER;
     it.size = i == 0 ? 2 : 1;
     it.bold = i == 0;
+  }
+  if (m.kind == MEDIA_CONTINUOUS) {
+    // Longer than one page (SEG_ROWS), so the seam is on the paper.
+    for (const char* t : { "Die Linien links und rechts", "müssen ohne Lücke durchlaufen." }) {
+      DocItem& it = d->items[d->n++];
+      it.type = DOC_TEXT;
+      it.text = t;
+      it.align = DOC_CENTER;
+    }
+    d->items[d->n].type = DOC_FEED;
+    d->items[d->n++].dots = SEG_ROWS - 160;
   }
   d->items[d->n].type = DOC_FEED;
   d->items[d->n++].dots = 8;

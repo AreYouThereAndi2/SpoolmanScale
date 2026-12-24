@@ -13,6 +13,7 @@
 #include "hardware/sd_logger.h"
 #include "services/ams_assign.h"
 #include "services/ams_pick.h"
+#include "ui/empty_spool_popup.h"
 #include "services/auto_weight_state.h"
 #include "services/prefs_store.h"
 #include "services/spoolman_actions.h"
@@ -26,7 +27,6 @@
 #include "extras_chooser.h"
 #include "lang.h"
 #include "theme.h"
-
 
 static lv_obj_t *confirm_popup = nullptr;
 static int confirm_action = 0;
@@ -160,6 +160,7 @@ void handleConfirmPopupDeferredActions() {
       // interfere: it is BamBuddy only and amsAskActive() requires FilaMan.
       if (amsAskActive()) amsNoteMeasurement(sm_id, s_job_value, s_job_gross, backendWriteOk(code));
       if (amsPickActive()) amsPickNote(sm_id, sm_filament_name);
+      if (backendWriteOk(code)) emptySpoolConsider(s_job_value, s_job_gross);
       break;
     }
     case CJ_INITIAL:

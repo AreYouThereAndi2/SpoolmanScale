@@ -1212,6 +1212,10 @@ int bbGetAmsState(const char* base_url, const char* api_key, int printer_id,
   // ams_id * 4 + slot, so it is resolved back to a pair below.
   filter["tray_now"] = true;
 
+  // The printer's state word and job percentage, for the view's header.
+  filter["state"]    = true;
+  filter["progress"] = true;
+
   // vt_tray is an AMSTray array of its own at the top level, not a child of
   // ams, so the same field set has to be named a second time.
   JsonObject fv = filter["vt_tray"].to<JsonArray>().add<JsonObject>();
@@ -1238,9 +1242,15 @@ int bbGetAmsState(const char* base_url, const char* api_key, int printer_id,
   out.conn_known = !conn.isNull();
   out.connected  = conn | false;
   out.ams_exists = doc["ams_exists"] | false;
-  // The status payload carries no job progress. Left at the zero the struct
-  // starts with, the view reads it as "printing 0 %" on every idle printer.
+  // Left at the zero the struct starts with, the view reads the percentage as
+  // "printing 0 %" on every idle printer. BamBuddy sends progress as a float.
   out.job_percent = AMS_JOB_NA;
+  strncpy(out.state, doc["state"] | "", sizeof(out.state) - 1);
+  JsonVariantConst pct = doc["progress"];
+  if (!pct.isNull()) {
+    const int p = pct.as<int>();
+    if (p >= 0 && p <= 100) out.job_percent = (int8_t)p;
+  }
 
   // 255 is Bambu's "nothing loaded", and so is a missing field.
   const int tray_now = doc["tray_now"] | 255;

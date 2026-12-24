@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="../images/favicon.png">
+  <title>Druckbrücke – im Browser flashen</title>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #06080f;
+      color: #e8f0ff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .card {
+      background: #0d1525;
+      border: 1px solid #1a3060;
+      border-radius: 16px;
+      padding: 48px 40px;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .logo {
+      font-size: 32px;
+      font-weight: 700;
+      color: #28d49a;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .tagline {
+      color: #8aa8d0;
+      font-size: 15px;
+      margin-bottom: 40px;
+    }
+
+    .steps {
+      text-align: left;
+      margin-bottom: 36px;
+      background: #080d1a;
+      border-radius: 10px;
+      padding: 20px 24px;
+    }
+
+    .steps h3 {
+      color: #c8d8f0;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+    }
+
+    .steps ol {
+      padding-left: 20px;
+      color: #8aa8d0;
+      font-size: 14px;
+      line-height: 2;
+    }
+
+    .steps ol li span {
+      color: #c8d8f0;
+    }
+
+    esp-web-install-button {
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    [hidden] { display: none !important; }
+
+    .go {
+      background: #1a3020;
+      color: #40c080;
+      border: 1px solid #2a5030;
+      border-radius: 10px;
+      padding: 14px 32px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.15s;
+    }
+
+    .go:hover {
+      background: #2a5030;
+    }
+
+    .warning {
+      background: #1a1a08;
+      border: 1px solid #3a2800;
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: #f0b838;
+      font-size: 13px;
+      margin-bottom: 28px;
+      text-align: left;
+      line-height: 1.6;
+    }
+
+    .warning.help summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .warning.help[open] summary {
+      margin-bottom: 4px;
+    }
+
+    .warning strong:first-child {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .links {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+
+    .links a {
+      color: #8aa8d0;
+      text-decoration: none;
+      font-size: 13px;
+      transition: color 0.15s;
+    }
+
+    .links a:hover {
+      color: #28d49a;
+    }
+
+    .version {
+      color: #8aa8d0;
+      font-size: 12px;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 32px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">Druckbrücke</div>
+    <div class="tagline">WLAN zu Bluetooth für den TYPONOS PM240</div>
+
+    <div class="steps">
+      <h3>So geht’s</h3>
+      <ol>
+        <li>Board per <span>USB-Datenkabel</span> an den Computer</li>
+        <li>Unten auf <span>„Installieren“</span>, Anschluss wählen (CP210x oder CH340)</li>
+        <li>Danach mit dem WLAN <span>Druckbruecke-XXXX</span> verbinden</li>
+        <li><span>http://192.168.4.1</span> öffnen und das eigene WLAN eintragen</li>
+      </ol>
+    </div>
+
+    <div class="warning">
+      <strong>⚠ Einstellungen</strong>
+      Fragt der Browser, ob das Gerät gelöscht werden soll: Haken <strong>nicht</strong> setzen,
+      dann bleiben WLAN, Drucker, Rollen und Schlüssel erhalten.
+      Für ein Update ist kein USB nötig, das geht auf der Seite der Druckbrücke
+      unter „Firmware aktualisieren“.
+    </div>
+
+    <esp-web-install-button manifest="manifest.json" id="install" hidden>
+      <button slot="activate" class="go">Installieren</button>
+      <span slot="unsupported">
+        Dieser Browser kann kein USB. Bitte am Computer <strong>Chrome</strong> oder
+        <strong>Edge</strong> benutzen.
+      </span>
+      <span slot="not-allowed">
+        Kein USB-Zugriff. Die Seite muss über <strong>https</strong> geöffnet sein.
+      </span>
+    </esp-web-install-button>
+    <p id="none" class="warning" hidden>
+      Hier liegt noch keine Firmware. Sie kommt mit dem nächsten Release der Druckbrücke.
+    </p>
+
+    <details class="warning help">
+      <summary>Es klappt nicht?</summary>
+      Nur ein <b>ESP32-WROOM-32</b> geht, kein S3, C3, C6 oder H2.
+      Andere Programme schließen, die den USB-Anschluss benutzen.
+      Beim Verbinden die Taste <b>BOOT</b> auf dem Board gedrückt halten, bis das Flashen beginnt.
+    </details>
+
+    <div class="links">
+      <a href="https://github.com/AreYouThereAndi2/SpoolmanScale/blob/main/bridge/README.md" target="_blank" rel="noopener">Anleitung</a>
+      <a href="https://github.com/AreYouThereAndi2/SpoolmanScale/releases" target="_blank" rel="noopener">Releases</a>
+      <a href="../">Waage flashen</a>
+    </div>
+
+    <div class="version" id="version"></div>
+  </div>
+  <script>
+    // The image lands here with a release of the bridge; before the first one
+    // the button would only fail halfway through.
+    fetch('webflasher/Druckbruecke.bin', { method: 'HEAD' }).then(async r => {
+      const there = r.ok;
+      document.getElementById('install').hidden = !there;
+      document.getElementById('none').hidden = there;
+      if (!there) return;
+      const m = await (await fetch('manifest.json')).json();
+      document.getElementById('version').textContent = 'Firmware ' + m.version + ' · ESP32';
+    }).catch(() => { document.getElementById('install').hidden = false; });
+  </script>
+</body>
+</html>

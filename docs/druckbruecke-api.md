@@ -73,7 +73,7 @@ Fehler kommen als `{"ok":false,"error":"<kurzer Text>"}`, manchmal mit mehr Feld
 | 400 | `read-only` + `field` | bei eingebauten Rollen sind `id`, `name`, `kind`, `width_mm`, `length_mm` fest |
 | 400 | `invalid item` + `detail` | ein Dokument-Element ist falsch, z. B. `"detail":"item 3: barcode data"` |
 | 400 | `does not fit` | Dokument zu hoch für das Etikett; dazu `height_dots` (gebraucht), `layout_w_dots`, `layout_h_dots` |
-| 400 | `too large` | Bild größer als das Etikett (mit `layout_w_dots`, `layout_h_dots`) oder Endlos länger als 2 m |
+| 400 | `too large` | Bild größer als das Etikett (mit `layout_w_dots`, `layout_h_dots`) oder Endlos länger als 2 m, mit Drehung 180 länger als 2048 Zeilen (25,6 cm) |
 | 400 | `not a pbm`, `bad size`, `incomplete` | Bild-Body nicht lesbar, Größe fehlt, zu wenig Daten |
 | 400 | `copies` | `copies` nicht 1–20, oder mehrere Kopien eines Endlos-Bildes über 100 mm |
 | 400 | `key` | eigener Schlüssel nicht 12–64 druckbare ASCII-Zeichen ohne Leerzeichen |
@@ -90,7 +90,7 @@ Fehler kommen als `{"ok":false,"error":"<kurzer Text>"}`, manchmal mit mehr Feld
 | 409 | `admin key first`, `last admin key`, `too many`, `key exists` | Schlüssel-Regeln (siehe oben); `key exists`: ein anderer Schlüssel hat schon diesen Wert |
 | 409 | `no admin key` | Passwort entfernen ginge nicht: es gibt Schlüssel, aber keinen `admin`-Schlüssel |
 | 412 | `no printer` | kein Drucker gewählt |
-| 413 | `too large` | Body zu groß (Roh-TSPL 256 KiB, Bild 128 KiB, Dokument 32 KiB) oder gedrehtes Etikett größer als 96 kB |
+| 413 | `too large` | Body zu groß (Roh-TSPL 256 KiB, Bild 128 KiB, Dokument 32 KiB) |
 | 500 | `scratch` | Zwischenspeicher im Flash nicht nutzbar |
 | 502 | `connect failed` | Drucker nicht erreichbar (aus, zu weit weg, mit dem Handy verbunden, falsche PIN) |
 | 502 | `write failed` | Verbindung abgebrochen, oder 30 s lang ging nichts voran |
@@ -259,7 +259,7 @@ curl -X POST -H "X-Api-Key: $KEY" http://printbridge.local/api/media/typonos-50x
 
 - Das Bild ist in **Leserichtung**, 1 = schwarz, MSB links, Zeilen auf ganze Bytes aufgefüllt.
 - **Etiketten:** höchstens `layout_w_dots × layout_h_dots`, sonst `400 too large` mit der Layoutgröße. Kleinere Bilder werden **mittig** gesetzt. Die Druckbrücke dreht nach der Rolle (bei 90/180/270 über einen Zwischenspeicher im Flash, das Board hat zu wenig RAM für ein ganzes gedrehtes Etikett).
-- **Endlos:** höchstens `layout_w_dots` breit; das Etikett ist so lang wie das Bild (bis 16 000 Zeilen = 2 m). Schmalere Bilder stehen **links**. Lange Bilder gehen in Seiten zu 100 mm an den Drucker; mehrere Kopien gehen dann nur bis 100 mm Länge (`400 copies`).
+- **Endlos:** höchstens `layout_w_dots` breit; das Etikett ist so lang wie das Bild (bis 16 000 Zeilen = 2 m). Schmalere Bilder stehen **links**. Lange Bilder gehen in Seiten zu 100 mm an den Drucker; mehrere Kopien gehen dann nur bis 100 mm Länge (`400 copies`). Mit Drehung 180 dreht die Druckbrücke auch Endlosaufträge im Zwischenspeicher; dann sind höchstens 2048 Zeilen (25,6 cm) möglich, sonst `400 too large`.
 - Höchstens 128 KiB Body. Der Body wird beim Empfang gleich weitergegeben, nicht im RAM gesammelt.
 
 Antwort:
@@ -564,7 +564,7 @@ PRINT 1
 
 ```
 
-Das entspricht Byte für Byte dem, was die Hersteller-App Labelife schickt (Maße mit einer Nachkommastelle, `BITMAP` Modus 1, Leerzeile am Ende). `BITMAP x` ist der Versatz der Rolle. Rollen mit `"sensor":"mark"` bekommen statt `GAP` die Zeile `BLINE <mark_mm> mm,<mark_offset_mm> mm` (z. B. `BLINE 3.0 mm,0.0 mm`); am PM240 noch nicht ausprobiert. Endlospapier: `GAP 0.0 mm,0 mm`, Seiten zu höchstens 800 Zeilen (100 mm), jede mit eigenem `SIZE`/`BITMAP`/`PRINT`, am Ende `FEED <Vorschub in Punkten>`; Drehung 180 als `DIRECTION 1,0`. Ob sich die Seiten auf dem PM240 lückenlos aneinanderreihen, ist noch nicht getestet.
+Das entspricht Byte für Byte dem, was die Hersteller-App Labelife schickt (Maße mit einer Nachkommastelle, `BITMAP` Modus 1, Leerzeile am Ende). `BITMAP x` ist der Versatz der Rolle. Rollen mit `"sensor":"mark"` bekommen statt `GAP` die Zeile `BLINE <mark_mm> mm,<mark_offset_mm> mm` (z. B. `BLINE 3.0 mm,0.0 mm`); am PM240 noch nicht ausprobiert. Endlospapier: `GAP 0.0 mm,0 mm`, Seiten zu höchstens 800 Zeilen (100 mm), jede mit eigenem `SIZE`/`BITMAP`/`PRINT`, am Ende `FEED <Vorschub in Punkten>`. `DIRECTION` ist immer `0,0`: Gedreht wird in der Druckbrücke (bis 0.2.8 drehte der Drucker Endlosseiten mit `DIRECTION 1,0` einzeln, mehrseitige Aufträge kamen dadurch in falscher Reihenfolge). Ob sich die Seiten auf dem PM240 lückenlos aneinanderreihen, zeigt der Testdruck auf einer Endlosrolle.
 
 ## Unterschiede zu v0.1.0
 
