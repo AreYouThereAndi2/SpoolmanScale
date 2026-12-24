@@ -54,6 +54,19 @@ Hängen LEDs an einer Druckbrücke im Gehäuse (Aufbau: [Stufe 7](1-aufbau.md#st
 
 Mit dem gedimmten Display geht auch das Licht aus. Aus, gedimmt oder hell: Weboberfläche → Drucker → **Statuslicht**.
 
+## Töne (Lautsprecher, ab v0.10.19)
+
+Mit einem [Lautsprecher am Display](1-aufbau.md#lautsprecher-optional-ab-v01019) hörst du, was gerade passiert:
+
+| Ton | Bedeutung |
+|---|---|
+| ein kurzer | Spule erkannt |
+| zwei, steigend | gespeichert |
+| zwei gleiche | Tag unbekannt, oder ein Hinweis in der Statuszeile |
+| zwei, fallend | Fehler, Text in der Statuszeile |
+
+Ohne Verbindung zum Server bleibt es beim Auflegen still. Lautstärke oder Aus: Weboberfläche → Waage → **Töne**. Beim Umstellen kommt ein Probeton.
+
 ## Raumklima (Klimasensor SHT4x)
 
 Mit einem DHT11 an der Druckbrücke ([Stufe 7](1-aufbau.md#stufe-7-druckbrücke-im-gehäuse-mit-statuslicht-und-dht11-optional-ab-v01018)) oder einem SHT4x (Aufbau: [Stufe 6](1-aufbau.md#stufe-6-klimasensor-sht4x-optional-ab-v01016)) zeigt die Waage das Raumklima:

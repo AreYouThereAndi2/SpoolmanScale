@@ -2668,6 +2668,14 @@ const char* const STRINGS[][2] = {
     "Track the zero point automatically" },  // STR_W_AUTO_ZERO
   { "Liegt nichts auf der Schale und sie ist ruhig, zieht die Waage kleine Abweichungen (bis 2 g) nach 10 Sekunden auf 0 g zurück. Gespeichert wird höchstens alle 10 Minuten.",
     "With nothing on the platform and the reading steady, the scale pulls small deviations (up to 2 g) back to 0 g after 10 seconds. It is stored at most every 10 minutes." },  // STR_W_AUTO_ZERO_HINT
+  { "Töne", "Sounds" },  // STR_W_C_SOUND
+  { "Lautstärke", "Volume" },  // STR_W_SOUND
+  { "Aus", "Off" },  // STR_W_SOUND_OFF
+  { "Leise", "Quiet" },  // STR_W_SOUND_QUIET
+  { "Normal", "Normal" },  // STR_W_SOUND_NORMAL
+  { "Laut", "Loud" },  // STR_W_SOUND_LOUD
+  { "Braucht einen Lautsprecher am Anschluss SPK des Displays. Kurzer Ton: Spule erkannt. Zwei steigende: gespeichert. Zwei gleiche: unbekannter Tag oder Hinweis. Zwei fallende: Fehler. Beim Ändern kommt ein Probeton.",
+    "Needs a speaker on the display's SPK connector. One short tone: spool recognised. Two rising: saved. Two alike: unknown tag or a warning. Two falling: something failed. Changing it plays a sample." },  // STR_W_SOUND_HINT
   { "Waagen-Chip",
     "Scale chip" },  // STR_W_C_SCALE_ADC
   { "Automatisch erkennen (empfohlen)",

@@ -20,6 +20,7 @@
 #include "services/user_options.h"
 #include "services/nfc_reset.h"
 #include "hardware/scale.h"
+#include "hardware/speaker.h"
 #include "hardware/sd_logger.h"
 #include "services/app_settings.h"
 #include "services/backend.h"
@@ -142,6 +143,7 @@ void wifiConnect() {
 //  SETUP
 // ============================================================
 void appSetup() {
+  speakerBegin();
   Serial.begin(115200);
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
   // With the cable in a computer that does not read the port, core 3 waits
