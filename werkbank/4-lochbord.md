@@ -9,6 +9,7 @@ Statt fliegender Drähte sitzen Druckbrücke, Regler, Diode und Widerstand auf *
 ## Das Lochbord prüfen
 
 - **18 × 24 Löcher**, Abstand 2,54 mm. Hat deins eine andere Lochzahl, passen die Koordinaten nicht: erst abzählen, dann löten.
+- **50 × 70 mm, 1,6 mm dick.** Die Eckbohrungen werden nicht gebraucht, zwei gedruckte Klemmen halten das Board.
 - **Einzelne Lötpunkte**, keine durchgehenden Kupferstreifen. Streifen würden Nachbarn verbinden.
 
 ## Teile auf dem Board
@@ -53,8 +54,8 @@ Koordinaten sind immer **Spalte/Reihe von oben gesehen**. „Dick“ heißt 0,25
 | 11 | schwarz | J3 GND (13/21) | J4 GND (13/24) |
 | 12 | schwarz | J3 GND (13/21) | J8 GND (17/21) |
 | 13 | schwarz | Regler GND (3/20) | J5 GND (3/21) |
-| 14 | rot | J2 Ader 1 (3/24) | J4 5V (12/24) |
-| 15 | rot | J4 5V (12/24) | Regler IN (10/20) |
+| 14 | rot | J2 Ader 1 (3/24) | Regler IN (10/20) |
+| 15 | rot | Regler IN (10/20) | J4 5V (12/24) |
 | 16 | orange | Regler OUT (2/20) | J5 3,3V (2/21) |
 | 17 | orange | Regler OUT (2/20) | J6 3,3V (7/21) |
 | 18 | gelb | J2 Ader 3 (5/24) | J4 SDA (14/24) |
@@ -68,6 +69,8 @@ Koordinaten sind immer **Spalte/Reihe von oben gesehen**. „Dick“ heißt 0,25
 | 26 | oliv | ESP32 D4 (8/13) | J8 DATA (16/21) |
 | 27 | rosa | ESP32 D18 (12/13) | 330 Ω, links (13/16) |
 | 28 | rosa | 330 Ω, rechts (17/16) | J7 D18 (15/1) |
+
+An den beiden **kurzen Kanten 3,8 mm frei lassen**, dort hält das Gehäuse das Board: kein Draht und kein Lot auf der Unterseite. Im Bild sind die Streifen grau.
 
 Es gibt fünf getrennte Versorgungen. **Nie miteinander verbinden**, nur GND ist überall gleich:
 
