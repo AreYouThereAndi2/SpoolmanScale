@@ -317,17 +317,43 @@ int main(int argc, char** argv) {
   // ---- TSPL: a long receipt in pages, feed at the end
   {
     TsplParams tp;
-    tp.continuous = true; tp.width10 = 500; tp.density = 12; tp.speed = 3; tp.direction = 1;
+    tp.continuous = true; tp.width10 = 500; tp.density = 12; tp.speed = 3;
     tp.printableW = 384; tp.feedDots = 40; tp.segRows = 800;
     std::string out;
     TsplSink ts(tp, 2001, writeStr, &out);
     uint8_t row[48]; memset(row, 0, 48);
     for (int k = 0; k < 2001; k++) ts.row(row);
     assert(ts.finish() && ts.pages() == 3);
-    assert(out.find("SIZE 50.0 mm,100.0 mm\r\nGAP 0.0 mm,0 mm\r\nDIRECTION 1,0\r\nDENSITY 12\r\nSPEED 3\r\nCLS\r\nBITMAP 0,0,48,800,1,") == 0);
+    assert(out.find("SIZE 50.0 mm,100.0 mm\r\nGAP 0.0 mm,0 mm\r\nDIRECTION 0,0\r\nDENSITY 12\r\nSPEED 3\r\nCLS\r\nBITMAP 0,0,48,800,1,") == 0);
     assert(out.find("SIZE 50.0 mm,50.2 mm") != std::string::npos);   // 401 rows
     assert(out.find("BITMAP 0,0,48,401,1,") != std::string::npos);
     assert(out.substr(out.size() - 22) == "\r\nPRINT 1\r\n\r\nFEED 40\r\n");
+  }
+  // ---- a receipt of several pages turned by 180: its last row comes out
+  // first and every dot is mirrored, across the page breaks too. Turned page
+  // by page, the pages came out in the wrong order (up to 0.2.8).
+  {
+    const int RW = 384, RH = 2001, RB = rowBytes(RW);
+    std::vector<uint8_t> f((size_t)RB * RH, 0);
+    for (int y = 0; y < RH; y++) for (int k = 0; k < 11; k++) if (y >> k & 1) dotSet(f.data() + (size_t)y * RB, k);
+    TsplParams tp;
+    tp.continuous = true; tp.printableW = RW; tp.segRows = 800;
+    std::string out;
+    TsplSink ts(tp, RH, writeStr, &out);
+    std::vector<uint8_t> rb(RB);
+    assert(frameEmit(f.data(), RW, RH, 180, ts, rb.data()) && ts.finish() && ts.pages() == 3);
+    size_t at = 0;
+    int seen = 0;
+    while ((at = out.find("BITMAP 0,0,48,", at)) != std::string::npos) {
+      const int rows = atoi(out.c_str() + at + 14);
+      at = out.find(",1,", at) + 3;
+      for (int y = 0; y < rows; y++, seen++, at += RB) {
+        int v = 0;
+        for (int k = 0; k < 11; k++) if (!dotGet((const uint8_t*)out.data() + at, RW - 1 - k)) v |= 1 << k;
+        assert(v == RH - 1 - seen);
+      }
+    }
+    assert(seen == RH);
   }
   puts("OK");
   return 0;
