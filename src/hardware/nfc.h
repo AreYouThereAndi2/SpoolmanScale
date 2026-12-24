@@ -29,6 +29,5 @@ bool nfcReadPassiveTarget(uint8_t* uid, uint8_t* uid_len, uint16_t timeout_ms);
 // single attempt with key A, which no caller used before Snapmaker tags.
 bool nfcReadMifareSector(int sector, uint8_t key[6], uint8_t uid[4], uint8_t blocks[4][16],
                          uint8_t key_type = NFC_KEY_B);
-bool nfcReadMifareBlock(uint8_t block, uint8_t data[16]);
 bool nfcReadNtagPage(uint8_t page, uint8_t* data);
 bool nfcWriteNtagPage(uint8_t page, uint8_t* data);

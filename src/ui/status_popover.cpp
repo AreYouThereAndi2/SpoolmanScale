@@ -21,10 +21,6 @@
 
 static lv_obj_t *s_pop = nullptr;
 
-bool isStatusPopoverOpen() { return s_pop != nullptr; }
-
-void closeStatusPopover() { releaseScreen(&s_pop); }
-
 static void closeCb(lv_event_t *e) {
   (void)e;
   // Deleted on the next pass: this runs inside one of the popover's objects.

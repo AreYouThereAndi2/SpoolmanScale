@@ -3250,9 +3250,6 @@ const char* const STRINGS[][3] = {
   { "EAN-Suche braucht Spoolman",
     "EAN lookup needs Spoolman",
     "EAN : Spoolman requis" },  // STR_SCAN_NEEDS_SPOOLMAN
-  { "Scan-Suche fehlgeschlagen (%d)",
-    "Scan lookup failed (%d)",
-    "Échec recherche (%d)" },  // STR_SCAN_LOOKUP_FAILED
   { "Scan: kein WLAN",
     "Scan: no Wi-Fi",
     "Scan : sans Wi-Fi" },  // STR_SCAN_NO_WIFI
@@ -3445,9 +3442,6 @@ const char* const STRINGS[][3] = {
   { "Anlegen",
     "Create",
     "Créer" },  // STR_NS_CREATE
-  { "Anlegen fehlgeschlagen (%d)",
-    "Creating failed (%d)",
-    "Échec création (%d)" },  // STR_NS_FAILED
   { "Spule #%d angelegt",
     "Spool #%d created",
     "Bobine #%d créée" },  // STR_NS_CREATED
@@ -3634,9 +3628,6 @@ const char* const STRINGS[][3] = {
   { "So lange wartet die Waage beim Start auf die ersten Messwerte des HX711. Standard 1500, erlaubt 500 bis 5000. Länger hilft, wenn der HX711 nach dem Einschalten langsam anläuft.",
     "How long the scale waits at start for the HX711's first readings. Default 1500, allowed 500 to 5000. Longer helps when the HX711 is slow to start.",
     "Durée d'attente des premières mesures du HX711 au démarrage. Par défaut 1500, de 500 à 5000. Plus long aide si le HX711 démarre lentement." },  // STR_W_SCALE_FIND_HINT
-  { "Seit dem Start gilt",
-    "In force since start",
-    "En vigueur depuis le démarrage" },  // STR_W_SCALE_ADC_ACTIVE
   { "Sichern und wiederherstellen",
     "Backup and restore",
     "Sauvegarde et restauration" },  // STR_W_C_BACKUP
