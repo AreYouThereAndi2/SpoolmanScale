@@ -8,6 +8,7 @@
 #include "lang.h"
 #include "services/phomemo_m_series.h"
 #include "services/prefs_store.h"
+#include "services/bridge_wire.h"
 #include "services/print_bridge.h"
 #include "services/tspl_printer.h"
 
@@ -249,6 +250,20 @@ bool labelPrinterForget() {
     c.name[0] = '\0';
   }
   return labelPrinterSaveConfig(c);
+}
+
+void labelPrinterAdoptCable() {
+  // Once per appearance, so a printer forgotten on purpose stays forgotten.
+  static bool was_up = false;
+  const bool up = bridgeWireUp();
+  if (up == was_up) return;
+  was_up = up;
+  if (!up) return;
+  LabelPrinterConfig c = labelPrinterLoadConfig();
+  if (c.bridge_host[0] || c.address[0]) return;
+  c.model = LP_MODEL_PM240_BRIDGE;
+  snprintf(c.bridge_host, sizeof(c.bridge_host), "%s", BRIDGE_WIRE_HOST);
+  labelPrinterSaveConfig(c);
 }
 
 bool labelPrinterIsDevice(const char* address) {

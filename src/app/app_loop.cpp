@@ -82,6 +82,9 @@
 #include "services/breadcrumb.h"
 #include "services/diagnostics.h"
 #include "hardware/climate_sensor.h"
+#include "app/status_light.h"
+#include "services/bridge_wire.h"
+#include "services/label_printer.h"
 #include "ui/climate_screen.h"
 #include "ui/header_climate.h"
 #include "hardware/i2c_scan.h"
@@ -1635,6 +1638,7 @@ void appLoop() {
         // value that did not go out is sent by that yes.
         if (amsAskActive()) amsNoteMeasurement(sm_id, netto, cur, backendWriteOk(code));
         if (amsPickActive()) amsPickNote(sm_id, sm_filament_name);
+        if (backendWriteOk(code)) statusLightMessage(UI_COL_GOOD);
         if (backendWriteOk(code)) emptySpoolConsider(cur - spoolExtrasNow() - (float)sm_spool_weight, cur);
       } else if (auto_weight_stable_ms == 0) {
         auto_weight_last_val = cur;
@@ -1884,6 +1888,12 @@ void appLoop() {
       nfc_recover_tries = 0;
     }
   }
+
+  // The print bridge on the cable, and the light it carries. A bridge met for
+  // the first time becomes the printer if there is none yet.
+  bridgeWireLoop();
+  statusLightLoop();
+  labelPrinterAdoptCable();
 
   // The climate sensor shares I2C_EXT with the reader and the ADC. It paces
   // itself to a reading a minute and never waits on the chip: the command

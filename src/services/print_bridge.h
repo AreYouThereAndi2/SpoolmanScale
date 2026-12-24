@@ -14,7 +14,7 @@
 //
 //  An ESP32 with classic Bluetooth next to a printer that only
 //  prints over SPP (the TYPONOS PM240): it takes a job over the
-//  WLAN and hands it on. Its firmware and setup live in bridge/
+//  WLAN, or over a cable (services/bridge_wire.h), and hands it on. Its firmware and setup live in bridge/
 //  of this repository; this is the scale's side of its HTTP API.
 //
 //    GET  /api/status   reachable? which printer, busy?

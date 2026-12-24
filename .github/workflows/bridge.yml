@@ -7,11 +7,11 @@ name: Druckbruecke
 on:
   push:
     branches: ['**']
-    paths: ['bridge/**', 'docs/druckbruecke-api.md', 'test/test_bridge_*.py', '.github/workflows/bridge.yml']
+    paths: ['bridge/**', 'shared/**', 'docs/druckbruecke-api.md', 'test/test_bridge_*.py', '.github/workflows/bridge.yml']
     # Path filters are not evaluated for tags, so a tag always builds.
     tags: ['bridge-v*']
   pull_request:
-    paths: ['bridge/**', 'docs/druckbruecke-api.md', 'test/test_bridge_*.py', '.github/workflows/bridge.yml']
+    paths: ['bridge/**', 'shared/**', 'docs/druckbruecke-api.md', 'test/test_bridge_*.py', '.github/workflows/bridge.yml']
   workflow_dispatch:
 
 concurrency:
@@ -46,6 +46,8 @@ jobs:
         run: pip install --upgrade platformio pyyaml openapi-spec-validator
       - name: Host tests (raster, font, barcodes, documents, TSPL)
         run: python3 test/test_bridge_raster.py
+      - name: Host tests (cable to the scale, DHT11)
+        run: python3 test/test_bridge_wire.py
       - name: Check openapi.yaml
         run: |
           python3 -c "import yaml; yaml.safe_load(open('bridge/openapi.yaml'))"

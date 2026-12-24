@@ -76,6 +76,9 @@ bool scannerPinAllowed(int pin, bool is_tx);
 void scannerConfigure(bool enabled, int rx, int tx, uint32_t baud,
                        uint8_t lamp = SCAN_LAMP_KEEP, uint8_t led = SCAN_LED_KEEP);
 void scannerApplyPending();
+// Opens the UART afresh on the next pass: something else has just let go of
+// its pins (services/bridge_wire.cpp).
+void scannerReopen();
 
 // Collects bytes and hands back one finished code, trimmed and terminated.
 // A code ends at CR or LF, or after a short pause for a scanner that is set

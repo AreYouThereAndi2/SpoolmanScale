@@ -58,4 +58,7 @@ images/images_not_for_github/
 # Its API description (German).
 !docs/
 !docs/**
+# What the scale's and the bridge's firmware have in common.
+!shared/
+!shared/**
 bridge/.pio/

@@ -347,6 +347,44 @@ Ein SHT40, SHT41 oder SHT45 misst Temperatur und Luftfeuchte am Platz der Waage.
 
 Steht der Sensor nicht in der I2C-Zeile: SDA und SCL vertauscht, keine 3,3 V am Sensor, oder ein Kabel ist zu lang. In der Weboberfläche unter Status kann der Bus neu abgesucht werden.
 
+### Stufe 7: Druckbrücke im Gehäuse, mit Statuslicht und DHT11 (optional, ab v0.10.18)
+
+Die [Druckbrücke](../bridge/README.md) (ab 0.3.0) kann mit ins Gehäuse. Drei Drähte verbinden sie mit der Waage; Etiketten der Waage gehen dann über das Kabel statt über das WLAN. Ihr eigenes WLAN behält die Druckbrücke: für filament_to_bambuddy, ihre Weboberfläche und Updates.
+
+Die Drähte kommen an die **Debug-Buchse** (7-polig, siehe Stufe 4). Sie muss frei sein: Hängt dort der Scanner, bleibt es beim WLAN.
+
+| ESP32 der Druckbrücke | geht an |
+|---|---|
+| RX2 (GPIO 16) | Debug-Buchse Pin 3 (ESP_TXD, GPIO 43) |
+| TX2 (GPIO 17) | Debug-Buchse Pin 4 (ESP_RXD, GPIO 44) |
+| GND | Debug-Buchse Pin 7 (GND) und GND der USB-C-Einbaubuchse |
+| VIN | 5 V der USB-C-Einbaubuchse, über eine **Schottky-Diode 1N5819** (Strich zur Druckbrücke) |
+
+- **5 V direkt an der Einbaubuchse abzweigen**, nicht am I/O-Stecker des Displays: WLAN und Bluetooth ziehen kurze Stromspitzen.
+- **Netzteil mit 5 V und mindestens 2 A**, es versorgt jetzt zwei Boards.
+- Die Diode verhindert, dass der USB-Anschluss der Druckbrücke beim Flashen die ganze Waage mitversorgt. **Trotzdem beim Flashen am Kabel das Netzteil der Waage abziehen**: Nicht jedes Board schützt den Computer vor Fremdspannung.
+
+**Statuslicht:** bis zu drei WS2812B hintereinander.
+
+| LED | geht an |
+|---|---|
+| 5V / VCC | **VIN** der Druckbrücke, also hinter der Diode |
+| GND | GND |
+| DIN der ersten | **D18** der Druckbrücke, möglichst über einen Widerstand (330 Ω) |
+| DOUT | DIN der nächsten |
+
+Der Anschluss hinter der Diode ist Absicht: Mit vollen 5 V erwarten die LEDs ein höheres Datensignal, als der ESP32 mit 3,3 V sicher liefert.
+
+**DHT11** (Temperatur und Luftfeuchte): VCC an **3V3** der Druckbrücke, GND an GND, DATA an **D4**. Ein nackter Sensor ohne Platine braucht zusätzlich 10 kΩ zwischen DATA und 3V3. Er wird von selbst erkannt und zählt nur, wenn kein SHT4x (Stufe 6) angeschlossen ist. Er ist deutlich ungenauer als ein SHT4x, laut Datenblatt etwa ±2 °C und ±5 % Luftfeuchte. Er gehört an die Luftschlitze, weg von Display und ESP32.
+
+**Prüfen:**
+
+- [ ] Weboberfläche der Waage → **Drucker**, Modell „TYPONOS PM240 (WLAN-Brücke)“: bei **Kabel zur Waage** steht „verbunden“ mit der Version. War noch kein Drucker eingerichtet, stellt sich die Waage selbst darauf ein.
+- [ ] Eine bekannte Spule auflegen: Das Statuslicht wird blau, nach dem Speichern kurz grün. Helligkeit und Aus stehen auf derselben Seite.
+- [ ] Etwa eine Minute nach dem Start zeigt die Kopfzeile Luftfeuchte und Temperatur.
+
+Steht dort „keins erkannt“: RX2 und TX2 vertauscht, GND fehlt, die Druckbrücke ist älter als 0.3.0, oder der Scanner ist auf GPIO 43/44 eingestellt.
+
 ## Firmware installieren
 
 Die Firmware dieses Forks ist größer als 3 MB und braucht die 6-MB-Partitionstabelle. **Einmal per USB flashen**, danach kommen Updates über WLAN.

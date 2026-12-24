@@ -1,5 +1,6 @@
 #include "main_screen_helpers.h"
 #include "app/app_state.h"
+#include "app/status_light.h"
 
 #include <lvgl.h>
 #include <stdio.h>
@@ -40,6 +41,7 @@ static char          s_msg_text[192] = "";
 static char          s_msg_code[64]  = "";
 
 void statusMessageShow(const char* text, uint32_t color) {
+  statusLightMessage(color);
   if (!lbl_status || !text) return;
   snprintf(s_msg_text, sizeof(s_msg_text), "%s", text);
   s_msg_code[0] = '\0';

@@ -19,7 +19,9 @@
 
 #include "app/deferred_actions.h"
 #include "hardware/sd_logger.h"
+#include "app/status_light.h"
 #include "services/ble_service.h"
+#include "services/bridge_wire.h"
 #include "services/label_printer.h"
 #include "services/print_bridge.h"
 #include "ui/ble_devices_screen.h"
@@ -88,6 +90,11 @@ static String stateJson() {
   j += jsonText(c.bridge_host);
   j += F("\",\"key\":");
   j += c.bridge_key[0] ? F("true") : F("false");
+  // The bridge's version when it answers on the cable.
+  j += F(",\"cable\":\"");
+  j += jsonText(bridgeWireVersion());
+  j += F("\",\"light\":");
+  j += String((int)statusLightLevel());
   j += F(",\"w\":");
   j += String((unsigned)c.media_width_mm);
   j += F(",\"h\":");
@@ -181,7 +188,22 @@ static String body() {
   h += F("</span><span class='msg' id='pm-s'></span></div>");
 
   // ---- the print bridge, for a model that prints through it ---------------
-  h += F("<div id='bb'><div class='field'><label for='bh'>");
+  h += F("<div id='bb'><div class='row'><span class='k'>");
+  h += T(STR_W_P_CABLE);
+  h += F("</span><span class='v' id='cw'></span></div>"
+         "<div class='field' id='sl-f'><label for='sl'>");
+  h += T(STR_W_P_LIGHT);
+  h += F("</label><select id='sl'>");
+  for (int i = 0; i < LIGHT_LEVEL_COUNT; i++) {
+    h += F("<option value='");
+    h += String(i);
+    h += F("'>");
+    h += T(STR_W_P_LIGHT_OFF + i);
+    h += F("</option>");
+  }
+  h += F("</select><span class='hint'>");
+  h += T(STR_W_P_LIGHT_HINT);
+  h += F("</span><span class='msg' id='sl-s'></span></div><div class='field'><label for='bh'>");
   h += T(STR_W_P_BRIDGE_HOST);
   h += F("</label><input id='bh' maxlength='");
   h += String(LP_BRIDGE_HOST_LEN - 1);
@@ -374,6 +396,10 @@ static String body() {
   h += jsStr(T(STR_PRN_ERR_BLE_OFF));
   h += F(",stuck:");
   h += jsStr(T(STR_PRN_ERR_STUCK));
+  h += F(",cableOn:");
+  h += jsStr(T(STR_W_P_CABLE_ON));
+  h += F(",cableOff:");
+  h += jsStr(T(STR_W_P_CABLE_OFF));
   h += F(",keySet:");
   h += jsStr(T(STR_W_P_BRIDGE_KEY_SET));
   h += F(",checking:");
@@ -421,6 +447,8 @@ static String body() {
          "$('pm-h').style.display=d.printer.model===P.pm240?'':'none';"
          "if(document.activeElement!==$('bh'))$('bh').value=d.printer.host;"
          "if(!keyDirty)$('bk').placeholder=d.printer.key?P.keySet:'';"
+         "const cb=d.printer.cable;$('cw').textContent=cb?P.cableOn+' (v'+cb+')':P.cableOff;"
+         "$('sl-f').style.display=cb?'':'none';$('sl').value=String(d.printer.light);"
          "$('bc').disabled=!d.printer.host;"
          "$('pd').textContent=d.printer.configured?((d.printer.name||P.unnamed)+'  '+d.printer.address):P.none;"
          "$('fb').style.display=d.printer.configured?'':'none';"
@@ -486,6 +514,8 @@ static String body() {
          "postFlash('/api/printer/scan','','dv-s',4000).then(function(){setTimeout(load,500);});});"
          "$('pm').addEventListener('change',function(){"
          "postFlash('/api/printer/model',$('pm').value,'pm-s',4000).then(load);});"
+         "$('sl').addEventListener('change',function(){"
+         "postFlash('/api/printer/light',$('sl').value,'sl-s',4000).then(load);});"
          "$('ps').addEventListener('change',function(){"
          "postFlash('/api/printer/media',$('ps').value,'ps-s',4000).then(load);});"
          // The print takes about ten seconds on the scale; the verdict is
@@ -733,6 +763,14 @@ static void routes(WebServer &srv) {
   // State, not a toggle: the browser sends what it wants to be, like every
   // other switch. The header chip and an open Bluetooth screen follow through
   // the same flag the touchscreen switch raises.
+  srv.on("/api/printer/light", HTTP_POST, [&srv]() {
+    if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_PRINTER))) return;
+    const String v = srv.arg("plain");
+    const bool ok = v.length() == 1 && v[0] >= '0' && v[0] < '0' + LIGHT_LEVEL_COUNT;
+    if (ok) statusLightSetLevel((StatusLightLevel)(v[0] - '0'));
+    srv.send(ok ? 200 : 400, "application/json", ok ? "{\"ok\":true}" : "{\"ok\":false}");
+  });
+
   srv.on("/api/ble", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_PRINTER))) return;
     const bool on = (srv.arg("plain").toInt() != 0);

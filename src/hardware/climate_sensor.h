@@ -22,6 +22,12 @@ uint32_t climateSensorSerial();
 // sensor is gone.
 bool climateSensorReading(ClimateReading *out);
 
+// A reading that came over the cable, from a DHT11 on the print bridge. Used
+// while no SHT4x is fitted. Loop task.
+void climateSensorFromBridge(float temp_c, float rh_pct);
+// The readings are the bridge's; address and serial number are 0 then.
+bool climateSensorViaBridge();
+
 // Call from the loop task, which owns I2C_EXT. force looks for the sensor
 // again in the last bus scan (boot and rescan); without it the call paces
 // itself and returns at once unless a step is due, and a sensor that was

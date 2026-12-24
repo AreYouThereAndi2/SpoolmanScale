@@ -141,6 +141,9 @@ bool labelPrinterConfigured(const LabelPrinterConfig& config);
 // Drops the device (or the bridge's address and key), keeps model and label
 // size.
 bool labelPrinterForget();
+// With a print bridge on the cable and no printer set up at all, that bridge
+// becomes the printer. From the loop; does nothing most of the time.
+void labelPrinterAdoptCable();
 // True when this address is the picked printer.
 bool labelPrinterIsDevice(const char* address);
 

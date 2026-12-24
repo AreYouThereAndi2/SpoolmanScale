@@ -41,12 +41,20 @@ static ClimateReading s_reading = {};
 static bool s_seen = false;
 static uint32_t s_gone_ms = 0;
 
-bool climateSensorPresent() { return s_addr != 0; }
+// The DHT11 on the print bridge: a reading a minute is taken from its hellos,
+// and it counts as gone after five minutes without one.
+#define CLIMATE_BRIDGE_STALE_MS  (5UL * 60UL * 1000UL)
+static bool s_bridge = false;
+static bool s_bridge_new = false;
+static uint32_t s_bridge_ms = 0;
+
+bool climateSensorViaBridge() { return !s_addr && s_bridge; }
+bool climateSensorPresent() { return s_addr != 0 || s_bridge; }
 uint8_t climateSensorAddress() { return s_addr; }
 uint32_t climateSensorSerial() { return s_serial; }
 
 bool climateSensorReading(ClimateReading *out) {
-  if (!s_addr || !s_have_reading) return false;
+  if (!climateSensorPresent() || !s_have_reading) return false;
   *out = s_reading;
   return true;
 }
@@ -187,11 +195,43 @@ static bool step(uint32_t now) {
   return false;
 }
 
+void climateSensorFromBridge(float temp_c, float rh_pct) {
+  const uint32_t now = millis();
+  if (s_addr) return;
+  if (s_bridge) {
+    s_bridge_ms = now;
+    if ((uint32_t)(now - s_reading.at_ms) < CLIMATE_POLL_MS) return;
+  } else {
+    logSDf("Climate: %.1f C, %.0f %%RH from the print bridge", temp_c, rh_pct);
+  }
+  s_bridge = s_bridge_new = true;
+  s_bridge_ms = now;
+  s_reading = { temp_c, rh_pct, now };
+  s_have_reading = true;
+  climateStoreAdd(temp_c, rh_pct, now);
+}
+
+// True when a reading arrived over the cable or stopped coming.
+static bool bridgeStep(uint32_t now) {
+  if (!s_bridge) return false;
+  if (s_addr || (uint32_t)(now - s_bridge_ms) > CLIMATE_BRIDGE_STALE_MS) {
+    // An SHT4x just found takes over, and starts with a reading of its own.
+    s_bridge = s_bridge_new = s_have_reading = false;
+    climateStoreRestartSmoothing();
+    logSD("Climate: the print bridge's readings end");
+    return true;
+  }
+  const bool fresh = s_bridge_new;
+  s_bridge_new = false;
+  return fresh;
+}
+
 bool climateSensorPoll(bool force) {
   const bool was_present = s_addr != 0;
   const uint32_t now = millis();
+  const bool bridge = bridgeStep(now);
   if (force)        detect();
   else if (!s_addr) reprobe(now);
   const bool reading = s_addr && step(now);
-  return reading || was_present != (s_addr != 0);
+  return bridge || reading || was_present != (s_addr != 0);
 }

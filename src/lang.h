@@ -1774,6 +1774,15 @@ enum StringID {
   STR_EMPTY_DONE,
   STR_EMPTY_FAILED,
 
+  // The print bridge on the cable (services/bridge_wire.h)
+  STR_W_P_CABLE,
+  STR_W_P_CABLE_ON,
+  STR_W_P_CABLE_OFF,
+  STR_W_P_LIGHT,
+  STR_W_P_LIGHT_OFF,
+  STR_W_P_LIGHT_DIM,
+  STR_W_P_LIGHT_BRIGHT,
+  STR_W_P_LIGHT_HINT,
   STR_COUNT
 };
 

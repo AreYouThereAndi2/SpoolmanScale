@@ -5,6 +5,14 @@ Ein kleines ESP32-Board neben dem Etikettendrucker. Es nimmt Druckaufträge übe
 > [!NOTE]
 > Am echten Board mit PM240 geprüft: Kopplung und Übertragung über Bluetooth Classic klappen, der PM240 druckt `BITMAP`-Aufträge, aber kein `TEXT`, und braucht vor dem Auftrag keine Statusabfrage. Noch nicht alles ist am Drucker ausprobiert (siehe [Offen](#offen)); Rückmeldungen mit dem seriellen Log (115200 Baud) helfen.
 
+## Änderungen in 0.3.0
+
+- **Kabel zur Waage:** Sitzt die Druckbrücke im Gehäuse der Waage, nimmt sie deren Aufträge über drei Drähte an (RX2, TX2, GND), ohne WLAN und ohne API-Schlüssel. Alles andere läuft weiter über das WLAN. Anschluss: [Werkbank, Stufe 7](../werkbank/1-aufbau.md#stufe-7-druckbrücke-im-gehäuse-mit-statuslicht-und-dht11-optional-ab-v01018).
+- **Statuslicht:** bis zu drei WS2812B an D18. Violett, solange gedruckt wird; die übrigen Farben gibt die Waage über das Kabel vor.
+- **DHT11 an D4:** Temperatur und Luftfeuchte gehen über das Kabel an die Waage.
+- Nichts davon muss eingeschaltet werden. Ohne Kabel, LEDs und Sensor ist alles wie vorher.
+- Auf Boards mit **ESP32-WROVER** sind GPIO 16 und 17 vom PSRAM belegt; das Kabel geht dort nicht.
+
 ## Änderungen in 0.2.9
 
 - **Lange Bons mit Drehung 180 richtig herum:** Der Drucker drehte jede 100-mm-Seite einzeln, ein längerer Bon kam dadurch mit vertauschten Seiten heraus. Jetzt dreht die Druckbrücke den ganzen Auftrag, bis 25,6 cm Länge; längere lehnt sie mit `400 too large` ab. Ohne Drehung bleibt es bei 2 m.
@@ -207,7 +215,8 @@ Alles zurücksetzen (auch WLAN und Drucker) geht weiterhin durch neues Flashen m
 - Antworten gehen in Stücken von einem TCP-Segment hinaus; ein Client, der 3 s lang nichts abnimmt (z. B. ein Handy, das das Einrichtungs-WLAN verlassen hat), wird getrennt, statt die Druckbrücke zu blockieren.
 - Ein Auftrag zur Zeit; eine Bluetooth-Suche sperrt die Verbindung ebenso.
 - Größe: Von den rund 1,39 MB der Firmware sind etwa 110 kB eigener Code (mit Weboberfläche, Schrift, QR-Code und ArduinoJson); der Rest sind WLAN, Bluetooth (Bluedroid), lwIP, mbedTLS und das übrige ESP-IDF. Seit 0.2.6 wird ESP-IDF mit eigener Konfiguration gebaut (bis 0.2.5: 1,87 MB).
-- Tests auf dem PC: `python3 test/test_bridge_raster.py` (Rollengrößen, Drehungen, PBM, UTF-8, Schrift, Umbruch, Code 128, EAN-13, Dokumente, TSPL).
+- Kabel zur Waage: 460800 Baud, Blöcke bis 512 Byte mit Prüfsumme und Quittung (`shared/wire_frame.h`, von beiden Firmwares benutzt). Die Quittung bremst die Waage auf das Tempo des Druckers; verlorene Blöcke werden wiederholt.
+- Tests auf dem PC: `python3 test/test_bridge_wire.py` (Kabelprotokoll, DHT11) und `python3 test/test_bridge_raster.py` (Rollengrößen, Drehungen, PBM, UTF-8, Schrift, Umbruch, Code 128, EAN-13, Dokumente, TSPL).
 
 ## Offen
 
