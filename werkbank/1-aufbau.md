@@ -1,6 +1,6 @@
 # Werkbank 1: Aufbau
 
-[Übersicht](../WERKBANK.md) · [1 Aufbau](1-aufbau.md) · [2 Bedienung](2-bedienung.md) · [3 Wartung](3-wartung.md)
+[Übersicht](../WERKBANK.md) · [1 Aufbau](1-aufbau.md) · [2 Bedienung](2-bedienung.md) · [3 Wartung](3-wartung.md) · [4 Lochbord](4-lochbord.md) · [Einkaufsliste](einkaufsliste.md)
 
 Vom Auspacken bis zur fertig kalibrierten Waage, Stufe für Stufe. Danach geht es in [2 Bedienung](2-bedienung.md) weiter.
 
@@ -42,7 +42,7 @@ Eine Stunde Vorbereitung spart später die Fehlersuche. Alles abhaken, bevor der
 
 ## Teile und Werkzeug
 
-Die vollständige Teileliste mit Links steht in [BUILDING.md](../BUILDING.md#parts-list). Diese Anleitung geht von den Teilen in der Tabelle aus. Für die Waage gibt es zwei Wege: **HX711** (günstig, im Set mit der Wägezelle) oder **NAU7802** (Adafruit). Die Firmware erkennt beide von selbst.
+Links zu diesen Teilen stehen in der [Einkaufsliste](einkaufsliste.md), die Teile der Originalwaage in [BUILDING.md](../BUILDING.md#parts-list). Diese Anleitung geht von den Teilen in der Tabelle aus. Für die Waage gibt es zwei Wege: **HX711** (günstig, im Set mit der Wägezelle) oder **NAU7802** (Adafruit). Die Firmware erkennt beide von selbst.
 
 | Teil | Modell | Für Stufe |
 |---|---|---|
@@ -358,6 +358,8 @@ Die [Druckbrücke](../bridge/README.md) (ab 0.3.0) kann mit ins Gehäuse. Drei D
 Die Drähte kommen an die **Debug-Buchse** (7-polig, siehe Stufe 4). Sie muss frei sein: Hängt dort der Scanner, bleibt es beim WLAN.
 
 Als Bild: [Verkabelung](../images/verkabelung-druckbruecke.svg), unterer Teil.
+
+Sauberer als fliegende Drähte: alles auf einem [Lochbord mit 50 × 70 mm](4-lochbord.md), mit Bestückungsplan und Drahtliste.
 
 | ESP32 der Druckbrücke | geht an |
 |---|---|

@@ -1,6 +1,6 @@
 # Werkbank 2: Bedienung
 
-[Übersicht](../WERKBANK.md) · [1 Aufbau](1-aufbau.md) · [2 Bedienung](2-bedienung.md) · [3 Wartung](3-wartung.md)
+[Übersicht](../WERKBANK.md) · [1 Aufbau](1-aufbau.md) · [2 Bedienung](2-bedienung.md) · [3 Wartung](3-wartung.md) · [4 Lochbord](4-lochbord.md) · [Einkaufsliste](einkaufsliste.md)
 
 Die Waage im Alltag: Gesten, Weboberfläche, Inventar, Zubehör und Etiketten.
 
