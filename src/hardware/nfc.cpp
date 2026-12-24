@@ -105,10 +105,6 @@ bool nfcReadMifareSector(int sector, uint8_t key[6], uint8_t uid[4], uint8_t blo
   return false;
 }
 
-bool nfcReadMifareBlock(uint8_t block, uint8_t data[16]) {
-  return nfc && nfc->mifareclassic_ReadDataBlock(block, data);
-}
-
 bool nfcReadNtagPage(uint8_t page, uint8_t* data) {
   if (!nfc) return false;
   for (int retry = 0; retry < 3; retry++) {

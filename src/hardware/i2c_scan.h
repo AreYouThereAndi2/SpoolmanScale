@@ -31,10 +31,6 @@ bool i2cPresent(TwoWire &wire, uint8_t addr);
 // The chip this project expects at an address, or nullptr for anything else.
 const char *i2cKnownName(uint8_t addr);
 
-// One line for a log or a status page: "0x24 PN532, 0x2A NAU7802", or
-// "nothing answers" on a silent bus. Returns how many devices were found.
-uint8_t i2cScanFormat(TwoWire &wire, char *out, size_t out_len);
-
 // The last scan, remembered so a status page can show it without probing 112
 // addresses every time it is polled - that is around 10 ms of bus time the NFC
 // reader and the ADC would have to wait for.

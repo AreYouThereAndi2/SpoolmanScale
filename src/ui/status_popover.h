@@ -8,5 +8,3 @@
 // code: the scanned code the message is about, or nullptr. With it and an
 // app address set, the popover adds the explanation and the QR code.
 void showStatusPopover(const char* text, const char* code);
-bool isStatusPopoverOpen();
-void closeStatusPopover();

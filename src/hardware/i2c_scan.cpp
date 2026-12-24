@@ -59,12 +59,6 @@ static uint8_t formatFound(const uint8_t *found, uint8_t n, char *out, size_t ou
   return n;
 }
 
-uint8_t i2cScanFormat(TwoWire &wire, char *out, size_t out_len) {
-  uint8_t found[I2C_SCAN_MAX_FOUND];
-  const uint8_t n = i2cScan(wire, found, I2C_SCAN_MAX_FOUND);
-  return formatFound(found, n, out, out_len);
-}
-
 void i2cScanRefresh(TwoWire &wire) {
   scan_found_n = i2cScan(wire, scan_found, I2C_SCAN_MAX_FOUND);
   formatFound(scan_found, scan_found_n, scan_last, sizeof(scan_last));

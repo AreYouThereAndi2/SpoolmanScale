@@ -1,6 +1,6 @@
 // ============================================================
 //  SpoolmanScale – Localization (i18n)
-//  lang.cpp - String table DE / EN / FR
+//  lang.cpp - String table DE / EN
 // ============================================================
 #include <lvgl.h>
 #include "services/tag_write.h"   // the TagWriteResult codes
@@ -10,820 +10,611 @@ Lang   g_lang     = LANG_EN;
 uint8_t g_date_fmt = 0;  // 0=DD.MM.YYYY  1=YYYY-MM-DD
 
 // Order MUST exactly match the StringID enum in lang.h!
-// Format: { "Deutsch", "English", "Francais" }
-const char* const STRINGS[][3] = {
+// Format: { "Deutsch", "English" }
+const char* const STRINGS[][2] = {
 
   // Navigation
-  { "Abbrechen",        "Cancel",       "Annuler" },  // STR_CANCEL
-  { "Zurück",           "Back",         "Retour" },  // STR_BACK
-  { "Bestätigen",       "Confirm",      "Confirmer" },  // STR_CONFIRM
-  { "Erneut versuchen", "Try again",    "Réessayer" },  // STR_RETRY
-  { "ID neu eingeben",  "Enter new ID", "Ressaisir l'ID" },  // STR_ENTER_NEW_ID
+  { "Abbrechen",        "Cancel" },  // STR_CANCEL
+  { "Zurück",           "Back" },  // STR_BACK
+  { "Bestätigen",       "Confirm" },  // STR_CONFIRM
+  { "Erneut versuchen", "Try again" },  // STR_RETRY
+  { "ID neu eingeben",  "Enter new ID" },  // STR_ENTER_NEW_ID
 
   // Mainscreen Labels
-  { "Waage",            "Scale",       "Balance" },  // STR_LBL_SCALE
-  { "Letzte Benutzung", "Last used",   "Dernier usage" },  // STR_LBL_LAST_USED
-  { "Letzte Trocknung", "Last dried",  "Dernier séchage" },  // STR_LBL_LAST_DRIED
-  { "Temperatur",       "Temperature", "Température" },  // STR_LBL_TEMP
-  { "Hersteller",       "Vendor",      "Fabricant" },  // STR_LBL_VENDOR
+  { "Waage",            "Scale" },  // STR_LBL_SCALE
+  { "Letzte Benutzung", "Last used" },  // STR_LBL_LAST_USED
+  { "Letzte Trocknung", "Last dried" },  // STR_LBL_LAST_DRIED
+  { "Temperatur",       "Temperature" },  // STR_LBL_TEMP
+  { "Hersteller",       "Vendor" },  // STR_LBL_VENDOR
 
   // Mainscreen Status
-  { "Spule an Reader halten...",    "Hold spool near reader...",    "Présentez la bobine..." },  // STR_WAIT_SCAN
-  { "NFC Tag erkannt",              "NFC tag detected",             "Tag NFC détecté" },  // STR_TAG_FOUND
-  { "Kein WLAN",                    "No WiFi",                      "Pas de WiFi" },  // STR_NO_WIFI
-  { "Warte...",                     "Please wait...",               "Patientez..." },  // STR_WAIT
-  { "Warte auf Scan...",            "Waiting for scan...",          "Attente du scan..." },  // STR_WAIT_SCAN_SM
-  { "unbekannt",                    "unknown",                      "inconnu" },  // STR_UNKNOWN
-  { "heute",                        "today",                        "aujourd'hui" },  // STR_TODAY
-  { "gestern",                      "yesterday",                    "hier" },  // STR_YESTERDAY
-  { "vor %d Tagen",                 "%d days ago",                  "il y a %d jours" },  // STR_DAYS_AGO
-  { "Fehler beim Speichern",        "Error saving",                 "Échec de sauvegarde" },  // STR_ERR_SAVE
-  { "Nicht in Spoolman",            "Not in Spoolman",              "Hors Spoolman" },  // STR_NOT_IN_SPOOLMAN
-  { "Archiviert",                   "Archived",                     "Archivée" },  // STR_ARCHIVED
-  { "Lese Tag...",                  "Reading tag...",               "Lecture du tag..." },  // STR_READING_TAG
-  { "Durchsuche Inventar...", "Searching inventory...",
-    "Parcours de l'inventaire..." },  // STR_SEARCHING_INVENTORY
-  { "Durchsuche Inventar... %u KB", "Searching inventory... %u KB",
-    "Parcours de l'inventaire... %u ko" },  // STR_SEARCHING_INVENTORY_KB
+  { "Spule an Reader halten...",    "Hold spool near reader..." },  // STR_WAIT_SCAN
+  { "NFC Tag erkannt",              "NFC tag detected" },  // STR_TAG_FOUND
+  { "Kein WLAN",                    "No WiFi" },  // STR_NO_WIFI
+  { "Warte...",                     "Please wait..." },  // STR_WAIT
+  { "Warte auf Scan...",            "Waiting for scan..." },  // STR_WAIT_SCAN_SM
+  { "unbekannt",                    "unknown" },  // STR_UNKNOWN
+  { "heute",                        "today" },  // STR_TODAY
+  { "gestern",                      "yesterday" },  // STR_YESTERDAY
+  { "vor %d Tagen",                 "%d days ago" },  // STR_DAYS_AGO
+  { "Fehler beim Speichern",        "Error saving" },  // STR_ERR_SAVE
+  { "Nicht in Spoolman",            "Not in Spoolman" },  // STR_NOT_IN_SPOOLMAN
+  { "Archiviert",                   "Archived" },  // STR_ARCHIVED
+  { "Lese Tag...",                  "Reading tag..." },  // STR_READING_TAG
+  { "Durchsuche Inventar...", "Searching inventory..." },  // STR_SEARCHING_INVENTORY
+  { "Durchsuche Inventar... %u KB", "Searching inventory... %u KB" },  // STR_SEARCHING_INVENTORY_KB
 
   // Mainscreen Buttons
-  { "Gewicht updaten", "Update Weight", "Envoyer le poids" },  // STR_BTN_WEIGHT
+  { "Gewicht updaten", "Update Weight" },  // STR_BTN_WEIGHT
   { "Gewicht gespeichert: %.0f g",
-    "Weight saved: %.0f g",
-    "Poids enregistré : %.0f g" },  // STR_WEIGHT_SAVED_OK
+    "Weight saved: %.0f g" },  // STR_WEIGHT_SAVED_OK
   { "Keine Spule: Tag auflegen oder scannen",
-    "No spool: place the tag or scan",
-    "Pas de bobine : posez le tag" },  // STR_WEIGHT_NO_SPOOL
+    "No spool: place the tag or scan" },  // STR_WEIGHT_NO_SPOOL
   { "Nicht gespeichert (HTTP %d)",
-    "Not saved (HTTP %d)",
-    "Non enregistré (HTTP %d)" },  // STR_WEIGHT_SAVE_FAIL
-  { "Heute getrocknet", "Dried today", "Noter le séchage" },  // STR_BTN_DRIED
-  { "Spule verknüpfen", "Link Spool",  "Lier la bobine" },  // STR_BTN_LINK
+    "Not saved (HTTP %d)" },  // STR_WEIGHT_SAVE_FAIL
+  { "Heute getrocknet", "Dried today" },  // STR_BTN_DRIED
+  { "Spule verknüpfen", "Link Spool" },  // STR_BTN_LINK
 
   // Welcome Screen
 
   // WiFi Setup
-  { "WLAN einrichten",          "WiFi setup",           "Réglage du WiFi" },  // STR_WIFI_TITLE
-  { "Netzwerke suchen...",      "Scanning networks...", "Recherche des réseaux..." },  // STR_WIFI_SCAN
-  { "Keine Netzwerke gefunden", "No networks found",    "Aucun réseau trouvé" },  // STR_WIFI_NO_NET
-  { "WLAN-Passwort",            "WiFi password",        "Mot de passe WiFi" },  // STR_WIFI_PASS_TITLE
-  { "Passwort für: %s",         "Password for: %s",     "Pour le réseau %s" },  // STR_WIFI_PASS_HINT
-  { "Passwort...",              "Password...",          "Mot de passe..." },  // STR_WIFI_PASS_PLACEHOLDER
-  { "Verbinde mit %s...",       "Connecting to %s...",  "Connexion à %s..." },  // STR_WIFI_CONNECTING
-  { "Verbunden!",               "Connected!",           "Connecté !" },  // STR_WIFI_SUCCESS
+  { "WLAN einrichten",          "WiFi setup" },  // STR_WIFI_TITLE
+  { "Netzwerke suchen...",      "Scanning networks..." },  // STR_WIFI_SCAN
+  { "Keine Netzwerke gefunden", "No networks found" },  // STR_WIFI_NO_NET
+  { "WLAN-Passwort",            "WiFi password" },  // STR_WIFI_PASS_TITLE
+  { "Passwort für: %s",         "Password for: %s" },  // STR_WIFI_PASS_HINT
+  { "Passwort...",              "Password..." },  // STR_WIFI_PASS_PLACEHOLDER
+  { "Verbinde mit %s...",       "Connecting to %s..." },  // STR_WIFI_CONNECTING
+  { "Verbunden!",               "Connected!" },  // STR_WIFI_SUCCESS
 
   // Settings
-  { "Einstellungen",               "Settings",                 "Réglages" },  // STR_SETTINGS_TITLE
-  { "Verbindung",                  "Connection",               "Connexion" },  // STR_TILE_CONNECTION
-  { "WLAN, Bluetooth & Server",    "WiFi, Bluetooth & server", "WiFi, Bluetooth, serveur" },  // STR_TILE_CONN_SUB
-  { "Waage",                       "Scale",                    "Balance" },  // STR_TILE_SCALE
-  { "Kalibrieren | Beutel | Mehr", "Calibrate | Bag | More",   "Étalonnage | Sachet | Plus" },  // STR_TILE_SCALE_SUB
-  { "Display",                     "Display",                  "Affichage" },  // STR_TILE_DISPLAY
-  { "Helligkeit & Timeout",        "Brightness & Timeout",     "Luminosité et veille" },  // STR_TILE_DISPLAY_SUB
-  { "System",                      "System",                   "Système" },  // STR_TILE_SYSTEM
-  { "Sprache | Update | Info", "Language | Update | Info",
-    "Langue | Mise à jour | Info" },  // STR_TILE_SYSTEM_SUB
+  { "Einstellungen",               "Settings" },  // STR_SETTINGS_TITLE
+  { "Verbindung",                  "Connection" },  // STR_TILE_CONNECTION
+  { "WLAN, Bluetooth & Server",    "WiFi, Bluetooth & server" },  // STR_TILE_CONN_SUB
+  { "Waage",                       "Scale" },  // STR_TILE_SCALE
+  { "Kalibrieren | Beutel | Mehr", "Calibrate | Bag | More" },  // STR_TILE_SCALE_SUB
+  { "Display",                     "Display" },  // STR_TILE_DISPLAY
+  { "Helligkeit & Timeout",        "Brightness & Timeout" },  // STR_TILE_DISPLAY_SUB
+  { "System",                      "System" },  // STR_TILE_SYSTEM
+  { "Sprache | Update | Info", "Language | Update | Info" },  // STR_TILE_SYSTEM_SUB
 
   // Connection
-  { "WLAN-Einstellungen", "WiFi settings",     "Réglages WiFi" },  // STR_BTN_WIFI_SETTINGS
-  { "Nicht konfiguriert", "Not configured",    "Non configuré" },  // STR_BTN_WIFI_NONE
-  { "WLAN-Status",        "WiFi status",       "État du WiFi" },  // STR_BTN_WIFI_STATUS
-  { "Nicht verbunden",    "Not connected",     "Sans connexion" },  // STR_BTN_WIFI_STATUS_SUB
-  { "Server, OTA, Logs",  "Server, OTA, logs", "Serveur, OTA, journaux" },  // STR_BTN_WEB_SUB
-  { "Webserver",          "Web server",        "Serveur web" },  // STR_WEB_SERVER
-  { "Wartung",            "Maintenance",       "Maintenance" },  // STR_WEB_MAINT
-  { "Einstellungen",      "Settings",          "Réglages" },  // STR_WEB_CONFIG
+  { "WLAN-Einstellungen", "WiFi settings" },  // STR_BTN_WIFI_SETTINGS
+  { "Nicht konfiguriert", "Not configured" },  // STR_BTN_WIFI_NONE
+  { "WLAN-Status",        "WiFi status" },  // STR_BTN_WIFI_STATUS
+  { "Nicht verbunden",    "Not connected" },  // STR_BTN_WIFI_STATUS_SUB
+  { "Server, OTA, Logs",  "Server, OTA, logs" },  // STR_BTN_WEB_SUB
+  { "Webserver",          "Web server" },  // STR_WEB_SERVER
+  { "Wartung",            "Maintenance" },  // STR_WEB_MAINT
+  { "Einstellungen",      "Settings" },  // STR_WEB_CONFIG
   { "Aus: Port 80 antwortet nicht.",
-    "Off: nothing answers on port 80.",
-    "Désactivé : inaccessible depuis le navigateur." },  // STR_WEB_SERVER_HINT
+    "Off: nothing answers on port 80." },  // STR_WEB_SERVER_HINT
   { "Schaltet die Weboberfläche im Netz an und aus. Ausgeschaltet antwortet Port 80 nicht mehr - außer FilaMan hat ein Geräte-Token hinterlegt, dann bleibt allein dessen Tag-Auslöser erreichbar.",
-    "Turns the web interface on and off across the network. Switched off, port 80 stops answering - unless FilaMan holds a device token, in which case only its tag trigger stays reachable.",
-    "Active ou désactive l'interface web sur le réseau. Désactivée, elle ne répond plus (port 80) - sauf avec FilaMan, si la balance y est associée : seules les lectures et écritures de tag demandées par FilaMan restent alors possibles." },  // STR_WEB_SERVER_INFO
+    "Turns the web interface on and off across the network. Switched off, port 80 stops answering - unless FilaMan holds a device token, in which case only its tag trigger stays reachable." },  // STR_WEB_SERVER_INFO
   { "Liefert Firmware-Upload, Logs, Neustart und das Tag-Schreiben. Standardmäßig aus: schreibt Firmware und NFC-Tags, ohne Passwort.",
-    "Serves firmware upload, logs, restart and tag writing. Off by default: these write firmware and NFC tags, with no password.",
-    "Rend accessibles dans le navigateur l'envoi de firmware, les journaux, le redémarrage et l'écriture de tags. Désactivé par défaut : sans mot de passe, tout appareil du réseau pourrait installer un firmware et écrire des tags NFC." },  // STR_WEB_MAINT_HINT
+    "Serves firmware upload, logs, restart and tag writing. Off by default: these write firmware and NFC tags, with no password." },  // STR_WEB_MAINT_HINT
   { "Firmware, Logs, Tags, Neustart",
-    "Firmware, logs, tags, restart",
-    "Firmware, journaux, tags, redémarrage" },  // STR_WEB_MAINT_SUB
+    "Firmware, logs, tags, restart" },  // STR_WEB_MAINT_SUB
   { "Liefert Listenlimits, Trocknung, Anzeige und die Backend-Zugangsdaten. Standardmäßig aus: ändert Einstellungen ohne Passwort.",
-    "Serves list limits, drying, display and the backend credentials. Off by default: changes settings with no password.",
-    "Rend accessibles dans le navigateur les limites de liste, le séchage, l'affichage et les identifiants du backend. Désactivé par défaut : sans mot de passe, tout appareil du réseau pourrait modifier les réglages." },  // STR_WEB_CONFIG_HINT
+    "Serves list limits, drying, display and the backend credentials. Off by default: changes settings with no password." },  // STR_WEB_CONFIG_HINT
   { "Listenlimits, Trocknung, Anzeige",
-    "List limits, drying, display",
-    "Limites de liste, séchage, affichage" },  // STR_WEB_CONFIG_SUB
+    "List limits, drying, display" },  // STR_WEB_CONFIG_SUB
 
   // Scale
-  { "Waage",         "Scale",       "Balance" },  // STR_SCALE_TITLE
-  { "Kalibrierung",  "Calibration", "Étalonnage" },  // STR_BTN_CALIBRATE
-  { "Beutelgewicht", "Bag weight",  "Poids du sachet" },  // STR_BTN_BAGWEIGHT
+  { "Waage",         "Scale" },  // STR_SCALE_TITLE
+  { "Kalibrierung",  "Calibration" },  // STR_BTN_CALIBRATE
+  { "Beutelgewicht", "Bag weight" },  // STR_BTN_BAGWEIGHT
 
   // Calibration
-  { "Kalibrierung",             "Calibration",              "Étalonnage" },  // STR_CAL_TITLE
-  { "Faktor: --",               "Factor: --",               "Facteur : --" },  // STR_CAL_FACTOR
-  { "Faktor: %.4f",             "Factor: %.4f",             "Facteur : %.4f" },  // STR_CAL_OK
-  { "Fehler: Gewicht = 0",      "Error: weight = 0",        "Erreur : poids = 0" },  // STR_CAL_ZERO_ERR
-  { LV_SYMBOL_OK "  Berechnen", LV_SYMBOL_OK "  Calculate", LV_SYMBOL_OK "  Calculer" },  // STR_BTN_CALCULATE
+  { "Kalibrierung",             "Calibration" },  // STR_CAL_TITLE
+  { "Faktor: --",               "Factor: --" },  // STR_CAL_FACTOR
+  { "Faktor: %.4f",             "Factor: %.4f" },  // STR_CAL_OK
+  { "Fehler: Gewicht = 0",      "Error: weight = 0" },  // STR_CAL_ZERO_ERR
+  { LV_SYMBOL_OK "  Berechnen", LV_SYMBOL_OK "  Calculate" },  // STR_BTN_CALCULATE
 
   // Bag weight
   { "Vakuumbeutel inkl. Silikagelpack (in Gramm)",
-    "Vacuum bag incl. silica gel pack (in grams)",
-    "Sachet sous vide, gel de silice compris (en grammes)" },  // STR_BAG_DESC
-  { "%.1fg gespeichert", "%.1fg saved",   "%.1fg enregistré" },  // STR_BAG_SAVED
-  { "Ungültiger Wert",   "Invalid value", "Valeur invalide" },  // STR_BAG_INVALID
+    "Vacuum bag incl. silica gel pack (in grams)" },  // STR_BAG_DESC
+  { "%.1fg gespeichert", "%.1fg saved" },  // STR_BAG_SAVED
+  { "Ungültiger Wert",   "Invalid value" },  // STR_BAG_INVALID
 
   // Display
-  { "Display", "Display", "Affichage" },  // STR_DISPLAY_TITLE
+  { "Display", "Display" },  // STR_DISPLAY_TITLE
   { LV_SYMBOL_IMAGE "  Helligkeit",
-    LV_SYMBOL_IMAGE "  Brightness",
-    LV_SYMBOL_IMAGE "  Luminosité" },  // STR_BRIGHT_LABEL
+    LV_SYMBOL_IMAGE "  Brightness" },  // STR_BRIGHT_LABEL
   { LV_SYMBOL_EYE_OPEN "  Dimmen nach (Min.)",
-    LV_SYMBOL_EYE_OPEN "  Dim after (min.)",
-    LV_SYMBOL_EYE_OPEN "  Atténuer après (min)" },  // STR_DIM_LABEL
+    LV_SYMBOL_EYE_OPEN "  Dim after (min.)" },  // STR_DIM_LABEL
   { LV_SYMBOL_POWER "  Tiefschlaf nach (Min.)",
-    LV_SYMBOL_POWER "  Deep sleep after (min.)",
-    LV_SYMBOL_POWER "  Veille profonde après (min)" },  // STR_SLEEP_LABEL
+    LV_SYMBOL_POWER "  Deep sleep after (min.)" },  // STR_SLEEP_LABEL
 
   // System
-  { "System", "System",
-    "Système" },  // STR_SYSTEM_TITLE
-  { "Deutsch / English", "Deutsch / English",
-    "Deutsch / English / Français" },  // STR_BTN_LANG_SUB
-  { "Firmware Update", "Firmware Update",
-    "Mise à jour firmware" },  // STR_BTN_FW_UPDATE
-  { "Browser oder GitHub", "Browser or GitHub",
-    "Navigateur ou GitHub" },  // STR_BTN_FW_SUB
-  { "Info & Unterstützung", "Info & Support",
-    "Info et soutien" },  // STR_BTN_INFO
-  { "Anleitung - Ko-fi - GitHub - Discord - MakerWorld", "Manual - Ko-fi - GitHub - Discord - MakerWorld",
-    "Manuel - Ko-fi - GitHub - Discord - MakerWorld" },  // STR_BTN_INFO_SUB
+  { "System", "System" },  // STR_SYSTEM_TITLE
+  { "Deutsch / English", "Deutsch / English" },  // STR_BTN_LANG_SUB
+  { "Firmware Update", "Firmware Update" },  // STR_BTN_FW_UPDATE
+  { "Browser oder GitHub", "Browser or GitHub" },  // STR_BTN_FW_SUB
+  { "Info & Unterstützung", "Info & Support" },  // STR_BTN_INFO
+  { "Anleitung - Ko-fi - GitHub - Discord - MakerWorld", "Manual - Ko-fi - GitHub - Discord - MakerWorld" },  // STR_BTN_INFO_SUB
 
   // Language screen
-  { "Sprache / Language", "Sprache / Language", "Langue / Language" },  // STR_LANG_TITLE
+  { "Sprache / Language", "Sprache / Language" },  // STR_LANG_TITLE
   { "Gerät startet nach Auswahl neu.",
-    "Device will reboot after selection.",
-    "Choisir une langue ou un format de date redémarre l'appareil." },  // STR_LANG_HINT
-  { "Datum / Date format:", "Datum / Date format:", "Format de date :" },  // STR_DATE_FMT_LABEL
+    "Device will reboot after selection." },  // STR_LANG_HINT
+  { "Datum / Date format:", "Datum / Date format:" },  // STR_DATE_FMT_LABEL
 
   // OTA
-  { "Firmware Update", "Firmware Update",
-    "Mise à jour firmware" },  // STR_OTA_TITLE
-  { "Upload via Webbrowser", "Upload via web browser",
-    "Envoi par navigateur web" },  // STR_OTA_BROWSER
-  { ".bin vom PC + SD-Logging", "Upload from PC + SD logging",
-    "Depuis le PC + journal SD" },  // STR_OTA_BROWSER_SUB
-  { "Update via GitHub", "Update via GitHub",
-    "Mise à jour par GitHub" },  // STR_OTA_GITHUB
-  { "Direkt-Update aus GitHub Releases", "Direct update from GitHub Releases",
-    "Mise à jour directe depuis GitHub Releases" },  // STR_OTA_GITHUB_SUB
-  { "Browser Update", "Browser Update",
-    "Mise à jour par navigateur" },  // STR_OTA_BROWSER_TITLE
+  { "Firmware Update", "Firmware Update" },  // STR_OTA_TITLE
+  { "Upload via Webbrowser", "Upload via web browser" },  // STR_OTA_BROWSER
+  { ".bin vom PC + SD-Logging", "Upload from PC + SD logging" },  // STR_OTA_BROWSER_SUB
+  { "Update via GitHub", "Update via GitHub" },  // STR_OTA_GITHUB
+  { "Direkt-Update aus GitHub Releases", "Direct update from GitHub Releases" },  // STR_OTA_GITHUB_SUB
+  { "Browser Update", "Browser Update" },  // STR_OTA_BROWSER_TITLE
   { LV_SYMBOL_WARNING "  Kein WiFi\nBitte zuerst WiFi einrichten.",
-    LV_SYMBOL_WARNING "  No WiFi\nPlease set up WiFi first.",
-    LV_SYMBOL_WARNING "  Pas de WiFi\nConfigurez d'abord le WiFi." },  // STR_OTA_NO_WIFI
+    LV_SYMBOL_WARNING "  No WiFi\nPlease set up WiFi first." },  // STR_OTA_NO_WIFI
   { "Browser öffnen und aufrufen:",
-    "Open browser and go to:",
-    "Ouvrez un navigateur et allez à :" },  // STR_OTA_OPEN_BROWSER
+    "Open browser and go to:" },  // STR_OTA_OPEN_BROWSER
   { "Datei auswählen: SpoolmanScale vX.Y.Z.bin",
-    "Select file: SpoolmanScale vX.Y.Z.bin",
-    "Choisissez le fichier : SpoolmanScale vX.Y.Z.bin" },  // STR_OTA_FILE_HINT
+    "Select file: SpoolmanScale vX.Y.Z.bin" },  // STR_OTA_FILE_HINT
   { LV_SYMBOL_WIFI "  Warte auf Upload...",
-    LV_SYMBOL_WIFI "  Waiting for upload...",
-    LV_SYMBOL_WIFI "  Attente de l'envoi..." },  // STR_OTA_WAITING
+    LV_SYMBOL_WIFI "  Waiting for upload..." },  // STR_OTA_WAITING
   { LV_SYMBOL_DOWNLOAD "  Lade hoch...",
-    LV_SYMBOL_DOWNLOAD "  Uploading...",
-    LV_SYMBOL_DOWNLOAD "  Envoi en cours..." },  // STR_OTA_UPLOADING
+    LV_SYMBOL_DOWNLOAD "  Uploading..." },  // STR_OTA_UPLOADING
   { LV_SYMBOL_OK "  Update OK! Starte neu...",
-    LV_SYMBOL_OK "  Update OK! Restarting...",
-    LV_SYMBOL_OK "  Mise à jour OK ! Redémarrage..." },  // STR_OTA_SUCCESS
+    LV_SYMBOL_OK "  Update OK! Restarting..." },  // STR_OTA_SUCCESS
   { LV_SYMBOL_WARNING "  Update fehlgeschlagen",
-    LV_SYMBOL_WARNING "  Update failed",
-    LV_SYMBOL_WARNING "  Échec de la mise à jour" },  // STR_OTA_FAIL
+    LV_SYMBOL_WARNING "  Update failed" },  // STR_OTA_FAIL
   { LV_SYMBOL_CLOSE "  Server stoppen",
-    LV_SYMBOL_CLOSE "  Stop server",
-    LV_SYMBOL_CLOSE "  Arrêter le serveur" },  // STR_BTN_STOP_SERVER
-  { "Aktuell: %s", "Current: %s", "Actuelle : %s" },  // STR_OTA_CURRENT
+    LV_SYMBOL_CLOSE "  Stop server" },  // STR_BTN_STOP_SERVER
+  { "Aktuell: %s", "Current: %s" },  // STR_OTA_CURRENT
 
   // Info Screen
-  { "SpoolmanScale  %s", "SpoolmanScale  %s", "SpoolmanScale  %s" },  // STR_INFO_VERSION
+  { "SpoolmanScale  %s", "SpoolmanScale  %s" },  // STR_INFO_VERSION
   { "Tippe einen Button um den QR-Code anzuzeigen.",
-    "Tap a button to show the QR code.",
-    "Touchez un bouton pour afficher le QR code." },  // STR_INFO_HINT
+    "Tap a button to show the QR code." },  // STR_INFO_HINT
 
   // QR Popups
   { "Projekt gefällt dir? Kauf mir einen Kaffee!",
-    "Support this project!",
-    "Le projet vous plaît ? Offrez-moi un café !" },  // STR_QR_KOFI_DESC
+    "Support this project!" },  // STR_QR_KOFI_DESC
   { "Quellcode, Releases & Dokumentation",
-    "Source code, releases & docs",
-    "Code source, versions et documentation" },  // STR_QR_GITHUB_DESC
+    "Source code, releases & docs" },  // STR_QR_GITHUB_DESC
   { "Community, Fragen & Support",
-    "Community, questions & support",
-    "Communauté, questions et entraide" },  // STR_QR_DISCORD_DESC
+    "Community, questions & support" },  // STR_QR_DISCORD_DESC
   { "3D-Modelle & Designs auf MakerWorld",
-    "3D models & designs on MakerWorld",
-    "Modèles 3D et créations sur MakerWorld" },  // STR_QR_MAKER_DESC
+    "3D models & designs on MakerWorld" },  // STR_QR_MAKER_DESC
 
   // Weight popup
-  { "Heute getrocknet\nspeichern?", "Save dried\ntoday?",
-    "Enregistrer le séchage\nd'aujourd'hui ?" },  // STR_POPUP_DRIED_Q
-  { "Gewicht in\nSpoolman updaten?", "Update weight\nin Spoolman?",
-    "Mettre le poids à jour\ndans Spoolman ?" },  // STR_POPUP_WEIGHT_Q
-  { "Leergewicht\nmessen / eingeben", "Empty spool weight\nweigh / type in",
-    "Poids à vide\nmesurer / saisir" },  // STR_BTN_EMPTY_SPOOL
-  { "Ja, bestätigen",                 "Yes, confirm",                        "Oui, confirmer" },  // STR_BTN_CONFIRMED
+  { "Heute getrocknet\nspeichern?", "Save dried\ntoday?" },  // STR_POPUP_DRIED_Q
+  { "Gewicht in\nSpoolman updaten?", "Update weight\nin Spoolman?" },  // STR_POPUP_WEIGHT_Q
+  { "Leergewicht\nmessen / eingeben", "Empty spool weight\nweigh / type in" },  // STR_BTN_EMPTY_SPOOL
+  { "Ja, bestätigen",                 "Yes, confirm" },  // STR_BTN_CONFIRMED
 
   // Spool weight sub-popup
   { "Spulengewicht: %.0f g speichern als...",
-    "Save spool weight: %.0f g as...",
-    "Poids à vide %.0f g : enregistrer pour..." },  // STR_SPOOL_WEIGHT_TITLE
-  { "Diese Spule\n(spool_weight)", "This spool\n(spool_weight)",
-    "Cette bobine\n(spool_weight)" },  // STR_BTN_THIS_SPOOL
-  { "Dieses Filament\n(spool_weight)", "This filament\n(spool_weight)",
-    "Ce filament\n(spool_weight)" },  // STR_BTN_THIS_FILAMENT
-  { "Hersteller\n(empty_spool_weight)", "Vendor\n(empty_spool_weight)",
-    "Fabricant\n(empty_spool_weight)" },  // STR_BTN_THIS_VENDOR
+    "Save spool weight: %.0f g as..." },  // STR_SPOOL_WEIGHT_TITLE
+  { "Diese Spule\n(spool_weight)", "This spool\n(spool_weight)" },  // STR_BTN_THIS_SPOOL
+  { "Dieses Filament\n(spool_weight)", "This filament\n(spool_weight)" },  // STR_BTN_THIS_FILAMENT
+  { "Hersteller\n(empty_spool_weight)", "Vendor\n(empty_spool_weight)" },  // STR_BTN_THIS_VENDOR
 
   // Link Flow
-  { "Bambu-Spule verknüpfen", "Link Bambu spool",  "Lier une bobine Bambu" },  // STR_LINK_BAMBU_TITLE
-  { "Unbekannte Spule",       "Unknown spool",     "Bobine inconnue" },  // STR_LINK_NTAG_TITLE
-  { "Spool-ID eingeben",      "Enter Spool-ID",    "Saisir l'ID de bobine" },  // STR_BTN_ENTER_ID
-  { "Aus Liste wählen",       "Choose from list",  "Choisir dans la liste" },  // STR_BTN_FROM_LIST
-  { "Spoolman Spool-ID",      "Spoolman Spool-ID", "ID de bobine Spoolman" },  // STR_LINK_ID_TITLE
-  { "Prüfe...",               "Checking...",       "Vérification..." },  // STR_LINK_CHECKING
-  { "ID nicht gefunden",      "ID not found",      "ID introuvable" },  // STR_LINK_ID_NOT_FOUND
-  { "HTTP Fehler %d",         "HTTP Error %d",     "Erreur HTTP %d" },  // STR_LINK_HTTP_ERR
-  { "JSON Fehler",            "JSON error",        "Erreur JSON" },  // STR_LINK_JSON_ERR
-  { "Kein WLAN",              "No WiFi",           "Pas de WiFi" },  // STR_LINK_NO_WIFI
+  { "Bambu-Spule verknüpfen", "Link Bambu spool" },  // STR_LINK_BAMBU_TITLE
+  { "Unbekannte Spule",       "Unknown spool" },  // STR_LINK_NTAG_TITLE
+  { "Spool-ID eingeben",      "Enter Spool-ID" },  // STR_BTN_ENTER_ID
+  { "Aus Liste wählen",       "Choose from list" },  // STR_BTN_FROM_LIST
+  { "Spoolman Spool-ID",      "Spoolman Spool-ID" },  // STR_LINK_ID_TITLE
+  { "Prüfe...",               "Checking..." },  // STR_LINK_CHECKING
+  { "ID nicht gefunden",      "ID not found" },  // STR_LINK_ID_NOT_FOUND
+  { "HTTP Fehler %d",         "HTTP Error %d" },  // STR_LINK_HTTP_ERR
+  { "JSON Fehler",            "JSON error" },  // STR_LINK_JSON_ERR
+  { "Kein WLAN",              "No WiFi" },  // STR_LINK_NO_WIFI
   { LV_SYMBOL_WARNING "  Spule bereits verknüpft",
-    LV_SYMBOL_WARNING "  Tag already assigned!",
-    LV_SYMBOL_WARNING "  Bobine déjà liée" },  // STR_WARN_A_TITLE
+    LV_SYMBOL_WARNING "  Tag already assigned!" },  // STR_WARN_A_TITLE
   { LV_SYMBOL_WARNING "  Trotzdem verknüpfen",
-    LV_SYMBOL_WARNING "  Link anyway",
-    LV_SYMBOL_WARNING "  Lier quand même" },  // STR_BTN_OVERWRITE
-  { "Hersteller wählen  (%d Spulen)", "Choose vendor  (%d spools)",
-    "Choisir le fabricant  (%d bobines)" },  // STR_VENDOR_TITLE
-  { "Material wählen",                "Choose material",            "Choisir le matériau" },  // STR_MAT_TITLE
+    LV_SYMBOL_WARNING "  Link anyway" },  // STR_BTN_OVERWRITE
+  { "Hersteller wählen  (%d Spulen)", "Choose vendor  (%d spools)" },  // STR_VENDOR_TITLE
+  { "Material wählen",                "Choose material" },  // STR_MAT_TITLE
   { "Keine Spulen ohne Tag\nin Spoolman gefunden.",
-    "No unlinked spools\nfound in Spoolman.",
-    "Aucune bobine sans tag\ntrouvée dans Spoolman." },  // STR_NO_VENDORS
-  { "Keine Materialien gefunden.", "No materials found.",
-    "Aucun matériau trouvé." },  // STR_NO_MATERIALS
-  { "Keine passenden Spulen.\nBitte per ID verlinken.", "No matching spools.\nPlease link via ID.",
-    "Aucune bobine correspondante.\nLiez la bobine par son ID." },  // STR_NO_SPOOLS
-  { "Verknüpfen?", "Link this spool?",
-    "Lier cette bobine ?" },  // STR_CONFIRM_LINK
-  { LV_SYMBOL_OK "  Verknüpfen", LV_SYMBOL_OK "  Link",
-    LV_SYMBOL_OK "  Lier" },  // STR_LINK_OK
+    "No unlinked spools\nfound in Spoolman." },  // STR_NO_VENDORS
+  { "Keine Materialien gefunden.", "No materials found." },  // STR_NO_MATERIALS
+  { "Keine passenden Spulen.\nBitte per ID verlinken.", "No matching spools.\nPlease link via ID." },  // STR_NO_SPOOLS
+  { "Verknüpfen?", "Link this spool?" },  // STR_CONFIRM_LINK
+  { LV_SYMBOL_OK "  Verknüpfen", LV_SYMBOL_OK "  Link" },  // STR_LINK_OK
 
   // Tare
-  { LV_SYMBOL_OK "  Tare gesetzt!", LV_SYMBOL_OK "  Tare set!", LV_SYMBOL_OK "  Tare faite !" },  // STR_TARE_OK
+  { LV_SYMBOL_OK "  Tare gesetzt!", LV_SYMBOL_OK "  Tare set!" },  // STR_TARE_OK
   { LV_SYMBOL_WARNING "  Waage nicht bereit",
-    LV_SYMBOL_WARNING "  Scale not ready",
-    LV_SYMBOL_WARNING "  Balance non prête" },  // STR_TARE_NOT_READY
-  { "API Fehler", "API Error", "Erreur d'API" },  // STR_API_ERROR
+    LV_SYMBOL_WARNING "  Scale not ready" },  // STR_TARE_NOT_READY
+  { "API Fehler", "API Error" },  // STR_API_ERROR
 
   // Reboot popup
-  { "Neustart erforderlich", "Restart required", "Redémarrage nécessaire" },  // STR_REBOOT_TITLE
+  { "Neustart erforderlich", "Restart required" },  // STR_REBOOT_TITLE
   { "Einstellung wird nach\ndem Neustart aktiv.",
-    "Setting takes effect\nafter restart.",
-    "Le réglage s'applique après\nle redémarrage." },  // STR_REBOOT_MSG
+    "Setting takes effect\nafter restart." },  // STR_REBOOT_MSG
   { LV_SYMBOL_REFRESH "  Jetzt neu starten",
-    LV_SYMBOL_REFRESH "  Restart now",
-    LV_SYMBOL_REFRESH "  Redémarrer" },  // STR_REBOOT_BTN
+    LV_SYMBOL_REFRESH "  Restart now" },  // STR_REBOOT_BTN
 
   // WiFi connecting result
   { LV_SYMBOL_WARNING "  Verbindung fehlgeschlagen.\nSSID: %s",
-    LV_SYMBOL_WARNING "  Connection failed.\nSSID: %s",
-    LV_SYMBOL_WARNING "  Échec de la connexion.\nSSID : %s" },  // STR_WIFI_CONN_FAILED
+    LV_SYMBOL_WARNING "  Connection failed.\nSSID: %s" },  // STR_WIFI_CONN_FAILED
 
   // WiFi quality
-  { "Ausgezeichnet", "Excellent",    "Excellent" },  // STR_WIFI_QUAL_EXCELLENT
-  { "Gut",           "Good",         "Bon" },  // STR_WIFI_QUAL_GOOD
-  { "Mittel",        "Medium",       "Moyen" },  // STR_WIFI_QUAL_MEDIUM
-  { "Schwach",       "Weak",         "Faible" },  // STR_WIFI_QUAL_WEAK
-  { "Verbunden",     "Connected",    "Connecté" },  // STR_WIFI_STATUS_CONNECTED
-  { "Getrennt",      "Disconnected", "Déconnecté" },  // STR_WIFI_STATUS_DISCONNECTED
+  { "Ausgezeichnet", "Excellent" },  // STR_WIFI_QUAL_EXCELLENT
+  { "Gut",           "Good" },  // STR_WIFI_QUAL_GOOD
+  { "Mittel",        "Medium" },  // STR_WIFI_QUAL_MEDIUM
+  { "Schwach",       "Weak" },  // STR_WIFI_QUAL_WEAK
+  { "Verbunden",     "Connected" },  // STR_WIFI_STATUS_CONNECTED
+  { "Getrennt",      "Disconnected" },  // STR_WIFI_STATUS_DISCONNECTED
 
   // Numpad buttons
-  { LV_SYMBOL_OK "  Speichern", LV_SYMBOL_OK "  Save", LV_SYMBOL_OK "  Enregistrer" },  // STR_BTN_SAVE
+  { LV_SYMBOL_OK "  Speichern", LV_SYMBOL_OK "  Save" },  // STR_BTN_SAVE
 
   // Spool list title
-  { "Alle", "All", "Toutes" },  // STR_SPOOLS_ALL
+  { "Alle", "All" },  // STR_SPOOLS_ALL
 
   // Settings calibration sub
-  { "Faktor: %.2f", "Factor: %.2f", "Facteur : %.2f" },  // STR_CAL_FACTOR_SHORT
+  { "Faktor: %.2f", "Factor: %.2f" },  // STR_CAL_FACTOR_SHORT
 
   // Archive confirm
-  { "Spule wirklich\narchivieren?", "Really archive\nthis spool?",
-    "Voulez-vous vraiment\narchiver cette bobine ?" },  // STR_ARCHIVE_CONFIRM
+  { "Spule wirklich\narchivieren?", "Really archive\nthis spool?" },  // STR_ARCHIVE_CONFIRM
 
   // Weight popup archive button
   { LV_SYMBOL_CLOSE " leer / Archivieren\nremaining=0",
-    LV_SYMBOL_CLOSE " empty / Archive\nremaining=0",
-    LV_SYMBOL_CLOSE " vide / Archiver\nremaining=0" },  // STR_BTN_ARCHIVE_EMPTY
+    LV_SYMBOL_CLOSE " empty / Archive\nremaining=0" },  // STR_BTN_ARCHIVE_EMPTY
 
   // Welcome language select screen
-  { "Sprache und Zeitzone", "Language and time zone", "Langue et fuseau horaire" },  // STR_WELCOME_LANG_TITLE
+  { "Sprache und Zeitzone", "Language and time zone" },  // STR_WELCOME_LANG_TITLE
   { "Beides lässt sich später in den Einstellungen ändern.\nWeiter startet das Gerät einmal neu.",
-    "Both can be changed later in Settings.\nNext restarts the device once.",
-    "Langue et fuseau horaire restent modifiables dans les réglages.\nSuivant enregistre les deux choix et redémarre l'appareil une fois." },  // STR_WELCOME_LANG_HINT
+    "Both can be changed later in Settings.\nNext restarts the device once." },  // STR_WELCOME_LANG_HINT
 
   // WiFi scan count
-  { "%d Netzwerke gefunden", "%d networks found", "%d réseaux trouvés" },  // STR_WIFI_NETWORKS_FOUND
+  { "%d Netzwerke gefunden", "%d networks found" },  // STR_WIFI_NETWORKS_FOUND
 
   // Bag weight current label
-  { "Aktuell: %.0f g", "Current: %.0f g", "Actuel : %.0f g" },  // STR_BAG_CURRENT
+  { "Aktuell: %.0f g", "Current: %.0f g" },  // STR_BAG_CURRENT
 
   // Warn popup A fields
   { "Spule #%d  |  %s %s\nAkt. Tag: %s",
-    "Spool #%d  |  %s %s\nCur. tag: %s",
-    "Bobine #%d  |  %s %s\nTag : %s" },  // STR_WARN_A_SPOOL_INFO
+    "Spool #%d  |  %s %s\nCur. tag: %s" },  // STR_WARN_A_SPOOL_INFO
   { "Spule #%d\nAkt. Tag: %s",
-    "Spool #%d\nCur. tag: %s",
-    "Bobine #%d\nTag : %s" },  // STR_WARN_A_SPOOL_SHORT
+    "Spool #%d\nCur. tag: %s" },  // STR_WARN_A_SPOOL_SHORT
 
   // Link entry context
-  { "%s | nicht in Spoolman", "%s | not in Spoolman", "%s | absente de Spoolman" },  // STR_LINK_CTX_NOT_IN_SM
+  { "%s | nicht in Spoolman", "%s | not in Spoolman" },  // STR_LINK_CTX_NOT_IN_SM
 
   // Weight popup buttons (with snprintf)
   { LV_SYMBOL_OK " Ohne Beutel\n%.0fg",
-    LV_SYMBOL_OK " No bag\n%.0fg",
-    LV_SYMBOL_OK " Sans sachet\n%.0fg" },  // STR_BTN_NO_BAG_VAL
+    LV_SYMBOL_OK " No bag\n%.0fg" },  // STR_BTN_NO_BAG_VAL
   { LV_SYMBOL_OK " Mit Beutel\n%.0fg - %.0fg",
-    LV_SYMBOL_OK " With bag\n%.0fg - %.0fg",
-    LV_SYMBOL_OK " Avec sachet\n%.0fg - %.0fg" },  // STR_BTN_WITH_BAG_VAL
+    LV_SYMBOL_OK " With bag\n%.0fg - %.0fg" },  // STR_BTN_WITH_BAG_VAL
   { LV_SYMBOL_PLUS " Neue Spule\n%.0fg netto",
-    LV_SYMBOL_PLUS " New spool\n%.0fg net",
-    LV_SYMBOL_PLUS " Nouvelle bobine\n%.0fg net" },  // STR_BTN_NEW_SPOOL_VAL
+    LV_SYMBOL_PLUS " New spool\n%.0fg net" },  // STR_BTN_NEW_SPOOL_VAL
 
   // First boot welcome screen
   { "Willkommen!",
-    "Welcome!",
-    "Bienvenue !" },  // STR_FIRSTBOOT_TITLE
+    "Welcome!" },  // STR_FIRSTBOOT_TITLE
   { "Deine SpoolmanScale ist fast bereit.",
-    "Your SpoolmanScale is almost ready.",
-    "Votre SpoolmanScale est presque prête." },  // STR_FIRSTBOOT_SUB
+    "Your SpoolmanScale is almost ready." },  // STR_FIRSTBOOT_SUB
   // Both backends are named here because this screen appears before the user
   // has chosen one. It must therefore not go through backendText().
   { "In wenigen Schritten richten wir\nWLAN, Server und die Waage ein.",
-    "In a few steps we will set up\nWiFi, the server and the scale.",
-    "En quelques étapes, nous allons configurer\nle WiFi, le serveur et la balance." },  // STR_FIRSTBOOT_HINT
+    "In a few steps we will set up\nWiFi, the server and the scale." },  // STR_FIRSTBOOT_HINT
   { LV_SYMBOL_RIGHT "  Los geht's",
-    LV_SYMBOL_RIGHT "  Get started",
-    LV_SYMBOL_RIGHT "  C'est parti" },  // STR_FIRSTBOOT_BTN
+    LV_SYMBOL_RIGHT "  Get started" },  // STR_FIRSTBOOT_BTN
 
   // Extra fields screen
   { "Spoolman Extra-Felder",
-    "Spoolman Extra Fields",
-    "Champs supplémentaires Spoolman" },  // STR_EXTRA_FIELDS_TITLE
+    "Spoolman Extra Fields" },  // STR_EXTRA_FIELDS_TITLE
   { "Prüfen...",
-    "Checking...",
-    "Vérification..." },  // STR_EXTRA_FIELDS_CHECKING
+    "Checking..." },  // STR_EXTRA_FIELDS_CHECKING
   { LV_SYMBOL_OK "  Vorhanden: %s",
-    LV_SYMBOL_OK "  Present: %s",
-    LV_SYMBOL_OK "  Présents : %s" },  // STR_EXTRA_FIELDS_ALL_OK
+    LV_SYMBOL_OK "  Present: %s" },  // STR_EXTRA_FIELDS_ALL_OK
   { LV_SYMBOL_WARNING "  Fehlende Felder: %s",
-    LV_SYMBOL_WARNING "  Missing fields: %s",
-    LV_SYMBOL_WARNING "  Champs manquants : %s" },  // STR_EXTRA_FIELDS_MISSING
+    LV_SYMBOL_WARNING "  Missing fields: %s" },  // STR_EXTRA_FIELDS_MISSING
   { "Lege Felder an...",
-    "Creating fields...",
-    "Création des champs..." },  // STR_EXTRA_FIELDS_CREATING
+    "Creating fields..." },  // STR_EXTRA_FIELDS_CREATING
   { LV_SYMBOL_WARNING "  Fehler beim Anlegen: %s",
-    LV_SYMBOL_WARNING "  Error creating: %s",
-    LV_SYMBOL_WARNING "  Échec de la création : %s" },  // STR_EXTRA_FIELDS_CREATE_FAIL
+    LV_SYMBOL_WARNING "  Error creating: %s" },  // STR_EXTRA_FIELDS_CREATE_FAIL
   { LV_SYMBOL_WARNING "  Kein WiFi",
-    LV_SYMBOL_WARNING "  No WiFi",
-    LV_SYMBOL_WARNING "  Pas de WiFi" },  // STR_EXTRA_FIELDS_NO_WIFI
+    LV_SYMBOL_WARNING "  No WiFi" },  // STR_EXTRA_FIELDS_NO_WIFI
   { LV_SYMBOL_WARNING "  Kein Spoolman konfiguriert",
-    LV_SYMBOL_WARNING "  No Spoolman configured",
-    LV_SYMBOL_WARNING "  Aucun Spoolman configuré" },  // STR_EXTRA_FIELDS_NO_SPOOLMAN
+    LV_SYMBOL_WARNING "  No Spoolman configured" },  // STR_EXTRA_FIELDS_NO_SPOOLMAN
 
   // Calibration reminder screen
   { "Waage kalibrieren",
-    "Calibrate scale",
-    "Étalonner la balance" },  // STR_CAL_REMINDER_TITLE
+    "Calibrate scale" },  // STR_CAL_REMINDER_TITLE
   { "Für genaue Messungen muss die Waage\nkalibriert werden.\n\nLege ein bekanntes Gewicht auf\nund gehe zu Einstellungen > Waage\n> Kalibrierung.\n\nDies kann auch später gemacht werden.",
-    "For accurate measurements the scale\nneeds to be calibrated.\n\nPlace a known weight on the scale\nand go to Settings > Scale > Calibration.\n\nYou can also do this later.",
-    "Pour des mesures précises, la balance\ndoit être étalonnée.\n\nPrévoyez un objet de poids connu\npuis allez dans Réglages > Balance\n> Étalonnage.\n\nVous pouvez aussi le faire plus tard." },  // STR_CAL_REMINDER_MSG
+    "For accurate measurements the scale\nneeds to be calibrated.\n\nPlace a known weight on the scale\nand go to Settings > Scale > Calibration.\n\nYou can also do this later." },  // STR_CAL_REMINDER_MSG
   { "Verstanden",
-    "Got it!",
-    "Compris" },  // STR_CAL_REMINDER_LATER
+    "Got it!" },  // STR_CAL_REMINDER_LATER
   { LV_SYMBOL_EDIT "  Jetzt kalibrieren",
-    LV_SYMBOL_EDIT "  Calibrate now",
-    LV_SYMBOL_EDIT "  Étalonner" },  // STR_CAL_REMINDER_NOW
+    LV_SYMBOL_EDIT "  Calibrate now" },  // STR_CAL_REMINDER_NOW
 
   // Calibration TARE hint
   { "Erst TARE ohne Gewicht, dann Gewicht auflegen und berechnen.",
-    "First TARE with nothing on the pad, then place the weight and calculate.",
-    "Plateau vide, appuyez sur TARE, puis posez le poids et calculez." },  // STR_CAL_TARE_HINT
+    "First TARE with nothing on the pad, then place the weight and calculate." },  // STR_CAL_TARE_HINT
 
   // Extra fields test button
 
   // Spoolman IP validation
   { "Verbindung wird geprüft...",
-    "Testing connection...",
-    "Test de la connexion..." },  // STR_SPOOLMAN_TESTING
+    "Testing connection..." },  // STR_SPOOLMAN_TESTING
   { LV_SYMBOL_WARNING "  Spoolman nicht erreichbar",
-    LV_SYMBOL_WARNING "  Spoolman not reachable",
-    LV_SYMBOL_WARNING "  Spoolman injoignable" },  // STR_SPOOLMAN_FAIL
+    LV_SYMBOL_WARNING "  Spoolman not reachable" },  // STR_SPOOLMAN_FAIL
 
   // More info filament screen
   { "Mehr Info",
-    "More info",
-    "Plus d'infos" },  // STR_BTN_MORE_INFO
+    "More info" },  // STR_BTN_MORE_INFO
 
   // GitHub OTA check screen
   { "GitHub Update",
-    "GitHub Update",
-    "Mise à jour GitHub" },  // STR_GH_OTA_TITLE
+    "GitHub Update" },  // STR_GH_OTA_TITLE
   { "Auf Updates prüfen",
-    "Check for Updates",
-    "Rechercher des mises à jour" },  // STR_GH_OTA_CHECK_BTN
+    "Check for Updates" },  // STR_GH_OTA_CHECK_BTN
   { "Prüfen...",
-    "Checking...",
-    "Recherche..." },  // STR_GH_OTA_CHECKING
+    "Checking..." },  // STR_GH_OTA_CHECKING
   { "Kein WLAN - bitte zuerst verbinden",
-    "No WiFi - please connect first",
-    "Pas de WiFi - connectez-vous d'abord" },  // STR_GH_OTA_NO_WIFI
+    "No WiFi - please connect first" },  // STR_GH_OTA_NO_WIFI
   { "Bereits aktuell",
-    "Already up to date",
-    "Déjà à jour" },  // STR_GH_OTA_UP_TO_DATE
+    "Already up to date" },  // STR_GH_OTA_UP_TO_DATE
   { "Update verfügbar: %s",
-    "Update available: %s",
-    "Mise à jour disponible : %s" },  // STR_GH_OTA_UPDATE_AVAIL
+    "Update available: %s" },  // STR_GH_OTA_UPDATE_AVAIL
   { "Jetzt installieren",
-    "Install Now",
-    "Installer maintenant" },  // STR_GH_OTA_UPDATE_BTN
+    "Install Now" },  // STR_GH_OTA_UPDATE_BTN
   { "Installiere... bitte warten",
-    "Installing... please wait",
-    "Installation... veuillez patienter" },  // STR_GH_OTA_FLASHING
+    "Installing... please wait" },  // STR_GH_OTA_FLASHING
   { "Update erfolgreich - startet neu...",
-    "Update successful - restarting...",
-    "Mise à jour réussie - redémarrage..." },  // STR_GH_OTA_FLASH_OK
+    "Update successful - restarting..." },  // STR_GH_OTA_FLASH_OK
   { "Update fehlgeschlagen",
-    "Update failed",
-    "Échec de la mise à jour" },  // STR_GH_OTA_FLASH_FAIL
+    "Update failed" },  // STR_GH_OTA_FLASH_FAIL
   { "Installiert: %s",
-    "Installed: %s",
-    "Installée : %s" },  // STR_GH_OTA_INSTALLED
+    "Installed: %s" },  // STR_GH_OTA_INSTALLED
   { "Neueste: %s",
-    "Latest: %s",
-    "Dernière : %s" },  // STR_GH_OTA_LATEST
+    "Latest: %s" },  // STR_GH_OTA_LATEST
   { "Pre-release",
-    "Pre-release",
-    "Pré-version" },  // STR_GH_OTA_PRERELEASE
+    "Pre-release" },  // STR_GH_OTA_PRERELEASE
   { "Autom. Suche",
-    "Auto check",
-    "Recherche auto" },  // STR_GH_OTA_AUTOCHECK
+    "Auto check" },  // STR_GH_OTA_AUTOCHECK
   { "Ältere Version verfügbar: %s",
-    "Older release available: %s",
-    "Version plus ancienne disponible : %s" },  // STR_GH_OTA_OLDER
+    "Older release available: %s" },  // STR_GH_OTA_OLDER
   { "Zurückstufen",
-    "Downgrade",
-    "Rétrograder" },  // STR_GH_OTA_DOWNGRADE_BTN
+    "Downgrade" },  // STR_GH_OTA_DOWNGRADE_BTN
   { "Auf %s zurückstufen?\nDiese Version ist älter als die installierte.",
-    "Downgrade to %s?\nThis release is older than the installed one.",
-    "Revenir à %s ?\nCette version est plus ancienne que celle installée." },  // STR_GH_OTA_DOWNGRADE_ASK
+    "Downgrade to %s?\nThis release is older than the installed one." },  // STR_GH_OTA_DOWNGRADE_ASK
 
   { "Last Used Modus",
-    "Last Used Mode",
-    "Mode Last Used" },  // STR_BTN_LASTUSED_MODE
+    "Last Used Mode" },  // STR_BTN_LASTUSED_MODE
   { "OpenSpoolMan oder SpoolmanScale",
-    "OpenSpoolMan or SpoolmanScale",
-    "OpenSpoolMan ou SpoolmanScale" },  // STR_BTN_LASTUSED_MODE_SUB
+    "OpenSpoolMan or SpoolmanScale" },  // STR_BTN_LASTUSED_MODE_SUB
   { "Last Used Modus",
-    "Last Used Mode",
-    "Mode Last Used" },  // STR_LASTUSED_TITLE
+    "Last Used Mode" },  // STR_LASTUSED_TITLE
   { "OpenSpoolMan",
-    "OpenSpoolMan",
     "OpenSpoolMan" },  // STR_LASTUSED_OPT_OSM
   { "Zuletzt gewogen",
-    "Last Weighed",
-    "Dernière pesée" },  // STR_LASTUSED_OPT_WEIGHED
+    "Last Weighed" },  // STR_LASTUSED_OPT_WEIGHED
   { "Wird die Nutzung deines Filaments in Spoolman genau getrackt, z.B. automatisch durch OpenSpoolMan beim Bambu Lab Drucker, dann wird auf dem Hauptscreen das Datum der letzten Benutzung aus Spoolman angezeigt.",
-    "If your filament usage is tracked in Spoolman, e.g. automatically via OpenSpoolMan with a Bambu Lab printer, the main screen will show the date of the last use from Spoolman.",
-    "Si la consommation de votre filament est suivie avec précision dans Spoolman, par exemple automatiquement par OpenSpoolMan avec une imprimante Bambu Lab, l'écran principal affiche la date de dernière utilisation enregistrée dans Spoolman." },  // STR_LASTUSED_DESC_OSM
+    "If your filament usage is tracked in Spoolman, e.g. automatically via OpenSpoolMan with a Bambu Lab printer, the main screen will show the date of the last use from Spoolman." },  // STR_LASTUSED_DESC_OSM
   { "Wird das 'Last Used' Feld in Spoolman nicht aktiv von dir genutzt, dann benutzt SpoolmanScale dieses Feld, um das Datum des letzten Gewichtsupdates zu speichern. Der Hauptscreen zeigt dann 'Zuletzt gewogen' statt 'Zuletzt benutzt'.",
-    "If you don't actively use the 'Last Used' field in Spoolman, SpoolmanScale will use it to store the date of the last weight update. The main screen will then show 'Last Weighed' instead of 'Last Used'.",
-    "Si vous ne vous servez pas du champ 'Last Used' (Dernière utilisation) de Spoolman, SpoolmanScale y inscrit la date de la dernière mise à jour du poids. L'écran principal affiche alors 'Dernière pesée' au lieu de 'Dernier usage'." },  // STR_LASTUSED_DESC_WEIGHED
+    "If you don't actively use the 'Last Used' field in Spoolman, SpoolmanScale will use it to store the date of the last weight update. The main screen will then show 'Last Weighed' instead of 'Last Used'." },  // STR_LASTUSED_DESC_WEIGHED
   // FilaMan keeps both values itself, so the wording differs from Spoolman:
   // nothing is written, the scale only picks which source it reads.
   { "FilaMan",
-    "FilaMan",
     "FilaMan" },  // STR_LASTUSED_OPT_FILAMAN
   { "FilaMan pflegt 'Zuletzt benutzt' selbst und trägt dort echten Druckverbrauch ein, z.B. über seine Druckeranbindung. Solange noch kein Druck erfasst wurde, zeigt der Hauptscreen ersatzweise die letzte Wägung an.",
-    "FilaMan maintains 'Last Used' itself and records real print consumption there, e.g. through its printer integration. Until a print has been recorded, the main screen falls back to the last weighing.",
-    "FilaMan renseigne lui-même la date de dernière utilisation d'après la consommation réelle des impressions, par exemple via sa connexion à l'imprimante. Tant qu'aucune impression n'est enregistrée, l'écran principal affiche à la place la dernière pesée." },  // STR_LASTUSED_DESC_FILAMAN_USED
+    "FilaMan maintains 'Last Used' itself and records real print consumption there, e.g. through its printer integration. Until a print has been recorded, the main screen falls back to the last weighing." },  // STR_LASTUSED_DESC_FILAMAN_USED
   { "FilaMan protokolliert jede Wägung mit Zeitstempel, auch die von dieser Waage. Der Hauptscreen zeigt dann 'Zuletzt gewogen' und damit, wann du die Spule zuletzt in der Hand hattest. Es wird nichts zusätzlich gespeichert.",
-    "FilaMan logs every weighing with a timestamp, including the ones from this scale. The main screen then shows 'Last Weighed', i.e. when you last handled the spool. Nothing extra is stored.",
-    "FilaMan enregistre la date de chaque pesée, y compris celles faites avec cette balance. L'écran principal affiche alors 'Dernière pesée', c'est-à-dire la dernière fois que vous avez eu la bobine en main. La balance n'écrit rien de plus." },  // STR_LASTUSED_DESC_FILAMAN_WEIGHED
+    "FilaMan logs every weighing with a timestamp, including the ones from this scale. The main screen then shows 'Last Weighed', i.e. when you last handled the spool. Nothing extra is stored." },  // STR_LASTUSED_DESC_FILAMAN_WEIGHED
   { "Druckverbrauch oder Wägung",
-    "Print usage or weighing",
-    "Consommation ou pesée" },  // STR_BTN_LASTUSED_MODE_SUB_FM
+    "Print usage or weighing" },  // STR_BTN_LASTUSED_MODE_SUB_FM
   // BamBuddy keeps both dates itself: last_used is stamped when a print
   // consumes the spool, last_weighed_at when a weight is written. Neither is
   // ours to fill, so unlike Spoolman nothing is repurposed here.
   { "BamBuddy",
-    "BamBuddy",
     "BamBuddy" },  // STR_LASTUSED_OPT_BAMBUDDY
   { "BamBuddy trägt 'Zuletzt benutzt' selbst ein, wenn ein Druck von dieser Spule verbraucht. Solange kein Druck erfasst wurde, zeigt der Hauptscreen ersatzweise die letzte Wägung an.",
-    "BamBuddy fills 'last used' itself when a print consumes this spool. Until a print has been recorded, the main screen falls back to the last weighing.",
-    "BamBuddy renseigne lui-même la date de dernier usage quand une impression consomme du filament de cette bobine. Tant qu'aucune impression n'a été enregistrée, l'écran principal affiche la dernière pesée à la place." },  // STR_LASTUSED_DESC_BAMBUDDY_USED
+    "BamBuddy fills 'last used' itself when a print consumes this spool. Until a print has been recorded, the main screen falls back to the last weighing." },  // STR_LASTUSED_DESC_BAMBUDDY_USED
   { "BamBuddy stempelt jede Wägung mit Zeitstempel, auch die von dieser Waage. Der Hauptscreen zeigt dann 'Zuletzt gewogen'. Nur das BamBuddy-Inventar führt dieses Feld - mit einem Spoolman-Server dahinter bleibt es leer.",
-    "BamBuddy stamps every weighing, including the ones from this scale. The main screen then shows 'last weighed'. Only the BamBuddy inventory keeps this field - with a Spoolman server behind it, it stays empty.",
-    "BamBuddy enregistre la date de chaque pesée, y compris celles faites avec cette balance. L'écran principal affiche alors 'Dernière pesée'. Seul l'inventaire propre à BamBuddy conserve cette date : si BamBuddy s'appuie sur un serveur Spoolman, elle reste vide." },  // STR_LASTUSED_DESC_BAMBUDDY_WEIGHED
+    "BamBuddy stamps every weighing, including the ones from this scale. The main screen then shows 'last weighed'. Only the BamBuddy inventory keeps this field - with a Spoolman server behind it, it stays empty." },  // STR_LASTUSED_DESC_BAMBUDDY_WEIGHED
   { "Druckverbrauch oder Wägung",
-    "Print usage or weighing",
-    "Consommation ou pesée" },  // STR_BTN_LASTUSED_MODE_SUB_BB
+    "Print usage or weighing" },  // STR_BTN_LASTUSED_MODE_SUB_BB
   // BamBuddy's own inventory stores consumption and derives the rest, so it
   // cannot hold more filament than the label promises. Asked before writing
   // rather than letting the value snap back on the next scan.
   { "Mehr als das Etikett",
-    "More than the label",
-    "Dépasse l'étiquette" },  // STR_BB_CAP_TITLE
+    "More than the label" },  // STR_BB_CAP_TITLE
   { "Gemessen: %.0f g. Das Etikett sagt %.0f g. Mehr, als das Etikett hergibt, lässt sich nicht speichern - der Rest stünde danach wieder auf voll.",
-    "Measured: %.0f g. The label says %.0f g. No more than the label allows can be stored, so the remainder would read as full again.",
-    "Mesuré : %.0f g. L'étiquette indique %.0f g. Impossible d'enregistrer plus : la bobine serait relue comme pleine." },  // STR_BB_CAP_BODY
+    "Measured: %.0f g. The label says %.0f g. No more than the label allows can be stored, so the remainder would read as full again." },  // STR_BB_CAP_BODY
   { "Etikett auf %.0f g anheben",
-    "Raise label to %.0f g",
-    "Porter l'étiquette à %.0f g" },  // STR_BB_CAP_RAISE
+    "Raise label to %.0f g" },  // STR_BB_CAP_RAISE
   { "Etikett behalten",
-    "Keep the label",
-    "Garder l'étiquette" },  // STR_BB_CAP_KEEP
+    "Keep the label" },  // STR_BB_CAP_KEEP
   { "Trocknungsdatum",
-    "Drying date",
-    "Date de séchage" },  // STR_BB_DRIED_TITLE
+    "Drying date" },  // STR_BB_DRIED_TITLE
   { "Nicht speichern",
-    "Do not store",
-    "Ne pas mémoriser" },  // STR_BB_DRIED_OFF
+    "Do not store" },  // STR_BB_DRIED_OFF
   { "Das Datum bleibt leer",
-    "The date stays empty",
-    "La date reste vide" },  // STR_BB_DRIED_OFF_SUB
+    "The date stays empty" },  // STR_BB_DRIED_OFF_SUB
   { "Spoolman hinter BamBuddy",
-    "Spoolman behind BamBuddy",
-    "Spoolman derrière BamBuddy" },  // STR_BB_DRIED_SPOOLMAN
+    "Spoolman behind BamBuddy" },  // STR_BB_DRIED_SPOOLMAN
   { "In extra.last_dried auf dem Spoolman-Server",
-    "Into extra.last_dried on the Spoolman server",
-    "Dans extra.last_dried sur le serveur Spoolman" },  // STR_BB_DRIED_SPOOLMAN_SUB
+    "Into extra.last_dried on the Spoolman server" },  // STR_BB_DRIED_SPOOLMAN_SUB
   { "Nur wenn BamBuddy auf einen Spoolman-Server zeigt",
-    "Only when BamBuddy points at a Spoolman server",
-    "Si BamBuddy pointe vers un serveur Spoolman" },  // STR_BB_DRIED_SPOOLMAN_NA
+    "Only when BamBuddy points at a Spoolman server" },  // STR_BB_DRIED_SPOOLMAN_NA
   { "Ins Notizfeld",
-    "Into the note field",
-    "Dans le champ note" },  // STR_BB_DRIED_NOTE
+    "Into the note field" },  // STR_BB_DRIED_NOTE
   { "Als [last_dried:JJJJ-MM-TT] in der Notiz",
-    "As [last_dried:YYYY-MM-DD] in the note",
-    "[last_dried:AAAA-MM-JJ] dans la note" },  // STR_BB_DRIED_NOTE_SUB
+    "As [last_dried:YYYY-MM-DD] in the note" },  // STR_BB_DRIED_NOTE_SUB
   { "BamBuddy hat kein Feld für ein Trocknungsdatum. Das Notizfeld geht immer und behält den übrigen Text. Der andere Weg schreibt in last_dried auf dem Spoolman-Server hinter BamBuddy.",
-    "BamBuddy has no field for a drying date. The note field always works and keeps the rest of the text. The other route writes into last_dried on the Spoolman server behind BamBuddy.",
-    "BamBuddy n'a aucun champ pour la date de séchage. Le champ note fonctionne dans tous les cas et garde le reste du texte. L'option 'Spoolman derrière BamBuddy' écrit dans last_dried, sur le serveur Spoolman relié à BamBuddy." },  // STR_BB_DRIED_INFO
+    "BamBuddy has no field for a drying date. The note field always works and keeps the rest of the text. The other route writes into last_dried on the Spoolman server behind BamBuddy." },  // STR_BB_DRIED_INFO
   // Short forms for the connection test line, which has room for about 34
   // characters. The "Inventar:" prefix is what says this names the data
   // source and not the backend - bare "Spoolman" always means the native one.
   { "Inventar: BamBuddy",
-    "Inventory: BamBuddy",
-    "Inventaire : BamBuddy" },  // STR_BB_INV_OWN
+    "Inventory: BamBuddy" },  // STR_BB_INV_OWN
   { "Inventar: Spoolman",
-    "Inventory: Spoolman",
-    "Inventaire : Spoolman" },  // STR_BB_INV_SPOOLMAN
+    "Inventory: Spoolman" },  // STR_BB_INV_SPOOLMAN
   // Label above the database name on the backend screen. Same word as the
   // short form above, so the two places do not invent two vocabularies.
   { "Inventar",
-    "Inventory",
-    "Inventaire" },  // STR_BACKEND_INVENTORY
+    "Inventory" },  // STR_BACKEND_INVENTORY
 
   // AMS view. The unit names are built here rather than taken from the
   // server: both backends generate their own "AMS A" style labels, and a
   // generated English label would land on the screen untranslated.
   { "AMS-Status",
-    "AMS status",
-    "État de l'AMS" },  // STR_AMSV_TITLE
+    "AMS status" },  // STR_AMSV_TITLE
   { "AMS ansehen",
-    "Show the AMS",
-    "Voir l'AMS" },  // STR_AMSV_BTN
+    "Show the AMS" },  // STR_AMSV_BTN
   { "Fächer des Druckers",
-    "The printer's bays",
-    "Les bacs de l'imprimante" },  // STR_AMSV_BTN_SUB
+    "The printer's bays" },  // STR_AMSV_BTN_SUB
   { "Neu laden",
-    "Reload",
-    "Recharger" },  // STR_AMSV_RELOAD
+    "Reload" },  // STR_AMSV_RELOAD
   { "AMS wird gelesen...",
-    "Reading the AMS...",
-    "Lecture de l'AMS..." },  // STR_AMSV_LOADING
+    "Reading the AMS..." },  // STR_AMSV_LOADING
   { "AMS %d",
-    "AMS %d",
     "AMS %d" },  // STR_AMSV_UNIT
   { "AMS HT %d",
-    "AMS HT %d",
     "AMS HT %d" },  // STR_AMSV_UNIT_HT
   { "Extern",
-    "External",
-    "Externe" },  // STR_AMSV_UNIT_EXT
+    "External" },  // STR_AMSV_UNIT_EXT
   { "Leer",
-    "Empty",
-    "Vide" },  // STR_AMSV_EMPTY
+    "Empty" },  // STR_AMSV_EMPTY
   { "%d%%",
-    "%d%%",
     "%d%%" },  // STR_AMSV_HUM_PCT
   { "Stufe %d",
-    "Step %d",
-    "Niveau %d" },  // STR_AMSV_HUM_LEVEL
+    "Step %d" },  // STR_AMSV_HUM_LEVEL
   // Says why the bays are still there. FilaMan keeps the assignment in its
   // database but temperature and humidity are live MQTT readings, so an
   // unreachable printer shows full bays with no climate - which looks like a
   // fault in the scale unless the line explains it.
   { "offline, letzter Stand",
-    "offline, last known state",
-    "hors ligne, dernier état" },  // STR_AMSV_OFFLINE
+    "offline, last known state" },  // STR_AMSV_OFFLINE
   // Not the same as offline: the server has simply never heard from its
   // driver. Saying "offline" there blames the printer for the server.
   { "Status unbekannt",
-    "state unknown",
-    "état inconnu" },  // STR_AMSV_UNKNOWN
+    "state unknown" },  // STR_AMSV_UNKNOWN
   { "Kein AMS gemeldet",
-    "No AMS reported",
-    "Aucun AMS signalé" },  // STR_AMSV_NO_AMS
+    "No AMS reported" },  // STR_AMSV_NO_AMS
   { "Kein Drucker gefunden",
-    "No printer found",
-    "Aucune imprimante trouvée" },  // STR_AMSV_NO_PRINTER
+    "No printer found" },  // STR_AMSV_NO_PRINTER
   { "Server antwortet %d",
-    "The server answers %d",
-    "Le serveur répond %d" },  // STR_AMSV_ERR_HTTP
+    "The server answers %d" },  // STR_AMSV_ERR_HTTP
   { "Kein Netz",
-    "No network",
-    "Pas de réseau" },  // STR_AMSV_ERR_NET
+    "No network" },  // STR_AMSV_ERR_NET
   { "Zu wenig Speicher für alle Fächer",
-    "Not enough memory for every bay",
-    "Mémoire insuffisante pour tous les bacs" },  // STR_AMSV_ERR_FULL
+    "Not enough memory for every bay" },  // STR_AMSV_ERR_FULL
   { "Trocknet %d °C, %d min",
-    "Drying %d °C, %d min",
-    "Séchage %d °C, %d min" },  // STR_AMSV_DRYING_TIME
+    "Drying %d °C, %d min" },  // STR_AMSV_DRYING_TIME
   { "Trocknet %d °C",
-    "Drying %d °C",
-    "Séchage %d °C" },  // STR_AMSV_DRYING_TEMP
+    "Drying %d °C" },  // STR_AMSV_DRYING_TEMP
   { "druckt %d%%",
-    "printing %d%%",
-    "imprime %d%%" },  // STR_AMSV_JOB
+    "printing %d%%" },  // STR_AMSV_JOB
   // The printer's own states, in words. Bambu keeps the last job and its
   // 100 % on the wire after a print until the next one starts, so the
   // percentage alone would read "printing 100%" for days.
   { "pausiert bei %d%%",
-    "paused at %d%%",
-    "en pause à %d%%" },  // STR_AMSV_JOB_PAUSED
+    "paused at %d%%" },  // STR_AMSV_JOB_PAUSED
   { "Druck fertig",
-    "print finished",
-    "impression terminée" },  // STR_AMSV_STATE_FINISH
+    "print finished" },  // STR_AMSV_STATE_FINISH
   { "Druck abgebrochen",
-    "print failed",
-    "impression échouée" },  // STR_AMSV_STATE_FAILED
+    "print failed" },  // STR_AMSV_STATE_FAILED
   { "bereit",
-    "idle",
-    "prête" },  // STR_AMSV_STATE_IDLE
+    "idle" },  // STR_AMSV_STATE_IDLE
   { "bereitet vor",
-    "preparing",
-    "en préparation" },  // STR_AMSV_STATE_PREPARE
+    "preparing" },  // STR_AMSV_STATE_PREPARE
   // Which of several printers is on screen. Same in both languages, but
   // it goes through T() so a language that numbers differently can change it.
   { "%d/%d",
-    "%d/%d",
     "%d/%d" },  // STR_AMSV_PRN_OF
   { "%s -> in welches Fach?",
-    "%s -> into which bay?",
-    "%s -> dans quel bac ?" },  // STR_AMSV_PICK_HEAD
+    "%s -> into which bay?" },  // STR_AMSV_PICK_HEAD
   { "Spule ist zugeordnet",
-    "The spool is assigned",
-    "La bobine est affectée" },  // STR_AMSV_ASSIGNED
+    "The spool is assigned" },  // STR_AMSV_ASSIGNED
   { "Spule umgezogen",
-    "The spool moved",
-    "La bobine a changé de bac" },  // STR_AMSV_MOVED
+    "The spool moved" },  // STR_AMSV_MOVED
   { "Zuordnung fehlgeschlagen",
-    "Assignment failed",
-    "Échec de l'affectation" },  // STR_AMSV_ASSIGN_FAIL
+    "Assignment failed" },  // STR_AMSV_ASSIGN_FAIL
   { "Nach dem Wiegen ins AMS",
-    "Into the AMS after weighing",
-    "Vers l'AMS après la pesée" },  // STR_BBAMS_ASK
+    "Into the AMS after weighing" },  // STR_BBAMS_ASK
   { "Beim Abheben nach dem Fach fragen",
-    "Ask for the bay on removal",
-    "Demander le bac au retrait" },  // STR_BBAMS_ASK_SUB
+    "Ask for the bay on removal" },  // STR_BBAMS_ASK_SUB
   { "An: nach dem Wiegen einer bekannten Spule fragt die Waage beim Abheben, in welches AMS-Fach sie geht, und trägt das in BamBuddy ein.\n\nBamBuddy konfiguriert das Fach dabei über MQTT am Drucker mit - Material, Farbe und Temperaturen. Das ist gewollt, aber es wirkt auf den Drucker, nicht nur auf die Datenbank.",
-    "On: after a known spool has been weighed, the scale asks on removal which AMS bay it goes into and records that in BamBuddy.\n\nBamBuddy also configures the bay on the printer over MQTT while doing so - material, colour and temperatures. That is intended, but it acts on the printer, not only on the database.",
-    "Activé : quand vous retirez une bobine connue après sa pesée, la balance demande dans quel bac AMS vous la placez, puis l'enregistre dans BamBuddy.\n\nBamBuddy configure alors aussi ce bac sur l'imprimante par MQTT : matériau, couleur et températures. C'est voulu, mais cela agit sur l'imprimante, pas seulement sur la base de données." },  // STR_BBAMS_ASK_INFO
-  { "Werkseinstellungen",         "Factory Reset",      "Réinitialisation" },  // STR_BTN_FACTORY_RESET
-  { "Alle Einstellungen löschen", "Erase all settings", "Effacer tous les réglages" },  // STR_BTN_FACTORY_RESET_SUB
-  { "Werkseinstellungen?",        "Factory Reset?",     "Réinitialiser ?" },  // STR_FACTORY_RESET_TITLE
+    "On: after a known spool has been weighed, the scale asks on removal which AMS bay it goes into and records that in BamBuddy.\n\nBamBuddy also configures the bay on the printer over MQTT while doing so - material, colour and temperatures. That is intended, but it acts on the printer, not only on the database." },  // STR_BBAMS_ASK_INFO
+  { "Werkseinstellungen",         "Factory Reset" },  // STR_BTN_FACTORY_RESET
+  { "Alle Einstellungen löschen", "Erase all settings" },  // STR_BTN_FACTORY_RESET_SUB
+  { "Werkseinstellungen?",        "Factory Reset?" },  // STR_FACTORY_RESET_TITLE
   { "Alle Einstellungen werden gelöscht:\nWLAN, Server-Adresse, Kalibrierung,\nSprache und alle anderen Daten.\nDanach startet das Gerät neu.",
-    "All settings will be erased:\nWiFi, server address, calibration,\nlanguage and all other data.\nThe device will restart afterwards.",
-    "Tous les réglages seront effacés :\nWiFi, adresse du serveur, étalonnage,\nlangue et toutes les autres données.\nL'appareil redémarre ensuite." },  // STR_FACTORY_RESET_MSG
-  { "Ja, alles löschen",     "Yes, erase everything", "Oui, tout effacer" },  // STR_FACTORY_RESET_CONFIRM
-  { "Spule kopieren",        "Copy spool",            "Copier la bobine" },  // STR_BTN_COPY_SPOOL
-  { "Spule kopieren",        "Copy spool",            "Copier la bobine" },  // STR_COPY_TITLE
-  { "Spoolman-ID eingeben",  "Enter Spoolman ID",     "Saisir l'ID Spoolman" },  // STR_COPY_ID_BTN
-  { "Aktive Spulen",         "Active spools",         "Bobines actives" },  // STR_COPY_ACTIVE_BTN
-  { "Archivierte Spulen",    "Archived spools",       "Bobines archivées" },  // STR_COPY_ARCHIVED_BTN
-  { "Neue Spule anlegen?",   "Create new spool?",     "Créer une bobine ?" },  // STR_COPY_CONFIRM_TITLE
-  { "Spule erstellt!",       "Spool created!",        "Bobine créée !" },  // STR_COPY_OK
-  { "Fehler beim Erstellen", "Error creating spool",  "Échec de la création" },  // STR_COPY_FAIL
-  { "Keine Spulen gefunden", "No spools found",       "Aucune bobine trouvée" },  // STR_COPY_NO_SPOOLS
-  { "Setup überspringen",    "Skip setup",            "Passer la config." },  // STR_BTN_SKIP_SETUP
-  { "Unlink",                "Unlink",                "Dissocier" },  // STR_UNLINK_BTN
-  { "Spule unlinken?",       "Unlink spool?",         "Dissocier la bobine ?" },  // STR_UNLINK_TITLE
+    "All settings will be erased:\nWiFi, server address, calibration,\nlanguage and all other data.\nThe device will restart afterwards." },  // STR_FACTORY_RESET_MSG
+  { "Ja, alles löschen",     "Yes, erase everything" },  // STR_FACTORY_RESET_CONFIRM
+  { "Spule kopieren",        "Copy spool" },  // STR_BTN_COPY_SPOOL
+  { "Spule kopieren",        "Copy spool" },  // STR_COPY_TITLE
+  { "Spoolman-ID eingeben",  "Enter Spoolman ID" },  // STR_COPY_ID_BTN
+  { "Aktive Spulen",         "Active spools" },  // STR_COPY_ACTIVE_BTN
+  { "Archivierte Spulen",    "Archived spools" },  // STR_COPY_ARCHIVED_BTN
+  { "Neue Spule anlegen?",   "Create new spool?" },  // STR_COPY_CONFIRM_TITLE
+  { "Spule erstellt!",       "Spool created!" },  // STR_COPY_OK
+  { "Fehler beim Erstellen", "Error creating spool" },  // STR_COPY_FAIL
+  { "Keine Spulen gefunden", "No spools found" },  // STR_COPY_NO_SPOOLS
+  { "Setup überspringen",    "Skip setup" },  // STR_BTN_SKIP_SETUP
+  { "Unlink",                "Unlink" },  // STR_UNLINK_BTN
+  { "Spule unlinken?",       "Unlink spool?" },  // STR_UNLINK_TITLE
   { "Löscht den Eintrag im Tag-Feld in Spoolman.\nDie Spule bleibt erhalten.",
-    "Clears the tag field entry in Spoolman.\nThe spool itself is kept.",
-    "Efface l'entrée du champ tag dans Spoolman.\nLa bobine elle-même est conservée." },  // STR_UNLINK_MSG
-  { "Ja, unlinken", "Yes, unlink",
-    "Oui, dissocier" },  // STR_UNLINK_CONFIRM
-  { "Verbinde mit WLAN...", "Connecting to WiFi...",
-    "Connexion au WiFi..." },  // STR_WIFI_CONNECTING_BOOT
-  { "Gerät wird gestartet...", "Starting up, please wait...",
-    "Démarrage de l'appareil..." },  // STR_BOOTING
-  { "Neustart", "Reboot",
-    "Redémarrer" },  // STR_BTN_REBOOT
-  { "Gerät neu starten", "Restart device",
-    "Redémarrer l'appareil" },  // STR_BTN_REBOOT_SUB
-  { "Ganze Gramm", "Whole grams",
-    "Grammes entiers" },  // STR_WHOLE_GRAM
-  { "Mehr Spulen gefunden - nicht gelistet? Per Spool-ID verknüpfen", "More spools found - not listed? Use Spool-ID",
-    "Liste incomplète - bobine absente ? Liez-la par son ID" },  // STR_LIST_MORE_SPOOLS
-  { "Mehr Hersteller gefunden - nicht gelistet? Per Spool-ID verknüpfen", "More vendors found - not listed? Use Spool-ID",
-    "Liste incomplète - fabricant absent ? Liez par l'ID de bobine" },  // STR_LIST_MORE_VENDORS
-  { "Mehr Materialien gefunden - nicht gelistet? Per Spool-ID verknüpfen", "More materials found - not listed? Use Spool-ID",
-    "Liste incomplète - matériau absent ? Liez par l'ID de bobine" },  // STR_LIST_MORE_MATS
+    "Clears the tag field entry in Spoolman.\nThe spool itself is kept." },  // STR_UNLINK_MSG
+  { "Ja, unlinken", "Yes, unlink" },  // STR_UNLINK_CONFIRM
+  { "Verbinde mit WLAN...", "Connecting to WiFi..." },  // STR_WIFI_CONNECTING_BOOT
+  { "Gerät wird gestartet...", "Starting up, please wait..." },  // STR_BOOTING
+  { "Neustart", "Reboot" },  // STR_BTN_REBOOT
+  { "Gerät neu starten", "Restart device" },  // STR_BTN_REBOOT_SUB
+  { "Ganze Gramm", "Whole grams" },  // STR_WHOLE_GRAM
+  { "Mehr Spulen gefunden - nicht gelistet? Per Spool-ID verknüpfen", "More spools found - not listed? Use Spool-ID" },  // STR_LIST_MORE_SPOOLS
+  { "Mehr Hersteller gefunden - nicht gelistet? Per Spool-ID verknüpfen", "More vendors found - not listed? Use Spool-ID" },  // STR_LIST_MORE_VENDORS
+  { "Mehr Materialien gefunden - nicht gelistet? Per Spool-ID verknüpfen", "More materials found - not listed? Use Spool-ID" },  // STR_LIST_MORE_MATS
 
   // Auto-Weight
   { "Auto-Gewichtsupdate",
-    "Auto weight update",
-    "Envoi auto du poids" },  // STR_AUTO_WEIGHT_TITLE
+    "Auto weight update" },  // STR_AUTO_WEIGHT_TITLE
   { "Sobald eine Spule erkannt und das Gewicht\n3 Sekunden stabil ist, wird es automatisch\ngespeichert (ohne Beutel).",
-    "Once a spool is detected and the weight\nis stable for 3 seconds, it will be saved\nautomatically (without bag).",
-    "Dès qu'une bobine est reconnue et que le poids\nest stable pendant 3 secondes, il est enregistré\nautomatiquement (sachet non déduit)." },  // STR_AUTO_WEIGHT_INFO
+    "Once a spool is detected and the weight\nis stable for 3 seconds, it will be saved\nautomatically (without bag)." },  // STR_AUTO_WEIGHT_INFO
   { LV_SYMBOL_REFRESH " Auto aktivieren",
-    LV_SYMBOL_REFRESH " Enable auto",
-    LV_SYMBOL_REFRESH " Activer le mode auto" },  // STR_AUTO_WEIGHT_ENABLE
+    LV_SYMBOL_REFRESH " Enable auto" },  // STR_AUTO_WEIGHT_ENABLE
   { LV_SYMBOL_REFRESH " Auto deaktivieren",
-    LV_SYMBOL_REFRESH " Disable auto",
-    LV_SYMBOL_REFRESH " Arrêter le mode auto" },  // STR_AUTO_WEIGHT_DISABLE
+    LV_SYMBOL_REFRESH " Disable auto" },  // STR_AUTO_WEIGHT_DISABLE
   { "Lagerort",
-    "Location",
-    "Emplacement" },  // STR_BTN_LOCATION
+    "Location" },  // STR_BTN_LOCATION
   { "Lagerort wählen",
-    "Select location",
-    "Choisir l'emplacement" },  // STR_LOCATION_TITLE
+    "Select location" },  // STR_LOCATION_TITLE
   { LV_SYMBOL_CLOSE " Kein Lagerort",
-    LV_SYMBOL_CLOSE " No location",
-    LV_SYMBOL_CLOSE " Aucun emplacement" },  // STR_LOCATION_NONE
+    LV_SYMBOL_CLOSE " No location" },  // STR_LOCATION_NONE
   { "Lade...",
-    "Loading...",
-    "Chargement..." },  // STR_LOCATION_LOADING
+    "Loading..." },  // STR_LOCATION_LOADING
   { "Kein WLAN",
-    "No WiFi",
-    "Pas de WiFi" },  // STR_LOCATION_NO_WIFI
+    "No WiFi" },  // STR_LOCATION_NO_WIFI
   { "Keine Spoolman-Lagerorte gefunden",
-    "No Spoolman locations found",
-    "Aucun emplacement Spoolman trouvé" },  // STR_LOCATION_NO_LOCATIONS
+    "No Spoolman locations found" },  // STR_LOCATION_NO_LOCATIONS
   { "Leere Lagerorte werden nicht angezeigt",
-    "Empty locations are not shown",
-    "Les emplacements vides ne sont pas affichés" },  // STR_LOCATION_HINT_EMPTY
+    "Empty locations are not shown" },  // STR_LOCATION_HINT_EMPTY
   { "Zu viele Lagerorte - nicht alle angezeigt",
-    "Too many locations - not all shown",
-    "Trop d'emplacements - tous ne sont pas affichés" },  // STR_LOCATION_LIMIT_HIT
-  { "Ortsabfrage bei Entnahme", "Location on removal",
-    "Demander l'emplacement au retrait" },  // STR_BTN_AUTO_LOC_POPUP
-  { "Trocknungserinnerung",     "Drying Reminder",     "Rappel de séchage" },  // STR_BTN_DRYING_REMINDER
-  { "Trocknungserinnerung",     "Drying Reminder",     "Rappel de séchage" },  // STR_DRYING_REMINDER_TITLE
+    "Too many locations - not all shown" },  // STR_LOCATION_LIMIT_HIT
+  { "Ortsabfrage bei Entnahme", "Location on removal" },  // STR_BTN_AUTO_LOC_POPUP
+  { "Trocknungserinnerung",     "Drying Reminder" },  // STR_BTN_DRYING_REMINDER
+  { "Trocknungserinnerung",     "Drying Reminder" },  // STR_DRYING_REMINDER_TITLE
 
   // Drying Reminder Screen
-  { "Aus",      "Off",      "Désactivé" },  // STR_DRY_MODE_OFF
-  { "Material", "Material", "Matériau" },  // STR_DRY_MODE_MATERIAL
-  { "Manuell",  "Manual",   "Manuel" },  // STR_DRY_MODE_MANUAL
+  { "Aus",      "Off" },  // STR_DRY_MODE_OFF
+  { "Material", "Material" },  // STR_DRY_MODE_MATERIAL
+  { "Manuell",  "Manual" },  // STR_DRY_MODE_MANUAL
   { "Kein Ampelsignal aktiv.\n\nMaterial: Schwellwerte pro Filamenttyp\n(konfigurierbar im Browser).\n\nManuell: Eigene Grenzwerte in Tagen.",
-    "No alert signal active.\n\nMaterial: Thresholds per filament type\n(configurable in browser).\n\nManual: Custom limits in days.",
-    "Aucun code couleur (vert, jaune, rouge).\n\nMatériau : seuils par type de filament\n(réglables dans le navigateur).\n\nManuel : vos propres seuils, en jours." },  // STR_DRY_OFF_DESC
-  { "Schwellwerte im Browser editierbar.", "Thresholds editable in browser.",
-    "Seuils modifiables dans le navigateur." },  // STR_DRY_MAT_HINT
-  { "Material", "Material",
-    "Matériau" },  // STR_DRY_MAT_HDR_MAT
-  { "Gelb (Tage)", "Yellow (days)",
-    "Jaune (jours)" },  // STR_DRY_MAT_HDR_YELLOW
-  { "Rot (Tage)", "Red (days)",
-    "Rouge (jours)" },  // STR_DRY_MAT_HDR_RED
-  { "Gelb ab", "Yellow from",
-    "Jaune dès" },  // STR_DRY_MAN_YELLOW_LBL
-  { "Rot ab", "Red from",
-    "Rouge dès" },  // STR_DRY_MAN_RED_LBL
-  { "Tippen zum Bearbeiten", "Tap to edit",
-    "Touchez pour modifier" },  // STR_DRY_MAN_EDIT_HINT
-  { "Grenzwerte gelten für alle Materialien.", "Limits apply to all materials.",
-    "Ces seuils s'appliquent à tous les matériaux." },  // STR_DRY_MAN_INFO
-  { "Tage", "days",
-    "jours" },  // STR_DRY_DAYS_UNIT
-  { "Gelb-Schwellwert", "Yellow threshold",
-    "Seuil jaune" },  // STR_DRY_NUMPAD_YELLOW_TITLE
-  { "Rot-Schwellwert", "Red threshold",
-    "Seuil rouge" },  // STR_DRY_NUMPAD_RED_TITLE
-  { "Effektive Werte (%.1fx Multiplikator eingerechnet)", "Effective values (%.1fx multiplier included)",
-    "Valeurs effectives (facteur sous vide %.1fx inclus)" },  // STR_DRY_MAT_EFF_NOTE
-  { "Versiegelt", "Sealed",
-    "Sous vide" },  // STR_DRY_SEALED_HDR
+    "No alert signal active.\n\nMaterial: Thresholds per filament type\n(configurable in browser).\n\nManual: Custom limits in days." },  // STR_DRY_OFF_DESC
+  { "Schwellwerte im Browser editierbar.", "Thresholds editable in browser." },  // STR_DRY_MAT_HINT
+  { "Material", "Material" },  // STR_DRY_MAT_HDR_MAT
+  { "Gelb (Tage)", "Yellow (days)" },  // STR_DRY_MAT_HDR_YELLOW
+  { "Rot (Tage)", "Red (days)" },  // STR_DRY_MAT_HDR_RED
+  { "Gelb ab", "Yellow from" },  // STR_DRY_MAN_YELLOW_LBL
+  { "Rot ab", "Red from" },  // STR_DRY_MAN_RED_LBL
+  { "Tippen zum Bearbeiten", "Tap to edit" },  // STR_DRY_MAN_EDIT_HINT
+  { "Grenzwerte gelten für alle Materialien.", "Limits apply to all materials." },  // STR_DRY_MAN_INFO
+  { "Tage", "days" },  // STR_DRY_DAYS_UNIT
+  { "Gelb-Schwellwert", "Yellow threshold" },  // STR_DRY_NUMPAD_YELLOW_TITLE
+  { "Rot-Schwellwert", "Red threshold" },  // STR_DRY_NUMPAD_RED_TITLE
+  { "Effektive Werte (%.1fx Multiplikator eingerechnet)", "Effective values (%.1fx multiplier included)" },  // STR_DRY_MAT_EFF_NOTE
+  { "Versiegelt", "Sealed" },  // STR_DRY_SEALED_HDR
 
   // Backend selection. "Spoolman" and "FilaMan" are product names and stay
   // untranslated, so they are not in this table.
@@ -831,81 +622,74 @@ const char* const STRINGS[][3] = {
   // FilaMan manage a filament inventory, and that is what the user picks
   // here. The address screen keeps "Server", because a server address is
   // literally what gets typed in there.
-  { "Filamentverwaltung", "Filament manager", "Gestion du filament" },  // STR_BACKEND_TITLE
-  { "Adresse",            "Address",          "Adresse" },  // STR_BACKEND_ADDRESS
-  { "API-Key",            "API key",          "Clé d'API" },  // STR_BACKEND_APIKEY
-  { "Device-Token",       "Device token",     "Jeton d'appareil" },  // STR_BACKEND_DEVICE_TOKEN
-  { "gesetzt",            "set",              "en mémoire" },  // STR_BACKEND_SET
-  { "fehlt",              "missing",          "à définir" },  // STR_BACKEND_MISSING
+  { "Filamentverwaltung", "Filament manager" },  // STR_BACKEND_TITLE
+  { "Adresse",            "Address" },  // STR_BACKEND_ADDRESS
+  { "API-Key",            "API key" },  // STR_BACKEND_APIKEY
+  { "Device-Token",       "Device token" },  // STR_BACKEND_DEVICE_TOKEN
+  { "gesetzt",            "set" },  // STR_BACKEND_SET
+  { "fehlt",              "missing" },  // STR_BACKEND_MISSING
 
   // Web interface. The same server serves the firmware upload and the
   // FilaMan credentials, so the screen title stays neutral.
-  { "Weboberfläche", "Web interface", "Interface web" },  // STR_WEB_TITLE
+  { "Weboberfläche", "Web interface" },  // STR_WEB_TITLE
   { "Adresse am Rechner im Browser öffnen und dort API-Key und Gerätecode eintragen. Der Status unten aktualisiert sich von selbst.",
-    "Open this address in a browser on your computer and enter the API key and device code there. The status below updates on its own.",
-    "Ouvrez cette adresse dans un navigateur sur votre ordinateur, et saisissez-y la clé d'API et le code d'appareil. L'état ci-dessous se met à jour tout seul." },  // STR_WEB_SETUP_HINT
+    "Open this address in a browser on your computer and enter the API key and device code there. The status below updates on its own." },  // STR_WEB_SETUP_HINT
   // BamBuddy has one credential where FilaMan has two, so the sentence that
   // tells the user what to type differs.
   { "Adresse am Rechner im Browser öffnen und dort den API-Key eintragen. Der Status unten aktualisiert sich von selbst.",
-    "Open this address in a browser on your computer and enter the API key there. The status below updates on its own.",
-    "Ouvrez cette adresse dans un navigateur sur votre ordinateur, et saisissez-y la clé d'API. L'état ci-dessous se met à jour tout seul." },  // STR_WEB_SETUP_HINT_BB
-  { "Im Browser einrichten", "Set up in browser", "Config. navigateur" },  // STR_BTN_WEB_SETUP
-  { "Fertig",                "Done",              "Terminer" },  // STR_BTN_FINISH
-  { "Weiter",                "Next",              "Suivant" },  // STR_BTN_NEXT
+    "Open this address in a browser on your computer and enter the API key there. The status below updates on its own." },  // STR_WEB_SETUP_HINT_BB
+  { "Im Browser einrichten", "Set up in browser" },  // STR_BTN_WEB_SETUP
+  { "Fertig",                "Done" },  // STR_BTN_FINISH
+  { "Weiter",                "Next" },  // STR_BTN_NEXT
   { "Welche Filamentverwaltung benutzt du? Das lässt sich später jederzeit im Menü ändern.",
-    "Which filament manager do you use? This can be changed in the menu at any time.",
-    "Quel gestionnaire de filament utilisez-vous ? Vous pourrez le changer à tout moment dans le menu." },  // STR_SETUP_BACKEND_HINT
+    "Which filament manager do you use? This can be changed in the menu at any time." },  // STR_SETUP_BACKEND_HINT
   // Shown instead of a spool count when the server answered but the number
   // could not be asked for yet, which is the normal FilaMan setup case.
-  { "verbunden",         "connected",       "connecté" },  // STR_CONNECTED
-  { "AN",                "ON",              "ON" },  // STR_ON
-  { "AUS",               "OFF",             "OFF" },  // STR_OFF
-  { "Im Browser öffnen", "Open in browser", "Navigateur" },  // STR_BTN_OPEN_BROWSER
+  { "verbunden",         "connected" },  // STR_CONNECTED
+  { "AN",                "ON" },  // STR_ON
+  { "AUS",               "OFF" },  // STR_OFF
+  { "Im Browser öffnen", "Open in browser" },  // STR_BTN_OPEN_BROWSER
   // Names every product in both languages and in every backend mode. Not
   // passed through backendText(), see the comment at the call site.
   { "Nicht mit Spoolman, FilaMan oder BamBuddy verbunden",
-    "Not affiliated with Spoolman, FilaMan or BamBuddy",
-    "Sans lien avec Spoolman, FilaMan ou BamBuddy" },  // STR_NOT_AFFILIATED
+    "Not affiliated with Spoolman, FilaMan or BamBuddy" },  // STR_NOT_AFFILIATED
   { "Kein Tag erkannt, bitte neu auflegen",
-    "No tag detected, place it again",
-    "Aucun tag détecté, reposez-le" },  // STR_LINK_NO_TAG
+    "No tag detected, place it again" },  // STR_LINK_NO_TAG
 
   // Main screen weight box and More-info detail grid
-  { "Waage - Spule",     "Scale - Spool",        "Balance - Bobine" },  // STR_LBL_SCALE_SPOOL_CAP
-  { "Gesamt",            "Total",                "Total" },  // STR_LBL_TOTAL_CAP
-  { "o. Beutel",         "w/o bag",              "s. sachet" },  // STR_LBL_WO_BAG_CAP
-  { "Farbe",             "Hex Color",            "Couleur" },  // STR_LBL_HEX_COLOR
-  { "Produktionsdatum",  "Production date",      "Date de production" },  // STR_LBL_PRODUCTION_DATE
-  { "Artikelnr.",        "Article no.",          "Réf. article" },  // STR_LBL_ARTICLE_NO_SHORT
-  { "Leergewicht Spule", "Spool weight (empty)", "Poids bobine vide" },  // STR_LBL_SPOOL_WEIGHT_EMPTY
+  { "Waage - Spule",     "Scale - Spool" },  // STR_LBL_SCALE_SPOOL_CAP
+  { "Gesamt",            "Total" },  // STR_LBL_TOTAL_CAP
+  { "o. Beutel",         "w/o bag" },  // STR_LBL_WO_BAG_CAP
+  { "Farbe",             "Hex Color" },  // STR_LBL_HEX_COLOR
+  { "Produktionsdatum",  "Production date" },  // STR_LBL_PRODUCTION_DATE
+  { "Artikelnr.",        "Article no." },  // STR_LBL_ARTICLE_NO_SHORT
+  { "Leergewicht Spule", "Spool weight (empty)" },  // STR_LBL_SPOOL_WEIGHT_EMPTY
 
   // Status bar address selector
-  { "Im Statusbalken zeigen", "Show in status bar", "Afficher dans la barre d'état" },  // STR_BTN_IP_STATUSBAR
-  { "Gerät",                  "Device",             "Appareil" },  // STR_IP_BAR_DEVICE
+  { "Im Statusbalken zeigen", "Show in status bar" },  // STR_BTN_IP_STATUSBAR
+  { "Gerät",                  "Device" },  // STR_IP_BAR_DEVICE
 
   // Remote link. Deliberately not passed through backendText(): this only
   // ever happens in FilaMan mode, so naming it outright is clearer than a
   // substitution that can never differ.
-  { "FilaMan: Spule verknüpfen?", "FilaMan: link spool?", "FilaMan : lier la bobine ?" },  // STR_REMOTE_LINK_TITLE
+  { "FilaMan: Spule verknüpfen?", "FilaMan: link spool?" },  // STR_REMOTE_LINK_TITLE
   { "Aufliegenden Tag mit dieser Spule verknüpfen?",
-    "Link the tag on the scale to this spool?",
-    "Lier le tag posé sur la balance à cette bobine ?" },  // STR_REMOTE_LINK_QUESTION
-  { "Verknüpfen",             "Link",                   "Lier" },  // STR_REMOTE_LINK_CONFIRM
-  { "Details nicht abrufbar", "Details unavailable",    "Détails indisponibles" },  // STR_REMOTE_LINK_NO_DETAILS
-  { "Verknüpfung abgelaufen", "Link request timed out", "Demande de liaison expirée" },  // STR_REMOTE_LINK_TIMEOUT
+    "Link the tag on the scale to this spool?" },  // STR_REMOTE_LINK_QUESTION
+  { "Verknüpfen",             "Link" },  // STR_REMOTE_LINK_CONFIRM
+  { "Details nicht abrufbar", "Details unavailable" },  // STR_REMOTE_LINK_NO_DETAILS
+  { "Verknüpfung abgelaufen", "Link request timed out" },  // STR_REMOTE_LINK_TIMEOUT
 
   // Tag versus spool comparison
-  { "Tag",      "Tag",      "Tag" },  // STR_REMOTE_LINK_COL_TAG
-  { "Spule",    "Spool",    "Bobine" },  // STR_REMOTE_LINK_COL_SPOOL
-  { "Material", "Material", "Matériau" },  // STR_REMOTE_LINK_ROW_MATERIAL
-  { "Farbe",    "Colour",   "Couleur" },  // STR_REMOTE_LINK_ROW_COLOR
+  { "Tag",      "Tag" },  // STR_REMOTE_LINK_COL_TAG
+  { "Spule",    "Spool" },  // STR_REMOTE_LINK_COL_SPOOL
+  { "Material", "Material" },  // STR_REMOTE_LINK_ROW_MATERIAL
+  { "Farbe",    "Colour" },  // STR_REMOTE_LINK_ROW_COLOR
 
   // FilaMan options sub screen
-  { "Weitere Optionen",        "More options",       "Autres options" },  // STR_BTN_MORE_OPTIONS
-  { "Mehrere Tags verknüpfen", "Link multiple tags", "Lier plusieurs tags" },  // STR_CU_WRITE
+  { "Weitere Optionen",        "More options" },  // STR_BTN_MORE_OPTIONS
+  { "Mehrere Tags verknüpfen", "Link multiple tags" },  // STR_CU_WRITE
   { "Schreibt in Spoolmans Feld card_uids",
-    "Writes to Spoolman's card_uids field",
-    "Écrit dans le champ card_uids de Spoolman" },  // STR_CU_WRITE_SUB
+    "Writes to Spoolman's card_uids field" },  // STR_CU_WRITE_SUB
   { "An: eine gescannte UID kommt an die Liste, statt sie zu ersetzen. "
     "Verknüpfte Spulen erscheinen wieder in der Verlinken-Liste, damit ein "
     "zweites Tag dazukommen kann.\n\n"
@@ -917,135 +701,96 @@ const char* const STRINGS[][3] = {
     "spools show up in the link list again so a second tag can join them.\n\n"
     "Off: card_uids only ever holds one UID.\n\n"
     "card_uids only, because it is the one extra field that holds a list. "
-    "Spoolman NFC does several tags natively and needs no switch.",
-    "Activé : un UID scanné s'ajoute à la liste au lieu de la remplacer. Les bobines déjà liées restent proposées au moment de lier, pour pouvoir leur ajouter un second tag.\n\nDésactivé : card_uids contient toujours un seul UID.\n\nCe réglage ne concerne que card_uids, seul champ supplémentaire qui accepte une liste. Spoolman NFC gère plusieurs tags de lui-même et n'en a pas besoin." },  // STR_CU_WRITE_INFO
-  { "UID nicht hinzugefügt",        "UID not added",            "UID non ajouté" },  // STR_CU_NOT_WRITTEN
-  { "Tag hängt schon an Spule #%d", "Tag already on spool #%d",
-    "Ce tag est déjà sur la bobine #%d" },  // STR_TAG_ON_OTHER_SPOOL
+    "Spoolman NFC does several tags natively and needs no switch." },  // STR_CU_WRITE_INFO
+  { "UID nicht hinzugefügt",        "UID not added" },  // STR_CU_NOT_WRITTEN
+  { "Tag hängt schon an Spule #%d", "Tag already on spool #%d" },  // STR_TAG_ON_OTHER_SPOOL
   { LV_SYMBOL_WARNING "  Spule hat schon UIDs",
-    LV_SYMBOL_WARNING "  Spool already has UIDs",
-    LV_SYMBOL_WARNING "  La bobine a déjà des UID" },  // STR_WARN_A_ADD_TITLE
+    LV_SYMBOL_WARNING "  Spool already has UIDs" },  // STR_WARN_A_ADD_TITLE
   { "Spule #%d  |  %s %s\nHat bereits %d UID(s)",
-    "Spool #%d  |  %s %s\nAlready has %d UID(s)",
-    "Bobine #%d  |  %s %s\nPorte déjà %d UID" },  // STR_WARN_A_ADD_INFO
+    "Spool #%d  |  %s %s\nAlready has %d UID(s)" },  // STR_WARN_A_ADD_INFO
   { "Spule #%d\nHat bereits %d UID(s)",
-    "Spool #%d\nAlready has %d UID(s)",
-    "Bobine #%d\nPorte déjà %d UID" },  // STR_WARN_A_ADD_SHORT
-  { "UID hinzufügen", "Add UID", "Ajouter l'UID" },  // STR_BTN_ADD_UID
+    "Spool #%d\nAlready has %d UID(s)" },  // STR_WARN_A_ADD_SHORT
+  { "UID hinzufügen", "Add UID" },  // STR_BTN_ADD_UID
   { "Diese Spule ist mehrfach gebunden.\nNur das Tag auf der Waage lösen\noder die ganze Bindung?",
-    "This spool is bound more than once.\nRemove only the tag on the scale\nor the whole binding?",
-    "Cette bobine est liée plusieurs fois.\nDissocier le tag sur la balance\nou toute la liaison ?" },  // STR_UNLINK_MULTI_MSG
-  { "Nur dieses Tag",                "Only this tag",                "Ce tag seulement" },  // STR_BTN_UNLINK_ONE
-  { "Alle lösen",                    "Unlink all",                   "Tout dissocier" },  // STR_BTN_UNLINK_ALL
-  { "Ohne Nachfrage verknüpfen",     "Link without asking",          "Lier sans demander" },  // STR_FLM_AUTOLINK
-  { "wenn die Spule schon aufliegt", "when the spool is already on",
-    "si la bobine est déjà posée" },  // STR_FLM_AUTOLINK_SUB
-  { " (Filament)",                   " (filament)",                  " (filament)" },  // STR_TARE_FROM_FILAMENT
-  { " (Hersteller)",                 " (brand)",                     " (fabricant)" },  // STR_TARE_FROM_BRAND
+    "This spool is bound more than once.\nRemove only the tag on the scale\nor the whole binding?" },  // STR_UNLINK_MULTI_MSG
+  { "Nur dieses Tag",                "Only this tag" },  // STR_BTN_UNLINK_ONE
+  { "Alle lösen",                    "Unlink all" },  // STR_BTN_UNLINK_ALL
+  { "Ohne Nachfrage verknüpfen",     "Link without asking" },  // STR_FLM_AUTOLINK
+  { "wenn die Spule schon aufliegt", "when the spool is already on" },  // STR_FLM_AUTOLINK_SUB
+  { " (Filament)",                   " (filament)" },  // STR_TARE_FROM_FILAMENT
+  { " (Hersteller)",                 " (brand)" },  // STR_TARE_FROM_BRAND
   { "Ohne Beutel wiegen - sonst %.0f g zu viel",
-    "Weigh without the bag - %.0f g too much otherwise",
-    "Pesez sans le sachet - sinon %.0f g de trop" },  // STR_SPOOL_WEIGHT_BAG_HINT
-  { "Ohne Tag wiegen",              "Weigh without a tag",           "Peser sans tag" },  // STR_FLM_TAGLESS
-  { "wenn kein Tag aufgelegt wird", "when no tag is presented",
-    "si aucun tag n'est présenté" },  // STR_FLM_TAGLESS_SUB
-  { "Spule gewählt - jetzt wiegen", "Spool selected - weigh it now",
-    "Bobine choisie - pesez-la" },  // STR_REMOTE_LINK_WEIGH
+    "Weigh without the bag - %.0f g too much otherwise" },  // STR_SPOOL_WEIGHT_BAG_HINT
+  { "Ohne Tag wiegen",              "Weigh without a tag" },  // STR_FLM_TAGLESS
+  { "wenn kein Tag aufgelegt wird", "when no tag is presented" },  // STR_FLM_TAGLESS_SUB
+  { "Spule gewählt - jetzt wiegen", "Spool selected - weigh it now" },  // STR_REMOTE_LINK_WEIGH
   { LV_SYMBOL_EYE_CLOSE "  Bildschirm aus nach (Min.)",
-    LV_SYMBOL_EYE_CLOSE "  Screen off after (min.)",
-    LV_SYMBOL_EYE_CLOSE "  Écran éteint après (min)" },  // STR_SCREENOFF_LABEL
-  { "Nie", "Never", "Jamais" },  // STR_SCREENOFF_NEVER
+    LV_SYMBOL_EYE_CLOSE "  Screen off after (min.)" },  // STR_SCREENOFF_LABEL
+  { "Nie", "Never" },  // STR_SCREENOFF_NEVER
   { "Löst FilaMan eine Verknüpfung aus und die Spule liegt schon auf der Waage, wird ohne Rückfrage verknüpft. Passen Material oder Farbe nicht zusammen, fragt die Waage trotzdem nach.",
-    "When FilaMan triggers a link and the spool is already on the scale, it is linked without asking. If the material or colour do not match, the scale asks anyway.",
-    "Quand une liaison est lancée depuis FilaMan alors que la bobine est déjà sur la balance, la liaison se fait sans confirmation. Si le matériau ou la couleur du tag ne correspondent pas à la bobine choisie, la balance demande quand même." },  // STR_FLM_AUTOLINK_INFO
+    "When FilaMan triggers a link and the spool is already on the scale, it is linked without asking. If the material or colour do not match, the scale asks anyway." },  // STR_FLM_AUTOLINK_INFO
   { "Wird nach einer Verknüpfung aus FilaMan innerhalb von 10 Sekunden kein Tag aufgelegt, lädt die Waage die dort gewählte Spule trotzdem und zeigt sie an. Gewogen wird sie danach wie jede andere: bei eingeschalteter Automatik von selbst, sonst über den Gewichtsknopf. FilaMans eigener Dialog meldet dabei einen Fehler, weil dort kein Tag geschrieben wurde - geladen ist die Spule trotzdem. Auf einen Tag wird nie etwas geschrieben, und die Zuordnung endet, sobald die Spule wieder heruntergenommen wird.",
-    "If no tag is presented within 10 seconds of a link from FilaMan, the scale loads the spool chosen there anyway and shows it. Weighing then works as for any other spool: on its own when automatic weighing is on, otherwise through the weight button. FilaMan's own dialog reports an error because no tag was written there - the spool is loaded regardless. Nothing is ever written to a tag, and the spool is released as soon as it is taken off the pad.",
-    "Si aucun tag n'est posé dans les 10 secondes qui suivent une liaison lancée depuis FilaMan, la balance charge quand même la bobine choisie dans FilaMan et l'affiche. La pesée se fait ensuite comme pour toute autre bobine : toute seule si la pesée automatique est activée, sinon avec le bouton Envoyer le poids. FilaMan affiche de son côté une erreur, puisqu'aucun tag n'a été écrit, mais la bobine est bien chargée. Rien n'est jamais écrit sur un tag, et cette association temporaire prend fin dès que la bobine est retirée de la balance." },  // STR_FLM_TAGLESS_INFO
+    "If no tag is presented within 10 seconds of a link from FilaMan, the scale loads the spool chosen there anyway and shows it. Weighing then works as for any other spool: on its own when automatic weighing is on, otherwise through the weight button. FilaMan's own dialog reports an error because no tag was written there - the spool is loaded regardless. Nothing is ever written to a tag, and the spool is released as soon as it is taken off the pad." },  // STR_FLM_TAGLESS_INFO
   // FilaMan variants of the spool-weight scope buttons. The Spoolman ones
   // carry the REST field name in brackets, which is a real reading aid there
   // because the three scopes use three different names. In FilaMan two of
   // the three are called the same thing, so the bracket helps nobody and is
   // simply wrong on top. FilaMan also calls a vendor a manufacturer.
-  { "Diese Spule",     "This spool",    "Cette bobine" },  // STR_BTN_THIS_SPOOL_FM
-  { "Dieses Filament", "This filament", "Ce filament" },  // STR_BTN_THIS_FILAMENT_FM
-  { "Hersteller",      "Manufacturer",  "Fabricant" },  // STR_BTN_THIS_VENDOR_FM
+  { "Diese Spule",     "This spool" },  // STR_BTN_THIS_SPOOL_FM
+  { "Dieses Filament", "This filament" },  // STR_BTN_THIS_FILAMENT_FM
+  { "Hersteller",      "Manufacturer" },  // STR_BTN_THIS_VENDOR_FM
   { LV_SYMBOL_CLOSE " leer / Archivieren\nRest wird 0",
-    LV_SYMBOL_CLOSE " empty / Archive\nremaining set to 0",
-    LV_SYMBOL_CLOSE " vide / Archiver\nreste mis à 0" },  // STR_BTN_ARCHIVE_EMPTY_FM
+    LV_SYMBOL_CLOSE " empty / Archive\nremaining set to 0" },  // STR_BTN_ARCHIVE_EMPTY_FM
 
   // Auto AMS assignment. FilaMan marks a freshly weighed spool as pending on
   // every printer driver for a few seconds, so the next tray to be loaded
   // gets it. The wording avoids "auto assign" on its own because the whole
   // point of the ask mode is that it is not automatic.
-  { "Auto AMS-Zuordnung",           "Auto AMS assign",                "Affectation AMS auto" },  // STR_AMS_TITLE
-  { "Spule beim Einlegen zuordnen", "assign the spool as it goes in",
-    "affecter la bobine à l'insertion" },  // STR_AMS_SUB
+  { "Auto AMS-Zuordnung",           "Auto AMS assign" },  // STR_AMS_TITLE
+  { "Spule beim Einlegen zuordnen", "assign the spool as it goes in" },  // STR_AMS_SUB
   { "FilaMan merkt eine gewogene Spule einige Sekunden vor. Wer in dieser Zeit ein AMS-Fach belädt, bekommt sie zugeordnet. Geöffnet wird das Fenster nur von einem Gewicht, deshalb bucht die Waage beim Zuordnen ein zweites Mal: die Messung steht dann doppelt im Protokoll, der Wert bleibt gleich. Wandert die Spule ohnehin gleich in den Drucker, genügt kurz auflegen.",
-    "FilaMan reserves a weighed spool for a few seconds. Whoever loads an AMS tray in that time gets it assigned. Only a weight opens that window, so assigning books the value a second time: the measurement then shows twice in the log, the value stays the same. If the spool is going into the printer anyway, just resting it on the pad is enough.",
-    "FilaMan réserve une bobine pesée pendant quelques secondes : si un bac AMS est chargé pendant cette fenêtre, la bobine lui est affectée. Seul un envoi de poids ouvre la fenêtre : pour affecter la bobine, la balance renvoie donc son poids, qui figure alors deux fois dans l'historique FilaMan, avec la même valeur. Si la bobine va de toute façon tout de suite dans l'imprimante, il suffit de la poser un instant sur la balance." },  // STR_AMS_INFO
-  { "Aus",        "Off", "Désactivé" },  // STR_AMS_MODE_OFF
-  { "Nachfragen", "Ask", "Demander" },  // STR_AMS_MODE_ASK
+    "FilaMan reserves a weighed spool for a few seconds. Whoever loads an AMS tray in that time gets it assigned. Only a weight opens that window, so assigning books the value a second time: the measurement then shows twice in the log, the value stays the same. If the spool is going into the printer anyway, just resting it on the pad is enough." },  // STR_AMS_INFO
+  { "Aus",        "Off" },  // STR_AMS_MODE_OFF
+  { "Nachfragen", "Ask" },  // STR_AMS_MODE_ASK
   // Not "Immer an": next to "Nachfragen" that reads as "the question is
   // always on", which is the opposite of what it does. Users asking for a way
   // out of the popup had the mode in front of them and did not recognise it.
-  { "Automatisch", "Automatic", "Automatique" },  // STR_AMS_MODE_ALWAYS
+  { "Automatisch", "Automatic" },  // STR_AMS_MODE_ALWAYS
   { "Es wird nichts vorgemerkt. Wiegen und Lagerort verhalten sich genau wie bisher.",
-    "Nothing is reserved. Weighing and location behave exactly as before.",
-    "Rien n'est réservé. La pesée et le choix de l'emplacement restent inchangés." },  // STR_AMS_OFF_DESC
+    "Nothing is reserved. Weighing and location behave exactly as before." },  // STR_AMS_OFF_DESC
   { "Beim Abnehmen wird gefragt, ob die Spule in den Drucker wandert. Ein Ja sendet das Gewicht und öffnet das Fenster.",
-    "When the spool is lifted you are asked whether it goes into the printer. A yes sends the weight and opens the window.",
-    "Au retrait, la balance demande si la bobine va dans l'imprimante. Un oui envoie le poids et ouvre la fenêtre d'affectation." },  // STR_AMS_ASK_DESC
+    "When the spool is lifted you are asked whether it goes into the printer. A yes sends the weight and opens the window." },  // STR_AMS_ASK_DESC
   // The gain first, the price second: this is the mode people come looking
   // for when the popup is in their way, so it has to say so before it warns.
   { "Kein Popup, kein Countdown: jede Wiegung merkt die Spule vor. Der Preis ist, dass auch kurzes Nachwiegen sie vormerkt.",
-    "No popup, no countdown: every weighing reserves the spool. The price is that checking a weight reserves it too.",
-    "Ni question ni compte à rebours : chaque pesée réserve la bobine. Contrepartie : une pesée de contrôle la réserve aussi." },  // STR_AMS_ALWAYS_DESC
-  { "Fenster",                               "Window",                            "Fenêtre" },  // STR_AMS_WINDOW_LBL
-  { "wie lange die Spule vorgemerkt bleibt", "how long the spool stays reserved",
-    "durée de réservation de la bobine" },  // STR_AMS_WINDOW_HINT
-  { "s",                                     "s",                                 "s" },  // STR_AMS_SEC_UNIT
-  { "Bei Ablauf", "When it runs out",
-    "À l'expiration" },  // STR_AMS_TIMER_LBL
-  { "wenn niemand antwortet", "when nobody answers",
-    "si personne ne répond" },  // STR_AMS_TIMER_HINT
-  { "Ja",                                    "Yes",                               "Oui" },  // STR_AMS_TIMER_YES
-  { "Nein",                                  "No",                                "Non" },  // STR_AMS_TIMER_NO
-  { "Spule jetzt ins AMS legen?", "Putting the spool into the AMS?",
-    "Mettre la bobine dans l'AMS ?" },  // STR_AMS_POPUP_Q
-  { "Zuordnung startet in %d s", "Assignment starts in %d s",
-    "Affectation dans %d s" },  // STR_AMS_POPUP_STARTS_IN
-  { "Ohne Zuordnung in %d s", "Without assigning in %d s",
-    "Sans affectation dans %d s" },  // STR_AMS_POPUP_CLOSES_IN
-  { "Ja, zuordnen", "Yes, assign",
-    "Oui, affecter" },  // STR_AMS_BTN_YES
+    "No popup, no countdown: every weighing reserves the spool. The price is that checking a weight reserves it too." },  // STR_AMS_ALWAYS_DESC
+  { "Fenster",                               "Window" },  // STR_AMS_WINDOW_LBL
+  { "wie lange die Spule vorgemerkt bleibt", "how long the spool stays reserved" },  // STR_AMS_WINDOW_HINT
+  { "s",                                     "s" },  // STR_AMS_SEC_UNIT
+  { "Bei Ablauf", "When it runs out" },  // STR_AMS_TIMER_LBL
+  { "wenn niemand antwortet", "when nobody answers" },  // STR_AMS_TIMER_HINT
+  { "Ja",                                    "Yes" },  // STR_AMS_TIMER_YES
+  { "Nein",                                  "No" },  // STR_AMS_TIMER_NO
+  { "Spule jetzt ins AMS legen?", "Putting the spool into the AMS?" },  // STR_AMS_POPUP_Q
+  { "Zuordnung startet in %d s", "Assignment starts in %d s" },  // STR_AMS_POPUP_STARTS_IN
+  { "Ohne Zuordnung in %d s", "Without assigning in %d s" },  // STR_AMS_POPUP_CLOSES_IN
+  { "Ja, zuordnen", "Yes, assign" },  // STR_AMS_BTN_YES
   { "Der ApiKey darf keine Geräte verwalten",
-    "This ApiKey may not manage devices",
-    "Cette clé d'API ne peut pas gérer les appareils" },  // STR_AMS_ERR_FORBIDDEN
-  { "Server antwortet nicht (HTTP %d)", "Server not answering (HTTP %d)",
-    "Le serveur ne répond pas (HTTP %d)" },  // STR_AMS_ERR_HTTP
-  { "%.0f g sind gespeichert", "%.0f g are saved",
-    "%.0f g sont enregistrés" },  // STR_AMS_POPUP_SAVED
-  { "Zuordnung %d s", "Assigning %d s",
-    "Affectation %d s" },  // STR_AMS_WINDOW_RUNNING
-  { "Server: Zuordnung aktiv", "Server: assigning active",
-    "Serveur : affectation active" },  // STR_AMS_SRV_ON
-  { "Server: aus", "Server: off",
-    "Serveur : désactivé" },  // STR_AMS_SRV_OFF
-  { "%.0f g werden dabei gespeichert", "%.0f g will be saved too",
-    "%.0f g seront enregistrés au passage" },  // STR_AMS_POPUP_WILL_SAVE
-  { "Neu aus Tag anlegen", "Create from tag",
-    "Créer depuis le tag" },  // STR_NEWTAG_BTN
-  { "Spule aus Tag anlegen?", "Create spool from tag?",
-    "Créer la bobine depuis le tag ?" },  // STR_NEWTAG_TITLE
-  { "%s %s\nFarbe: %s\nWaagengewicht (netto): %.0f g", "%s %s\nColour: %s\nScale weight (net): %.0f g",
-    "%s %s\nCouleur : %s\nPoids sur la balance (net) : %.0f g" },  // STR_NEWTAG_MSG
-  { "Nenngewicht", "Label weight",
-    "Poids nominal" },  // STR_NEWTAG_LABEL_W
-  { "Spule angelegt!", "Spool created!",
-    "Bobine créée !" },  // STR_NEWTAG_OK
-  { "Anlegen fehlgeschlagen", "Could not create spool",
-    "Création impossible" },  // STR_NEWTAG_FAIL
+    "This ApiKey may not manage devices" },  // STR_AMS_ERR_FORBIDDEN
+  { "Server antwortet nicht (HTTP %d)", "Server not answering (HTTP %d)" },  // STR_AMS_ERR_HTTP
+  { "%.0f g sind gespeichert", "%.0f g are saved" },  // STR_AMS_POPUP_SAVED
+  { "Zuordnung %d s", "Assigning %d s" },  // STR_AMS_WINDOW_RUNNING
+  { "Server: Zuordnung aktiv", "Server: assigning active" },  // STR_AMS_SRV_ON
+  { "Server: aus", "Server: off" },  // STR_AMS_SRV_OFF
+  { "%.0f g werden dabei gespeichert", "%.0f g will be saved too" },  // STR_AMS_POPUP_WILL_SAVE
+  { "Neu aus Tag anlegen", "Create from tag" },  // STR_NEWTAG_BTN
+  { "Spule aus Tag anlegen?", "Create spool from tag?" },  // STR_NEWTAG_TITLE
+  { "%s %s\nFarbe: %s\nWaagengewicht (netto): %.0f g", "%s %s\nColour: %s\nScale weight (net): %.0f g" },  // STR_NEWTAG_MSG
+  { "Nenngewicht", "Label weight" },  // STR_NEWTAG_LABEL_W
+  { "Spule angelegt!", "Spool created!" },  // STR_NEWTAG_OK
+  { "Anlegen fehlgeschlagen", "Could not create spool" },  // STR_NEWTAG_FAIL
 
-  { "Tag-Feld", "Tag field", "Champ du tag" },  // STR_TAG_FIELD
+  { "Tag-Feld", "Tag field" },  // STR_TAG_FIELD
   { "Jedes Projekt legt die Tag-UID in ein anderes Extra-Feld, weil Spoolman "
     "lange keines dafür hatte. Seit Version 0.27 hat Spoolman ein eigenes "
     "Tag-Modell.\n\n"
@@ -1066,12 +811,11 @@ const char* const STRINGS[][3] = {
     "Every source is always read, so nothing goes missing when you switch. On "
     "the next link a UID found elsewhere moves into the selected source.\n\n"
     "If the selected extra field is missing on the server, the scale creates "
-    "it on the first write. Spoolman NFC needs no field.",
-    "Chaque logiciel range l'identifiant (UID) du tag dans son propre champ supplémentaire, car Spoolman n'en a longtemps proposé aucun. Depuis la version 0.27, Spoolman a sa propre gestion des tags.\n\nCe réglage indique où la balance écrit. Si le serveur gère les tags nativement, elle choisit cette gestion d'elle-même au premier tag lu, sauf si vous avez déjà fait votre choix.\n\nToutes les sources sont toujours lues, pour qu'aucune bobine ne devienne introuvable si vous changez de source. Quand vous liez à nouveau une bobine, son UID trouvé ailleurs passe dans la source choisie.\n\nSi le champ choisi manque sur le serveur, la balance le crée à la première écriture. Spoolman NFC n'a besoin d'aucun champ." },  // STR_TAG_FIELD_INFO
+    "it on the first write. Spoolman NFC needs no field." },  // STR_TAG_FIELD_INFO
 
-  { "Spoolman NFC (nativ)",   "Spoolman NFC (native)",    "Spoolman NFC (natif)" },  // STR_TF_NATIVE
-  { "Vom Server unterstützt", "Supported by the server",  "Pris en charge par le serveur" },  // STR_TF_NATIVE_SUB
-  { "Erst ab Spoolman v0.27", "Spoolman v0.27 and later", "À partir de Spoolman v0.27" },  // STR_TF_NATIVE_NA
+  { "Spoolman NFC (nativ)",   "Spoolman NFC (native)" },  // STR_TF_NATIVE
+  { "Vom Server unterstützt", "Supported by the server" },  // STR_TF_NATIVE_SUB
+  { "Erst ab Spoolman v0.27", "Spoolman v0.27 and later" },  // STR_TF_NATIVE_NA
   { "Spoolman hat seit Version 0.27 ein eigenes Tag-Modell, statt einer UID in "
     "einem Extra-Feld. Diese Zeile ist wählbar, sobald der Server es kann.\n\n"
     "Was es besser macht: eine Spule kann mehrere Tags tragen, ohne Liste in "
@@ -1091,10 +835,9 @@ const char* const STRINGS[][3] = {
     "overwritten.\n\n"
     "The extra fields stay selectable regardless: SpoolLink, SpoolSense and "
     "FilaMan keep writing their own, and anyone running one of them alongside "
-    "still needs it.",
-    "Depuis la version 0.27, Spoolman gère les tags lui-même, au lieu d'un UID dans un champ supplémentaire. Cette ligne est sélectionnable dès que le serveur le permet.\n\nAvantages : une bobine peut porter plusieurs tags, sans liste tassée dans un champ texte. Lire un tag ne demande qu'une requête, qui renvoie directement la bobine, au lieu d'une recherche puis d'une vérification. Et un tag déjà lié à une autre bobine est signalé, au lieu d'être écrasé sans prévenir.\n\nLes champs supplémentaires restent malgré tout sélectionnables : SpoolLink, SpoolSense et FilaMan continuent d'écrire dans les leurs, et si vous utilisez l'un d'eux en parallèle, il vous faut son champ." },  // STR_TF_NATIVE_INFO
-  { "extra.tag",                 "extra.tag",                "extra.tag" },  // STR_TF_TAG
-  { "Diese Waage, OpenSpoolman", "This scale, OpenSpoolman", "Cette balance, OpenSpoolman" },  // STR_TF_TAG_SUB
+    "still needs it." },  // STR_TF_NATIVE_INFO
+  { "extra.tag",                 "extra.tag" },  // STR_TF_TAG
+  { "Diese Waage, OpenSpoolman", "This scale, OpenSpoolman" },  // STR_TF_TAG_SUB
   { "Das Feld, das diese Waage seit jeher benutzt, und das auch OpenSpoolman "
     "und spoolnymous schreiben.\n\n"
     "Ein Wert pro Spule, kein Listenformat. Die Waage legt die UID so ab, wie "
@@ -1108,12 +851,10 @@ const char* const STRINGS[][3] = {
     "reads it, as plain hex without separators, and the tray_uuid for Bambu tags. OpenSpoolman "
     "puts a UUID of its own in there, so the field matches but the contents "
     "need not.\n\n"
-    "The right choice unless something speaks against it.",
-    "Le champ que cette balance utilise depuis toujours, et où écrivent aussi OpenSpoolman et spoolnymous.\n\nUne seule valeur par bobine, pas de liste. La balance y écrit l'UID en hexadécimal majuscule sans séparateur (la tray_uuid pour un tag Bambu). OpenSpoolman y range son propre identifiant (UUID) : même champ, mais pas forcément même contenu.\n\nLe bon choix, sauf raison contraire." },  // STR_TF_TAG_INFO
+    "The right choice unless something speaks against it." },  // STR_TF_TAG_INFO
 
-  { "extra.nfc_id",                     "extra.nfc_id",                     "extra.nfc_id" },  // STR_TF_NFCID
-  { "FilaMan, nfc2klipper, SpoolSense", "FilaMan, nfc2klipper, SpoolSense",
-    "FilaMan, nfc2klipper, SpoolSense" },  // STR_TF_NFCID_SUB
+  { "extra.nfc_id",                     "extra.nfc_id" },  // STR_TF_NFCID
+  { "FilaMan, nfc2klipper, SpoolSense", "FilaMan, nfc2klipper, SpoolSense" },  // STR_TF_NFCID_SUB
   { "Das Feld, auf das sich FilaMan, nfc2klipper und SpoolSense geeinigt "
     "haben.\n\n"
     "Ein Wert pro Spule, kein Listenformat. Erwartet wird reines Hex in "
@@ -1127,11 +868,10 @@ const char* const STRINGS[][3] = {
     "without separators, so the scale writes 04A1B2C3D4E5F6 rather than "
     "04:A1:B2:C3:D4:E5:F6 - otherwise the other tools will not find the "
     "UID.\n\n"
-    "Useful when one of them works on the same Spoolman database.",
-    "Le champ sur lequel FilaMan, nfc2klipper et SpoolSense se sont accordés.\n\nUne seule valeur par bobine, pas de liste. Ces logiciels attendent de l'hexadécimal majuscule sans séparateur : la balance écrit donc 04A1B2C3D4E5F6 et non 04:A1:B2:C3:D4:E5:F6, sinon ils ne trouveraient pas l'UID.\n\nUtile si l'un d'eux accède en parallèle à la même base Spoolman." },  // STR_TF_NFCID_INFO
+    "Useful when one of them works on the same Spoolman database." },  // STR_TF_NFCID_INFO
 
-  { "extra.card_uids",         "extra.card_uids",         "extra.card_uids" },  // STR_TF_CARDUIDS
-  { "SpoolLink, Snapmaker U1", "SpoolLink, Snapmaker U1", "SpoolLink, Snapmaker U1" },  // STR_TF_CARDUIDS_SUB
+  { "extra.card_uids",         "extra.card_uids" },  // STR_TF_CARDUIDS
+  { "SpoolLink, Snapmaker U1", "SpoolLink, Snapmaker U1" },  // STR_TF_CARDUIDS_SUB
   { "Das Feld, das SpoolLink in der Snapmaker-Firmware und Spool Studio "
     "benutzen.\n\n"
     "Das einzige Extra-Feld, das eine Liste aufnimmt: mehrere UIDs, "
@@ -1152,10 +892,9 @@ const char* const STRINGS[][3] = {
     "NFC can do it too and needs no switch, because several tags are the "
     "normal case there rather than a format squeezed into a text field. Given "
     "the choice, take Spoolman NFC - this field is the right one when "
-    "SpoolLink is to run alongside.",
-    "Le champ qu'utilisent SpoolLink (firmware Snapmaker) et Spool Studio.\n\nLe seul champ supplémentaire qui accepte une liste : plusieurs UID séparés par des virgules, en hexadécimal majuscule. C'est la règle sur le Snapmaker U1 : une bobine porte un tag par flasque, pour se monter d'un côté comme de l'autre de l'imprimante.\n\nParmi les champs supplémentaires, seul celui-ci permet l'option « Lier plusieurs tags ». Spoolman NFC le permet aussi, sans cette option, car plusieurs tags y sont la norme et non un format tassé dans un champ texte. Si vous avez le choix, prenez Spoolman NFC ; ce champ convient si SpoolLink doit tourner en parallèle." },  // STR_TF_CARDUIDS_INFO
+    "SpoolLink is to run alongside." },  // STR_TF_CARDUIDS_INFO
 
-  { "Trocknungsdatum", "Drying date", "Date de séchage" },  // STR_EF_LAST_DRIED
+  { "Trocknungsdatum", "Drying date" },  // STR_EF_LAST_DRIED
   { "Wann die Spule zuletzt getrocknet wurde. Spoolman hat dafür kein eigenes "
     "Feld, deshalb schreibt die Waage es nach extra.last_dried.\n\n"
     "Fehlt das Feld, legt die Waage es beim ersten Speichern einer Trocknung "
@@ -1163,810 +902,559 @@ const char* const STRINGS[][3] = {
     "When the spool was last dried. Spoolman has no field of its own for it, "
     "so the scale writes it to extra.last_dried.\n\n"
     "If the field is missing, the scale creates it the first time a drying is "
-    "saved.",
-    "Date du dernier séchage de la bobine. Spoolman n'a pas de champ pour cela : la balance l'écrit donc dans extra.last_dried.\n\nS'il manque, la balance le crée au premier séchage enregistré." },  // STR_EF_LAST_DRIED_INFO
+    "saved." },  // STR_EF_LAST_DRIED_INFO
 
-  { "vorhanden",                   "present",                        "présent" },  // STR_EF_PRESENT
-  { "fehlt auf dem Server",        "missing on the server",          "absent du serveur" },  // STR_EF_MISSING
-  { "Feld auf dem Server anlegen", "Create the field on the server",
-    "Créer le champ sur le serveur" },  // STR_EF_CREATE_ROW
-  { "Lade Spulen ...", "Loading spools ...",
-    "Chargement des bobines ..." },  // STR_LOADING_SPOOLS
-  { "%d Spulen, sortiere ...", "%d spools, sorting ...",
-    "%d bobines, tri en cours ..." },  // STR_LOADING_FILTER
+  { "vorhanden",                   "present" },  // STR_EF_PRESENT
+  { "fehlt auf dem Server",        "missing on the server" },  // STR_EF_MISSING
+  { "Feld auf dem Server anlegen", "Create the field on the server" },  // STR_EF_CREATE_ROW
+  { "Lade Spulen ...", "Loading spools ..." },  // STR_LOADING_SPOOLS
+  { "%d Spulen, sortiere ...", "%d spools, sorting ..." },  // STR_LOADING_FILTER
 
   // ── Web interface ─────────────────────────────────────
   { "Status",
-    "Status",
-    "État" },  // STR_W_NAV_STATUS
+    "Status" },  // STR_W_NAV_STATUS
   { "Backend",
-    "Backend",
     "Backend" },  // STR_W_NAV_BACKEND
   { "Trocknung",
-    "Drying",
-    "Séchage" },  // STR_W_NAV_DRYING
+    "Drying" },  // STR_W_NAV_DRYING
   { "Tags",
-    "Tags",
     "Tags" },  // STR_W_NAV_TAGS
   { "Einstellungen",
-    "Settings",
-    "Réglages" },  // STR_W_NAV_SETTINGS
+    "Settings" },  // STR_W_NAV_SETTINGS
   { "Logs",
-    "Logs",
-    "Journaux" },  // STR_W_NAV_LOGS
+    "Logs" },  // STR_W_NAV_LOGS
   { "Firmware",
-    "Firmware",
     "Firmware" },  // STR_W_NAV_FIRMWARE
   { "Unabhängig von Spoolman, FilaMan und BamBuddy - Open-Source-Projekt",
-    "Not affiliated with Spoolman, FilaMan or BamBuddy - Open Source Project",
-    "Sans lien avec Spoolman, FilaMan ou BamBuddy - projet open source" },  // STR_W_DISCLAIMER
+    "Not affiliated with Spoolman, FilaMan or BamBuddy - Open Source Project" },  // STR_W_DISCLAIMER
   { "Speichern",
-    "Save",
-    "Enregistrer" },  // STR_W_SAVE
+    "Save" },  // STR_W_SAVE
   { "Gespeichert",
-    "Saved",
-    "Enregistré" },  // STR_W_SAVED
+    "Saved" },  // STR_W_SAVED
   { "Fehler",
-    "Error",
-    "Erreur" },  // STR_W_ERROR
+    "Error" },  // STR_W_ERROR
   { "Auf Standard zurück",
-    "Reset to defaults",
-    "Rétablir les valeurs par défaut" },  // STR_W_DEFAULTS
+    "Reset to defaults" },  // STR_W_DEFAULTS
   { "%s ist ausgeschaltet",
-    "%s is switched off",
-    "%s est désactivé" },  // STR_W_OFF_TITLE
+    "%s is switched off" },  // STR_W_OFF_TITLE
   { "Dieser Bereich ist am Gerät abgeschaltet und wird deshalb nicht ausgeliefert.",
-    "This section is disabled on the device, so it is not being served.",
-    "Cette section est désactivée sur l'appareil, elle n'est donc pas servie." },  // STR_W_OFF_BODY
+    "This section is disabled on the device, so it is not being served." },  // STR_W_OFF_BODY
   { "Hier einschalten:",
-    "Turn it on here:",
-    "Activez-la ici :" },  // STR_W_OFF_WHERE
+    "Turn it on here:" },  // STR_W_OFF_WHERE
   { "Einstellungen &rsaquo; System &rsaquo; Weboberfläche",
-    "Settings &rsaquo; System &rsaquo; Web interface",
-    "Réglages &rsaquo; Système &rsaquo; Interface web" },  // STR_W_OFF_PATH
+    "Settings &rsaquo; System &rsaquo; Web interface" },  // STR_W_OFF_PATH
   { "Danach diese Seite neu laden.",
-    "Then reload this page.",
-    "Rechargez ensuite cette page." },  // STR_W_OFF_RELOAD
+    "Then reload this page." },  // STR_W_OFF_RELOAD
   { "Zurück zum Status",
-    "Back to status",
-    "Retour à l'état" },  // STR_W_BACK_STATUS
+    "Back to status" },  // STR_W_BACK_STATUS
   { "Netzwerk",
-    "Network",
-    "Réseau" },  // STR_W_C_NETWORK
+    "Network" },  // STR_W_C_NETWORK
   { "Hardware",
-    "Hardware",
-    "Matériel" },  // STR_W_C_HARDWARE
+    "Hardware" },  // STR_W_C_HARDWARE
   { "Bestandsverwaltung",
-    "Inventory",
-    "Gestion des stocks" },  // STR_W_C_INVENTORY
+    "Inventory" },  // STR_W_C_INVENTORY
   { "Zugriff",
-    "Access",
-    "Accès" },  // STR_W_C_ACCESS
+    "Access" },  // STR_W_C_ACCESS
   { "Gerät",
-    "Device",
-    "Appareil" },  // STR_W_C_DEVICE
+    "Device" },  // STR_W_C_DEVICE
   { "WLAN",
-    "WiFi",
     "WiFi" },  // STR_W_R_WIFI
   { "Adresse",
-    "Address",
-    "Adresse" },  // STR_W_R_ADDRESS
+    "Address" },  // STR_W_R_ADDRESS
   { "Name",
-    "Name",
-    "Nom" },  // STR_W_R_NAME
+    "Name" },  // STR_W_R_NAME
   { "Gateway",
-    "Gateway",
-    "Passerelle" },  // STR_W_R_GATEWAY
+    "Gateway" },  // STR_W_R_GATEWAY
   { "Waage",
-    "Scale",
-    "Balance" },  // STR_W_R_SCALE
+    "Scale" },  // STR_W_R_SCALE
   { "NFC-Leser",
-    "NFC reader",
-    "Lecteur NFC" },  // STR_W_R_NFC
+    "NFC reader" },  // STR_W_R_NFC
   { "SD-Karte",
-    "SD card",
-    "Carte SD" },  // STR_W_R_SD
+    "SD card" },  // STR_W_R_SD
   { "Laufzeit",
-    "Uptime",
-    "Durée de marche" },  // STR_W_R_UPTIME
+    "Uptime" },  // STR_W_R_UPTIME
   { "Backend",
-    "Backend",
     "Backend" },  // STR_W_R_BACKEND
   { "Erreichbar",
-    "Reachable",
-    "Joignable" },  // STR_W_R_REACHABLE
+    "Reachable" },  // STR_W_R_REACHABLE
   { "Tags gescannt",
-    "Tags scanned",
-    "Tags scannés" },  // STR_W_R_SCANS
+    "Tags scanned" },  // STR_W_R_SCANS
   { "bereit",
-    "ready",
-    "en service" },  // STR_W_S_READY
+    "ready" },  // STR_W_S_READY
   { "fehlt",
-    "missing",
-    "introuvable" },  // STR_W_S_MISSING
+    "missing" },  // STR_W_S_MISSING
   { "an",
-    "on",
-    "oui" },  // STR_W_S_ON
+    "on" },  // STR_W_S_ON
   { "aus",
-    "off",
-    "non" },  // STR_W_S_OFF
+    "off" },  // STR_W_S_OFF
   { "ja",
-    "yes",
-    "oui" },  // STR_W_S_YES
+    "yes" },  // STR_W_S_YES
   { "nein",
-    "no",
-    "non" },  // STR_W_S_NO
+    "no" },  // STR_W_S_NO
   { "nicht verbunden",
-    "not connected",
-    "hors ligne" },  // STR_W_S_NOWIFI
+    "not connected" },  // STR_W_S_NOWIFI
   { "Was ausgeschaltet ist, wird nicht ausgeliefert - auch die Endpunkte dahinter nicht. Umschalten am Gerät unter",
-    "A section that is off is not served at all, and neither are the endpoints behind it. Switch it on the device under",
-    "Une section désactivée est totalement inaccessible, y compris par ses adresses d'API. Se règle sur l'appareil, dans" },  // STR_W_ACCESS_NOTE
+    "A section that is off is not served at all, and neither are the endpoints behind it. Switch it on the device under" },  // STR_W_ACCESS_NOTE
   { "Neu starten",
-    "Restart",
-    "Redémarrer" },  // STR_W_RESTART
+    "Restart" },  // STR_W_RESTART
   { "Alle Einstellungen liegen im NVS, ein Neustart verliert nichts.",
-    "Settings are kept in NVS, so a restart loses nothing.",
-    "Tous les réglages restent en mémoire permanente : un redémarrage n'en perd aucun." },  // STR_W_RESTART_NOTE
+    "Settings are kept in NVS, so a restart loses nothing." },  // STR_W_RESTART_NOTE
   { "Gerät jetzt neu starten?",
-    "Restart the device now?",
-    "Redémarrer l'appareil maintenant ?" },  // STR_W_RESTART_ASK
+    "Restart the device now?" },  // STR_W_RESTART_ASK
   { "Startet neu",
-    "Restarting",
-    "Redémarrage" },  // STR_W_RESTARTING
+    "Restarting" },  // STR_W_RESTARTING
   { "warte auf das Gerät",
-    "waiting for the device",
-    "attente de l'appareil" },  // STR_W_RESTART_WAIT
+    "waiting for the device" },  // STR_W_RESTART_WAIT
   { " (SD-Karte steckt, der Start dauert rund 20 s länger)",
-    " (SD card fitted, boot takes about 20s longer)",
-    " (carte SD présente, le démarrage prend environ 20 s de plus)" },  // STR_W_RESTART_SD
+    " (SD card fitted, boot takes about 20s longer)" },  // STR_W_RESTART_SD
   { "immer noch am Warten",
-    "still waiting",
-    "toujours en attente" },  // STR_W_RESTART_LONG
+    "still waiting" },  // STR_W_RESTART_LONG
   { "Das Gerät hat nicht geantwortet. Vielleicht ist es nicht mehr im Netz -",
-    "The device has not answered. It may be off the network -",
-    "L'appareil n'a pas répondu. Il n'est peut-être plus sur le réseau -" },  // STR_W_RESTART_GONE
+    "The device has not answered. It may be off the network -" },  // STR_W_RESTART_GONE
   { "neu laden",
-    "reload",
-    "recharger" },  // STR_W_RELOAD
+    "reload" },  // STR_W_RELOAD
   { "Adresse",
-    "Address",
-    "Adresse" },  // STR_W_C_BACKEND_ADDR
+    "Address" },  // STR_W_C_BACKEND_ADDR
   { "Adresse des Backends",
-    "Backend address",
-    "Adresse du backend" },  // STR_W_HOST_LABEL
+    "Backend address" },  // STR_W_HOST_LABEL
   { "Hostname oder IP, bei Bedarf mit Port. Ein Name funktioniert auch hinter einem Reverse Proxy, wo die IP allein nicht ans Ziel führt.",
-    "Host name or IP, with a port when one is needed. A name also works behind a reverse proxy, where the IP alone does not reach the target.",
-    "Nom d'hôte ou adresse IP, avec le port si besoin. Un nom fonctionne aussi derrière un proxy inverse, où l'adresse IP seule ne mène pas au serveur visé." },  // STR_W_HOST_HINT
+    "Host name or IP, with a port when one is needed. A name also works behind a reverse proxy, where the IP alone does not reach the target." },  // STR_W_HOST_HINT
   { "Ohne Port geht es auf 80. Üblich sind Spoolman 7912, FilaMan 8083, BamBuddy 8000.",
-    "Without a port this goes to 80. The usual ones are Spoolman 7912, FilaMan 8083, BamBuddy 8000.",
-    "Sans port indiqué, le port 80 est utilisé. Ports habituels : Spoolman 7912, FilaMan 8083, BamBuddy 8000." },  // STR_W_HOST_PORTHINT
+    "Without a port this goes to 80. The usual ones are Spoolman 7912, FilaMan 8083, BamBuddy 8000." },  // STR_W_HOST_PORTHINT
   { "Die Adresse darf nicht leer sein.",
-    "The address cannot be empty.",
-    "L'adresse ne peut pas être vide." },  // STR_W_HOST_EMPTY
+    "The address cannot be empty." },  // STR_W_HOST_EMPTY
   { "Verbinde ...",
-    "Connecting ...",
-    "Connexion ..." },  // STR_W_HOST_TESTING
+    "Connecting ..." },  // STR_W_HOST_TESTING
   { "Erreichbar",
-    "Reachable",
-    "Joignable" },  // STR_W_HOST_OK
+    "Reachable" },  // STR_W_HOST_OK
   { "Nicht erreichbar",
-    "Not reachable",
-    "Injoignable" },  // STR_W_HOST_FAIL
+    "Not reachable" },  // STR_W_HOST_FAIL
   { "Zugangsdaten",
-    "Credentials",
-    "Identifiants" },  // STR_W_C_CREDS
+    "Credentials" },  // STR_W_C_CREDS
   { "API-Key",
-    "API key",
-    "Clé d'API" },  // STR_W_APIKEY
+    "API key" },  // STR_W_APIKEY
   { "Gerätecode",
-    "Device code",
-    "Code d'appareil" },  // STR_W_DEVICE_CODE
+    "Device code" },  // STR_W_DEVICE_CODE
   { "Registrieren",
-    "Register",
-    "Associer l'appareil" },  // STR_W_REGISTER
+    "Register" },  // STR_W_REGISTER
   { "hinterlegt",
-    "set",
-    "en mémoire" },  // STR_W_SET
+    "set" },  // STR_W_SET
   { "fehlt",
-    "missing",
-    "à définir" },  // STR_W_UNSET
+    "missing" },  // STR_W_UNSET
   { "Spoolman braucht keine Zugangsdaten.",
-    "Spoolman needs no credentials.",
-    "Spoolman n'a besoin d'aucun identifiant." },  // STR_W_NO_CREDS
+    "Spoolman needs no credentials." },  // STR_W_NO_CREDS
   { "Schwellwerte je Material",
-    "Thresholds per material",
-    "Seuils par matériau" },  // STR_W_C_DRYING
+    "Thresholds per material" },  // STR_W_C_DRYING
   { "Material",
-    "Material",
-    "Matériau" },  // STR_W_DRY_MATERIAL
+    "Material" },  // STR_W_DRY_MATERIAL
   { "Gelb ab",
-    "Amber after",
-    "Jaune dès" },  // STR_W_DRY_YELLOW
+    "Amber after" },  // STR_W_DRY_YELLOW
   { "Rot ab",
-    "Red after",
-    "Rouge dès" },  // STR_W_DRY_RED
+    "Red after" },  // STR_W_DRY_RED
   { "Lagerung",
-    "Storage",
-    "Stockage" },  // STR_W_DRY_STORAGE
+    "Storage" },  // STR_W_DRY_STORAGE
   { "trocken",
-    "sealed",
-    "sous vide" },  // STR_W_DRY_SEALED
+    "sealed" },  // STR_W_DRY_SEALED
   { "Tage",
-    "days",
-    "jours" },  // STR_W_DRY_DAYS
+    "days" },  // STR_W_DRY_DAYS
   { "Faktor für trockene Lagerung",
-    "Multiplier for sealed storage",
-    "Facteur pour un stockage sous vide" },  // STR_W_DRY_MULT
+    "Multiplier for sealed storage" },  // STR_W_DRY_MULT
   { "Luftdicht gelagert hält Filament länger. Die Schwellwerte oben werden für diese Materialien mit dem Faktor multipliziert.",
-    "Filament stored airtight lasts longer. The thresholds above are multiplied by this factor for those materials.",
-    "Stocké à l'abri de l'air, le filament se conserve plus longtemps. Pour les matériaux marqués « sous vide », les seuils ci-dessus sont multipliés par ce facteur." },  // STR_W_DRY_MULT_HINT
+    "Filament stored airtight lasts longer. The thresholds above are multiplied by this factor for those materials." },  // STR_W_DRY_MULT_HINT
   { "Gerätename",
-    "Device name",
-    "Nom de l'appareil" },  // STR_W_C_DEVNAME
+    "Device name" },  // STR_W_C_DEVNAME
   { "Name oder ganze Adresse, zum Beispiel scale.home.arpa. Der Teil vor dem ersten Punkt ist auch der Name, den der Router zeigt.",
-    "A name, or a whole address such as scale.home.arpa. The part before the first dot is also the name your router shows.",
-    "Un nom, ou une adresse complète comme scale.home.arpa. La partie avant le premier point est aussi le nom que votre routeur affiche." },  // STR_W_DEVNAME_HINT
+    "A name, or a whole address such as scale.home.arpa. The part before the first dot is also the name your router shows." },  // STR_W_DEVNAME_HINT
   { "Buchstaben, Ziffern und Bindestriche, durch Punkte getrennt. Kein Bindestrich am Anfang oder Ende, keine Leerzeichen, kein leerer Teil zwischen zwei Punkten.",
-    "Letters, digits and hyphens, separated by dots. No hyphen at the start or end, no spaces, no empty part between two dots.",
-    "Lettres, chiffres et traits d'union, séparés par des points. Pas de trait d'union au début ni à la fin, pas d'espace, aucune partie vide entre deux points." },  // STR_W_DEVNAME_BAD
+    "Letters, digits and hyphens, separated by dots. No hyphen at the start or end, no spaces, no empty part between two dots." },  // STR_W_DEVNAME_BAD
   { "Jetzt erreichbar unter %s - beim Router nach dem nächsten Verbinden.",
-    "Reachable now at %s - the router shows it after the next connection.",
-    "Joignable maintenant à %s - le routeur l'affiche après la prochaine connexion." },  // STR_W_DEVNAME_NOW
+    "Reachable now at %s - the router shows it after the next connection." },  // STR_W_DEVNAME_NOW
   { "Listenlimits",
-    "List limits",
-    "Limites de liste" },  // STR_W_C_LIMITS
+    "List limits" },  // STR_W_C_LIMITS
   { "Spulenliste",
-    "Spool list",
-    "Liste des bobines" },  // STR_W_LIMIT_SPOOLS
+    "Spool list" },  // STR_W_LIMIT_SPOOLS
   { "Standortliste",
-    "Location list",
-    "Liste des emplacements" },  // STR_W_LIMIT_LOCS
+    "Location list" },  // STR_W_LIMIT_LOCS
   { "Wie viele Einträge die Auswahl am Gerät zeigt.",
-    "How many entries the picker on the device shows.",
-    "Nombre maximal d'entrées affichées dans la liste de l'appareil." },  // STR_W_LIMIT_HINT
+    "How many entries the picker on the device shows." },  // STR_W_LIMIT_HINT
   { "Zu viele Einträge lassen die Anzeige einfrieren - ein Neustart erfolgt nicht von selbst.",
-    "Too many entries freeze the display - it does not reboot by itself.",
-    "Trop d'entrées figent l'affichage - et l'appareil ne redémarre pas de lui-même." },  // STR_W_LIMIT_WARN
+    "Too many entries freeze the display - it does not reboot by itself." },  // STR_W_LIMIT_WARN
   { "Anzeige",
-    "Display",
-    "Affichage" },  // STR_W_C_DISPLAY
+    "Display" },  // STR_W_C_DISPLAY
   { "Helligkeitsanhebung",
-    "Brightness lift",
-    "Renfort de luminosité" },  // STR_W_GAIN
+    "Brightness lift" },  // STR_W_GAIN
   { "100 ist aus. Die Hintergrundbeleuchtung ist bei 255 schon am Anschlag, das hier ist der verbleibende Hebel auf ein dunkles Panel.",
-    "100 is off. The backlight is already at its ceiling at 255, so this is the only remaining lever on a dim panel.",
-    "À 100, aucun renfort. Le rétroéclairage plafonne déjà à 255 : ce renfort reste le seul moyen d'éclaircir un écran trop sombre." },  // STR_W_GAIN_HINT
+    "100 is off. The backlight is already at its ceiling at 255, so this is the only remaining lever on a dim panel." },  // STR_W_GAIN_HINT
   { "Tag beschreiben",
-    "Write a tag",
-    "Écrire un tag" },  // STR_W_C_WRITETAG
+    "Write a tag" },  // STR_W_C_WRITETAG
   { "Spule",
-    "Spool",
-    "Bobine" },  // STR_W_TAG_SPOOL
+    "Spool" },  // STR_W_TAG_SPOOL
   { "-- Spule wählen --",
-    "-- pick a spool --",
-    "-- choisir une bobine --" },  // STR_W_TAG_PICK
+    "-- pick a spool --" },  // STR_W_TAG_PICK
   { "Auf dem Tag",
-    "On the tag",
-    "Sur le tag" },  // STR_W_TAG_ONTAG
+    "On the tag" },  // STR_W_TAG_ONTAG
   { "Würde geschrieben",
-    "Will be written",
-    "Sera écrit" },  // STR_W_TAG_WILLBE
+    "Will be written" },  // STR_W_TAG_WILLBE
   { "Kein Tag auf dem Leser.",
-    "No tag on the reader.",
-    "Aucun tag sur le lecteur." },  // STR_W_TAG_NOTAG
+    "No tag on the reader." },  // STR_W_TAG_NOTAG
   { "Tag auf dem Leser:",
-    "Tag on the reader:",
-    "Tag sur le lecteur :" },  // STR_W_TAG_ONREADER
+    "Tag on the reader:" },  // STR_W_TAG_ONREADER
   { "Erst eine Spule wählen.",
-    "Pick a spool first.",
-    "Choisissez d'abord une bobine." },  // STR_W_TAG_PICKFIRST
+    "Pick a spool first." },  // STR_W_TAG_PICKFIRST
   { "Leerer Tag",
-    "Blank tag",
-    "Tag vierge" },  // STR_W_TAG_BLANK
+    "Blank tag" },  // STR_W_TAG_BLANK
   { "Daten, die diese Firmware nicht lesen kann",
-    "Data this firmware cannot read",
-    "Données que ce firmware ne sait pas lire" },  // STR_W_TAG_UNKNOWN
+    "Data this firmware cannot read" },  // STR_W_TAG_UNKNOWN
   { "Tag beschreiben",
-    "Write tag",
-    "Écrire le tag" },  // STR_W_TAG_WRITE
+    "Write tag" },  // STR_W_TAG_WRITE
   { "Tag überschreiben",
-    "Overwrite tag",
-    "Écraser le tag" },  // STR_W_TAG_OVERWRITE
+    "Overwrite tag" },  // STR_W_TAG_OVERWRITE
   { "Tag stimmt bereits überein",
-    "Tag already matches",
-    "Le tag correspond déjà" },  // STR_W_TAG_MATCHES
+    "Tag already matches" },  // STR_W_TAG_MATCHES
   { "Tag leeren",
-    "Erase tag",
-    "Vider le tag" },  // STR_W_TAG_ERASE
+    "Erase tag" },  // STR_W_TAG_ERASE
   { "Alles auf diesem Tag löschen?",
-    "Erase everything on this tag?",
-    "Effacer tout ce qui est sur ce tag ?" },  // STR_W_TAG_ERASE_ASK
+    "Erase everything on this tag?" },  // STR_W_TAG_ERASE_ASK
   { "Spule mit diesem Tag verknüpfen",
-    "Link the spool to this tag",
-    "Lier la bobine à ce tag" },  // STR_W_TAG_LINK
+    "Link the spool to this tag" },  // STR_W_TAG_LINK
   { "Diese Spule hängt an %s, das damit zum vorherigen Tag wird.",
-    "This spool is linked to %s, which becomes its previous tag.",
-    "Cette bobine est liée à %s, qui devient son tag précédent." },  // STR_W_TAG_RELINK
+    "This spool is linked to %s, which becomes its previous tag." },  // STR_W_TAG_RELINK
   { "Eingereiht.",
-    "Queued.",
-    "En file d'attente." },  // STR_W_TAG_QUEUED
+    "Queued." },  // STR_W_TAG_QUEUED
   { "Spulenliste nicht verfügbar",
-    "Spool list unavailable",
-    "Liste indisponible" },  // STR_W_TAG_NOLIST
+    "Spool list unavailable" },  // STR_W_TAG_NOLIST
   { "SKU",
-    "SKU",
-    "Référence" },  // STR_W_TAG_SKU
+    "SKU" },  // STR_W_TAG_SKU
   { "Düse",
-    "Nozzle",
-    "Buse" },  // STR_W_TAG_NOZZLE
+    "Nozzle" },  // STR_W_TAG_NOZZLE
   { "Bett",
-    "Bed",
-    "Plateau" },  // STR_W_TAG_BED
+    "Bed" },  // STR_W_TAG_BED
   { "Gewicht",
-    "Weight",
-    "Poids" },  // STR_W_TAG_WEIGHT
+    "Weight" },  // STR_W_TAG_WEIGHT
   { "Durchmesser",
-    "Diameter",
-    "Diamètre" },  // STR_W_TAG_DIA
+    "Diameter" },  // STR_W_TAG_DIA
   { "Länge",
-    "Length",
-    "Longueur" },  // STR_W_TAG_LENGTH
+    "Length" },  // STR_W_TAG_LENGTH
   { "Links steht, was gerade auf dem Tag liegt, rechts, was die gewählte Spule ergäbe. Abweichende Zeilen sind farbig.",
-    "On the left what the tag holds right now, on the right what the selected spool would put there. Lines that differ are coloured.",
-    "À gauche, ce que le tag contient en ce moment ; à droite, ce que la bobine choisie y mettrait. Les lignes qui diffèrent sont en couleur." },  // STR_W_TAG_COMPARE
+    "On the left what the tag holds right now, on the right what the selected spool would put there. Lines that differ are coloured." },  // STR_W_TAG_COMPARE
   { "SD-Karte",
-    "SD card",
-    "Carte SD" },  // STR_W_C_LOGS
+    "SD card" },  // STR_W_C_LOGS
   { "Ansehen",
-    "View",
-    "Voir" },  // STR_W_LOG_VIEW
+    "View" },  // STR_W_LOG_VIEW
   { "Löschen",
-    "Delete",
-    "Supprimer" },  // STR_W_LOG_DELETE
+    "Delete" },  // STR_W_LOG_DELETE
   { "Diese Datei löschen?",
-    "Delete this file?",
-    "Supprimer ce fichier ?" },  // STR_W_LOG_DELETE_ASK
+    "Delete this file?" },  // STR_W_LOG_DELETE_ASK
   { "Keine SD-Karte erkannt",
-    "No SD card detected",
-    "Aucune carte SD détectée" },  // STR_W_LOG_NOSD
+    "No SD card detected" },  // STR_W_LOG_NOSD
   { "Eine FAT32-formatierte Karte einlegen, um die Diagnoseprotokolle zu aktivieren.",
-    "Insert a FAT32 formatted card to enable diagnostic logging.",
-    "Insérez une carte formatée en FAT32 pour activer les journaux de diagnostic." },  // STR_W_LOG_NOSD_HINT
+    "Insert a FAT32 formatted card to enable diagnostic logging." },  // STR_W_LOG_NOSD_HINT
   { "Noch keine Protokolle.",
-    "No logs yet.",
-    "Aucun journal pour l'instant." },  // STR_W_LOG_EMPTY
+    "No logs yet." },  // STR_W_LOG_EMPTY
   { "Firmware",
-    "Firmware",
     "Firmware" },  // STR_W_C_FIRMWARE
   { "Installiert",
-    "Installed",
-    "Version installée" },  // STR_W_FW_INSTALLED
+    "Installed" },  // STR_W_FW_INSTALLED
   { "Datei hochladen",
-    "Upload a file",
-    "Envoyer un fichier" },  // STR_W_FW_FILE
+    "Upload a file" },  // STR_W_FW_FILE
   { "Flashen",
-    "Flash",
-    "Flasher" },  // STR_W_FW_FLASH
+    "Flash" },  // STR_W_FW_FLASH
   { "Das Gerät startet nach dem Schreiben von selbst neu. Strom nicht trennen.",
-    "The device restarts by itself once written. Do not cut the power.",
-    "Après l'écriture du firmware, l'appareil redémarre de lui-même. Ne coupez pas l'alimentation." },  // STR_W_FW_HINT
+    "The device restarts by itself once written. Do not cut the power." },  // STR_W_FW_HINT
   { "Update erfolgreich",
-    "Update successful",
-    "Mise à jour réussie" },  // STR_W_FW_OK
+    "Update successful" },  // STR_W_FW_OK
   { "Das Gerät startet neu ...",
-    "Device is restarting ...",
-    "L'appareil redémarre ..." },  // STR_W_FW_RESTARTING
+    "Device is restarting ..." },  // STR_W_FW_RESTARTING
   { "Update fehlgeschlagen",
-    "Update failed",
-    "Échec de la mise à jour" },  // STR_W_FW_FAIL
+    "Update failed" },  // STR_W_FW_FAIL
   { "Bitte erneut versuchen.",
-    "Please try again.",
-    "Veuillez réessayer." },  // STR_W_FW_RETRY
+    "Please try again." },  // STR_W_FW_RETRY
   { "Update über GitHub",
-    "Update from GitHub",
-    "Mise à jour par GitHub" },  // STR_W_C_FW_GITHUB
+    "Update from GitHub" },  // STR_W_C_FW_GITHUB
   { "Kanal",
-    "Channel",
-    "Canal" },  // STR_W_FW_CHANNEL
+    "Channel" },  // STR_W_FW_CHANNEL
   { "Release",
-    "Release",
-    "Version stable" },  // STR_W_FW_CH_STABLE
+    "Release" },  // STR_W_FW_CH_STABLE
   { "Vorabversion",
-    "Pre-release",
-    "Pré-version" },  // STR_W_FW_CH_PRE
+    "Pre-release" },  // STR_W_FW_CH_PRE
   { "Neueste",
-    "Latest",
-    "Dernière version" },  // STR_W_FW_LATEST
+    "Latest" },  // STR_W_FW_LATEST
   { "Nach Updates suchen",
-    "Check for updates",
-    "Rechercher des mises à jour" },  // STR_W_FW_CHECK
+    "Check for updates" },  // STR_W_FW_CHECK
   { "Suche ...",
-    "Checking ...",
-    "Recherche ..." },  // STR_W_FW_CHECKING
+    "Checking ..." },  // STR_W_FW_CHECKING
   { "Bereits aktuell",
-    "Already up to date",
-    "Déjà à jour" },  // STR_W_FW_UPTODATE
+    "Already up to date" },  // STR_W_FW_UPTODATE
   { "Update verfügbar",
-    "Update available",
-    "Mise à jour disponible" },  // STR_W_FW_AVAIL
+    "Update available" },  // STR_W_FW_AVAIL
   { "Installieren",
-    "Install",
-    "Installer" },  // STR_W_FW_INSTALL
+    "Install" },  // STR_W_FW_INSTALL
   { "Wird installiert ...",
-    "Installing ...",
-    "Installation ..." },  // STR_W_FW_INSTALLING
+    "Installing ..." },  // STR_W_FW_INSTALLING
   { "Kein WLAN",
-    "No WiFi connection",
-    "Pas de connexion WiFi" },  // STR_W_FW_NOWIFI
+    "No WiFi connection" },  // STR_W_FW_NOWIFI
   { "Das Gerät prüft oder schreibt gerade",
-    "The device is already checking or writing",
-    "L'appareil est déjà en train de chercher ou d'écrire" },  // STR_W_FW_BUSY
+    "The device is already checking or writing" },  // STR_W_FW_BUSY
   { "Suche fehlgeschlagen",
-    "Check failed",
-    "Échec de la recherche" },  // STR_W_FW_CHECK_FAIL
+    "Check failed" },  // STR_W_FW_CHECK_FAIL
   { "Der Kanal ist derselbe wie am Gerät. Das Image wird vom Gerät geladen, nicht vom Browser.",
-    "The channel is the same setting as on the device. The image is fetched by the device, not by this browser.",
-    "Le canal est le même réglage que sur l'appareil. C'est l'appareil qui télécharge le firmware, pas ce navigateur." },  // STR_W_FW_GH_HINT
+    "The channel is the same setting as on the device. The image is fetched by the device, not by this browser." },  // STR_W_FW_GH_HINT
   { "Andere Version",
-    "Another version",
-    "Autre version" },  // STR_W_FW_PICK
+    "Another version" },  // STR_W_FW_PICK
   { "Liste laden",
-    "Load list",
-    "Charger la liste" },  // STR_W_FW_PICK_LOAD
+    "Load list" },  // STR_W_FW_PICK_LOAD
   { "Diese Version installieren",
-    "Install this version",
-    "Installer cette version" },  // STR_W_FW_PICK_GO
+    "Install this version" },  // STR_W_FW_PICK_GO
   { "Hier lässt sich auch eine ältere Version wählen, um zurückzugehen. Kalibrierung und Einstellungen bleiben erhalten. Der Web-Flasher bietet immer nur die neueste Version an.",
-    "An older version can be chosen here too, to go back. Calibration and settings are kept. The web flasher only ever offers the newest version.",
-    "On peut aussi choisir ici une version plus ancienne pour revenir en arrière. L'étalonnage et les réglages sont conservés. Le web flasher ne propose toujours que la dernière version." },  // STR_W_FW_PICK_NOTE
+    "An older version can be chosen here too, to go back. Calibration and settings are kept. The web flasher only ever offers the newest version." },  // STR_W_FW_PICK_NOTE
   { "installiert",
-    "installed",
-    "installée" },  // STR_W_FW_PICK_NOW
+    "installed" },  // STR_W_FW_PICK_NOW
   { "Vorabversion",
-    "pre-release",
-    "préversion" },  // STR_W_FW_PICK_PRE
+    "pre-release" },  // STR_W_FW_PICK_PRE
   { "Veröffentlicht",
-    "Released",
-    "Publiée le" },  // STR_W_FW_RELEASED
+    "Released" },  // STR_W_FW_RELEASED
   { "Installiert am",
-    "Installed on",
-    "Installée le" },  // STR_W_FW_SINCE
+    "Installed on" },  // STR_W_FW_SINCE
   { "Release Notes",
-    "Release notes",
-    "Notes de version" },  // STR_W_FW_NOTES
+    "Release notes" },  // STR_W_FW_NOTES
   { "Was ist neu",
-    "What is new",
-    "Nouveautés" },  // STR_W_FW_WHATSNEW
+    "What is new" },  // STR_W_FW_WHATSNEW
   { "Nicht als Release veröffentlicht",
-    "Not a published release",
-    "Version non publiée" },  // STR_W_FW_UNPUBLISHED
+    "Not a published release" },  // STR_W_FW_UNPUBLISHED
   { "unbekannt",
-    "unknown",
-    "inconnue" },  // STR_W_FW_UNKNOWN
+    "unknown" },  // STR_W_FW_UNKNOWN
   { "Ausblenden",
-    "Hide",
-    "Masquer" },  // STR_W_FW_HIDE
+    "Hide" },  // STR_W_FW_HIDE
   { "{v} installieren?",
-    "Install {v}?",
-    "Installer {v} ?" },  // STR_W_FW_CONFIRM
+    "Install {v}?" },  // STR_W_FW_CONFIRM
   { "Das Gerät startet nach dem Download automatisch neu, die Seite lädt sich dann selbst. Strom nicht trennen.",
-    "The device restarts by itself when the download finishes, and this page reloads. Do not cut the power.",
-    "L'appareil redémarre tout seul à la fin du téléchargement, et cette page se recharge. Ne coupez pas l'alimentation." },  // STR_W_FW_REBOOTS
+    "The device restarts by itself when the download finishes, and this page reloads. Do not cut the power." },  // STR_W_FW_REBOOTS
   { "Ältere Version",
-    "Older release",
-    "Version plus ancienne" },  // STR_W_FW_OLDER
+    "Older release" },  // STR_W_FW_OLDER
   { "Auf {v} zurückstufen?",
-    "Downgrade to {v}?",
-    "Revenir à {v} ?" },  // STR_W_FW_DOWNGRADE
+    "Downgrade to {v}?" },  // STR_W_FW_DOWNGRADE
   { "{v} ist älter als die installierte {i}.",
-    "{v} is older than the installed {i}.",
-    "{v} est plus ancienne que la version installée {i}." },  // STR_W_FW_DOWNWARN
+    "{v} is older than the installed {i}." },  // STR_W_FW_DOWNWARN
   { "Gewicht",
-    "Weight",
-    "Poids" },  // STR_W_R_WEIGHT
+    "Weight" },  // STR_W_R_WEIGHT
   { "Konnte nicht geladen werden.",
-    "Could not be loaded.",
-    "Chargement impossible." },  // STR_W_LOAD_FAIL
+    "Could not be loaded." },  // STR_W_LOAD_FAIL
   { "Jede Zeile auf der Karte ist ein eigener Schreibzugriff. Läuft alles rund, lässt sich das Protokoll oben abschalten, ohne die Karte zu ziehen. Das Sitzungsprotokoll weiter unten läuft immer weiter.",
-    "Every line on the card is a write of its own. When everything runs fine, switch the log off above instead of pulling the card. The session log further down keeps running either way.",
-    "Chaque ligne du journal est une écriture distincte sur la carte. Quand tout fonctionne bien, désactivez le journal ci-dessus plutôt que de retirer la carte. Le journal de session, plus bas, continue dans tous les cas." },  // STR_W_LOG_NOTE
+    "Every line on the card is a write of its own. When everything runs fine, switch the log off above instead of pulling the card. The session log further down keeps running either way." },  // STR_W_LOG_NOTE
   { "Sitzungsprotokoll",
-    "Session log",
-    "Journal de session" },  // STR_W_C_SESSION
+    "Session log" },  // STR_W_C_SESSION
   { "Die letzten Zeilen seit dem Start, im Arbeitsspeicher gehalten und beim Neustart weg. Eine SD-Karte braucht es nur, um Protokolle zu behalten.",
-    "The last lines since start, held in memory and gone on restart. An SD card is only needed to keep logs, not to have them.",
-    "Les dernières lignes du journal depuis le démarrage, gardées en mémoire vive et perdues à chaque redémarrage. Une carte SD n'est nécessaire que pour conserver les journaux." },  // STR_W_SESSION_NOTE
+    "The last lines since start, held in memory and gone on restart. An SD card is only needed to keep logs, not to have them." },  // STR_W_SESSION_NOTE
   { "Noch nichts protokolliert.",
-    "Nothing logged yet.",
-    "Rien de journalisé pour l'instant." },  // STR_W_SESSION_EMPTY
+    "Nothing logged yet." },  // STR_W_SESSION_EMPTY
   { "Aktualisieren",
-    "Refresh",
-    "Actualiser" },  // STR_W_SESSION_REFRESH
+    "Refresh" },  // STR_W_SESSION_REFRESH
   { "Wird geladen...",
-    "Loading...",
-    "Chargement..." },  // STR_W_SESSION_BUSY
+    "Loading..." },  // STR_W_SESSION_BUSY
   { "Geholt um",
-    "Fetched at",
-    "Récupéré à" },  // STR_W_SESSION_UPDATED
+    "Fetched at" },  // STR_W_SESSION_UPDATED
   { "Zeilen",
-    "lines",
-    "lignes" },  // STR_W_SESSION_LINES
+    "lines" },  // STR_W_SESSION_LINES
   { "Angehalten, zum Weiterlesen auf Aktualisieren tippen",
-    "Paused, press refresh to follow again",
-    "En pause, touchez Actualiser pour reprendre le suivi" },  // STR_W_SESSION_PAUSED
+    "Paused, press refresh to follow again" },  // STR_W_SESSION_PAUSED
   { "neu",
-    "new",
-    "nouvelles" },  // STR_W_SESSION_NEW
+    "new" },  // STR_W_SESSION_NEW
   { "Text kopieren",
-    "Copy text",
-    "Copier" },  // STR_W_SESSION_COPY
+    "Copy text" },  // STR_W_SESSION_COPY
   { "Kopiert",
-    "Copied",
-    "Copié" },  // STR_W_SESSION_COPIED
+    "Copied" },  // STR_W_SESSION_COPIED
   { "Kopieren nicht möglich, bitte markieren",
-    "Cannot copy, please select the text",
-    "Copie impossible, sélectionnez le texte" },  // STR_W_SESSION_COPYFAIL
+    "Cannot copy, please select the text" },  // STR_W_SESSION_COPYFAIL
   { "Einen beschreibbaren NTAG auflegen, Spule wählen, schreiben. Was auf dem Tag steht, wird ersetzt. Tags ab Werk sind meist MIFARE Classic oder gesperrt und lassen sich nur lesen.",
-    "Place a writable NTAG on the reader, pick a spool, and write it. Whatever is already on the tag is replaced. Factory tags are usually MIFARE Classic or locked, and can only be read.",
-    "Posez un NTAG inscriptible sur le lecteur, choisissez une bobine, puis cliquez sur Écrire le tag. Tout ce que contient déjà le tag est remplacé. Les tags posés en usine sont le plus souvent des MIFARE Classic ou sont verrouillés : ils ne peuvent qu'être lus." },  // STR_W_TAG_NOTE
+    "Place a writable NTAG on the reader, pick a spool, and write it. Whatever is already on the tag is replaced. Factory tags are usually MIFARE Classic or locked, and can only be read." },  // STR_W_TAG_NOTE
   { "<b>Welcher Tag für welches Format.</b> OpenSpool braucht rund 180 Byte und damit einen <b>NTAG215</b> (496 Byte) oder <b>NTAG216</b> (872 Byte). Auf einen NTAG213 (144 Byte) passt davon nichts, dort geht nur Anycubic ACE, das mit 112 Byte auskommt. Meldet ein Tag keine Größe, rechnet die Waage sicherheitshalber mit den 144 Byte eines NTAG213 - dann den Tag einmal mit einer NFC-App als NDEF formatieren, das trägt die Größe ein.",
-    "<b>Which tag for which format.</b> OpenSpool needs about 180 bytes, so it wants an <b>NTAG215</b> (496 bytes) or an <b>NTAG216</b> (872 bytes). None of it fits an NTAG213 (144 bytes), which leaves Anycubic ACE, and that needs only 112. A tag that reports no size at all is treated as the 144 bytes of an NTAG213 to stay safe - format such a tag as NDEF once with any NFC app and it will report its real size.",
-    "<b>Quel tag pour quel format.</b> OpenSpool a besoin d'environ 180 octets, donc d'un <b>NTAG215</b> (496 octets) ou d'un <b>NTAG216</b> (872 octets). Un NTAG213 (144 octets) est trop petit pour OpenSpool : seul le format Anycubic ACE, qui se contente de 112 octets, y tient. Si un tag n'indique pas sa taille, la balance suppose par prudence qu'il n'a que 144 octets, comme un NTAG213 - dans ce cas, formatez-le une fois en NDEF avec une application NFC, ce qui y inscrit sa taille." },  // STR_W_TAG_SIZES
+    "<b>Which tag for which format.</b> OpenSpool needs about 180 bytes, so it wants an <b>NTAG215</b> (496 bytes) or an <b>NTAG216</b> (872 bytes). None of it fits an NTAG213 (144 bytes), which leaves Anycubic ACE, and that needs only 112. A tag that reports no size at all is treated as the 144 bytes of an NTAG213 to stay safe - format such a tag as NDEF once with any NFC app and it will report its real size." },  // STR_W_TAG_SIZES
   { "FilaMan legt beides an verschiedenen Stellen an und zeigt es jeweils nur einmal.<br><b>API-Key:</b> auf das Zahnrad neben dem Benutzernamen klicken, <b>API Keys</b> öffnen und einen Key erstellen. Oben eintragen und speichern.<br><b>Gerätecode:</b> <b>Admin-Bereich &gt; Geräte</b> öffnen und <b>Gerät erstellen</b> klicken. Den sechsstelligen Code oben eintragen und registrieren.<br>Ein Gerät anlegen kann nur ein Admin. Den Key mit demselben Konto erstellen, sonst lehnt FilaMan die AMS-Zuordnung ab.",
-    "FilaMan creates the two in different places and shows each only once.<br><b>API key:</b> click the gear icon next to your user name, open <b>API Keys</b> and create a key. Enter it above and save.<br><b>Device code:</b> open <b>Admin Panel &gt; Devices</b> and click <b>Create Device</b>. Enter the six character code above and register.<br>Only an admin can create a device. Create the key with the same account, or FilaMan refuses the AMS assignment.",
-    "FilaMan crée la clé et le code à deux endroits différents, et n'affiche chacun qu'une seule fois.<br><b>Clé d'API :</b> cliquez sur l'icône d'engrenage à côté de votre nom d'utilisateur, ouvrez <b>Clés API</b> (API Keys) et créez une clé. Saisissez-la ci-dessus et cliquez sur Enregistrer.<br><b>Code d'appareil :</b> ouvrez <b>Espace admin &gt; Appareils</b> (Admin Panel > Devices) et cliquez sur <b>Créer un appareil</b> (Create Device). Saisissez le code à six caractères ci-dessus, puis cliquez sur Associer l'appareil.<br>Seul un administrateur peut créer un appareil. Créez la clé avec ce même compte, sinon FilaMan refuse l'affectation AMS." },  // STR_W_FM_SETUP
+    "FilaMan creates the two in different places and shows each only once.<br><b>API key:</b> click the gear icon next to your user name, open <b>API Keys</b> and create a key. Enter it above and save.<br><b>Device code:</b> open <b>Admin Panel &gt; Devices</b> and click <b>Create Device</b>. Enter the six character code above and register.<br>Only an admin can create a device. Create the key with the same account, or FilaMan refuses the AMS assignment." },  // STR_W_FM_SETUP
   { "Der Schlüssel steht in BamBuddy unter den Einstellungen. Läuft die Instanz ohne Anmeldung, bleibt das Feld leer.",
-    "The key is in BamBuddy under settings. Leave the field empty if the instance runs without authentication.",
-    "La clé se trouve dans BamBuddy, dans les réglages. Laissez le champ vide si l'instance tourne sans authentification." },  // STR_W_BB_SETUP
+    "The key is in BamBuddy under settings. Leave the field empty if the instance runs without authentication." },  // STR_W_BB_SETUP
   { "Strom nicht trennen",
-    "Do not cut the power",
-    "Ne coupez pas l'alimentation" },  // STR_OTA_KEEP_POWER
+    "Do not cut the power" },  // STR_OTA_KEEP_POWER
   { "Kaffee ausgeben",
-    "Buy me a coffee",
-    "Offrir un café" },  // STR_W_KOFI
+    "Buy me a coffee" },  // STR_W_KOFI
   { "Adresse ist ein Name",
-    "Address is a name",
-    "L'adresse est un nom" },  // STR_SP_LOCKED_TITLE
+    "Address is a name" },  // STR_SP_LOCKED_TITLE
   { "Dieser Ziffernblock kann nur Zahlen. Die Adresse im Browser ändern:",
-    "This keypad can only make numbers. Change the address in the browser:",
-    "Cet écran ne permet de saisir que des chiffres. Modifiez l'adresse depuis un navigateur :" },  // STR_SP_LOCKED_INFO
+    "This keypad can only make numbers. Change the address in the browser:" },  // STR_SP_LOCKED_INFO
   { "Weboberfläche aus: Einstellungen > System > Weboberfläche",
-    "Web interface off: Settings > System > Web interface",
-    "Désactivée : Réglages > Système > Interface web" },  // STR_SP_WEB_OFF
+    "Web interface off: Settings > System > Web interface" },  // STR_SP_WEB_OFF
   { "Adresse leeren",
-    "Clear address",
-    "Effacer l'adresse" },  // STR_SP_CLEAR
+    "Clear address" },  // STR_SP_CLEAR
   { "Adresse verwerfen? Danach ist das Backend nicht mehr eingerichtet, und am Gerät lässt sich nur eine IP eingeben.",
-    "Discard the address? The backend is then no longer set up, and the device itself can only enter an IP.",
-    "Effacer l'adresse ? Le backend ne sera plus configuré, et sur l'appareil seule une adresse IP pourra être saisie." },  // STR_SP_CLEAR_ASK
+    "Discard the address? The backend is then no longer set up, and the device itself can only enter an IP." },  // STR_SP_CLEAR_ASK
   { "Alle löschen",
-    "Delete all",
-    "Tout supprimer" },  // STR_W_LOG_DELETE_ALL
+    "Delete all" },  // STR_W_LOG_DELETE_ALL
   { "{n} Dateien löschen? Das Log von heute wird dabei neu begonnen.",
-    "Delete {n} files? Today's log is started over.",
-    "Supprimer {n} fichiers ? Le journal du jour est recommencé." },  // STR_W_LOG_DELETE_ALL_ASK
+    "Delete {n} files? Today's log is started over." },  // STR_W_LOG_DELETE_ALL_ASK
   { "{n} Dateien",
-    "{n} files",
-    "{n} fichiers" },  // STR_W_LOG_COUNT
+    "{n} files" },  // STR_W_LOG_COUNT
   // Its own entry rather than a rule in code: which counts need their own
   // wording is a property of the language, not of the list.
   { "1 Datei",
-    "1 file",
-    "1 fichier" },  // STR_W_LOG_COUNT_ONE
+    "1 file" },  // STR_W_LOG_COUNT_ONE
   { "Eine Datei löschen? Das Log von heute wird dabei neu begonnen.",
-    "Delete one file? Today's log is started over.",
-    "Supprimer un fichier ? Le journal du jour est recommencé." },  // STR_W_LOG_DELETE_ALL_ASK_ONE
+    "Delete one file? Today's log is started over." },  // STR_W_LOG_DELETE_ALL_ASK_ONE
   { "Zeitzone",
-    "Time zone",
-    "Fuseau horaire" },  // STR_TZ_TITLE
+    "Time zone" },  // STR_TZ_TITLE
   { "Gilt für jeden Zeitstempel des Geräts und für die Zählung der Trocknungstage. Kein Neustart nötig.",
-    "Applies to every timestamp the device writes and to the drying day count. No restart needed.",
-    "S'applique aux dates et heures notées par l'appareil et au décompte des jours depuis le dernier séchage. Sans redémarrage." },  // STR_TZ_HINT
+    "Applies to every timestamp the device writes and to the drying day count. No restart needed." },  // STR_TZ_HINT
   { "Gilt für jeden Zeitstempel des Geräts und für die Zählung der Trocknungstage. Wirkt sofort, ohne Neustart.",
-    "Applies to every timestamp the device writes and to the drying day count. Takes effect at once, no restart.",
-    "S'applique aux dates et heures notées par l'appareil et au décompte des jours depuis le dernier séchage. Effet immédiat, sans redémarrage." },  // STR_W_TZ_NOTE
+    "Applies to every timestamp the device writes and to the drying day count. Takes effect at once, no restart." },  // STR_W_TZ_NOTE
 
   { "Felder",
-    "Fields",
-    "Champs" },  // STR_FLM_FIELDS
+    "Fields" },  // STR_FLM_FIELDS
   { "wohin der Tag geschrieben wird",
-    "where the tag is written",
-    "où le tag est écrit" },  // STR_FLM_FIELDS_SUB
+    "where the tag is written" },  // STR_FLM_FIELDS_SUB
   { "FilaMan hat ein eigenes Feld für NFC-Tags, und die Waage benutzt es. Daneben führt das Bambu-Lab-Plugin zwei Felder für die RFID-Chips einer Bambu-Spule und merkt sich die Tray-UUID in external_id.\n\nGelesen werden alle vier, immer und ohne Schalter: eine Spule, die der Drucker kennt, soll die Waage auch erkennen. Geschrieben wird nur, was hier eingeschaltet ist.",
-    "FilaMan has a field of its own for NFC tags and the scale uses it. Alongside it the Bambu Lab plugin keeps two fields for the RFID chips of a Bambu spool, and remembers the tray uuid in external_id.\n\nAll four are read, always and without a switch: a spool the printer knows is a spool this scale should recognise. Only what is switched on here is written.",
-    "FilaMan possède son propre champ pour les tags NFC, et la balance l'utilise. Le module Bambu Lab gère en outre deux champs pour les puces RFID d'une bobine Bambu, et enregistre son identifiant Tray-UUID dans external_id.\n\nCes quatre champs sont lus dans tous les cas : une bobine connue de l'imprimante doit aussi être reconnue par la balance. Seul ce qui est activé ici est écrit." },  // STR_FLM_FIELDS_INFO
+    "FilaMan has a field of its own for NFC tags and the scale uses it. Alongside it the Bambu Lab plugin keeps two fields for the RFID chips of a Bambu spool, and remembers the tray uuid in external_id.\n\nAll four are read, always and without a switch: a spool the printer knows is a spool this scale should recognise. Only what is switched on here is written." },  // STR_FLM_FIELDS_INFO
 
   { "Tag-Feld",
-    "Tag field",
-    "Champ du tag" },  // STR_FLM_TAGFIELD
+    "Tag field" },  // STR_FLM_TAGFIELD
   { "Anders als bei Spoolman gibt es hier nichts zu wählen, und das ist gut so. rfid_uid ist FilaMans eigenes Feld für genau diesen Zweck, es ist das einzige, das die Server-Suche durchsucht, und das Bambu-Plugin fasst es laut eigener Zusage nie an.\n\nEin Ausweichfeld würde jeden Scan vom Schnellpfad auf den vollen Inventar-Scan werfen: unter 1 kB gegen 176 kB bei 280 Spulen.",
-    "Unlike Spoolman there is nothing to choose here, and that is a good thing. rfid_uid is FilaMan's own field for exactly this, it is the only one the server side search covers, and the Bambu plugin never touches it - its own documentation says so.\n\nWriting somewhere else would drop every scan from the fast path to a full inventory load: under 1 kB against 176 kB on a library of 280.",
-    "Contrairement à Spoolman, il n'y a rien à choisir ici, et c'est une bonne chose. rfid_uid est le champ prévu par FilaMan pour cet usage : c'est le seul que la recherche du serveur parcourt, et le module Bambu s'engage à ne jamais y toucher.\n\nAvec un autre champ, chaque lecture de tag obligerait à télécharger tout l'inventaire au lieu d'une simple recherche : 176 ko au lieu de moins de 1 ko pour 280 bobines." },  // STR_FLM_TAGFIELD_INFO
+    "Unlike Spoolman there is nothing to choose here, and that is a good thing. rfid_uid is FilaMan's own field for exactly this, it is the only one the server side search covers, and the Bambu plugin never touches it - its own documentation says so.\n\nWriting somewhere else would drop every scan from the fast path to a full inventory load: under 1 kB against 176 kB on a library of 280." },  // STR_FLM_TAGFIELD_INFO
 
   { "Bambu-Tag-Felder pflegen",
-    "Maintain the Bambu tag fields",
-    "Mettre à jour les champs Bambu" },  // STR_FLM_BTAGS
+    "Maintain the Bambu tag fields" },  // STR_FLM_BTAGS
   { "Chip-UID in den ersten freien Slot",
-    "chip uid into the first free slot",
-    "UID de puce dans le premier champ libre" },  // STR_FLM_BTAGS_SUB
+    "chip uid into the first free slot" },  // STR_FLM_BTAGS_SUB
   { "Eine Bambu-Spule trägt zwei RFID-Chips, einen je Seite. Das Plugin füllt nur den ersten der beiden Felder, mit dem, was der Drucker gemeldet hat; den zweiten hält es für einen weiteren Leser frei.\n\nAn: die Waage trägt die Chip-UID der aufliegenden Seite in den ersten freien der beiden Slots ein. Ein belegter Slot wird nie überschrieben. Legt man beide Seiten auf, sind danach beide gefüllt.\n\nNutzen: die Spule wird auch dann gefunden, wenn sich ihr Tag nicht entschlüsseln lässt und nur seine Chip-UID hergibt.",
-    "A Bambu spool carries two RFID chips, one per flange. The plugin fills only the first of the two fields, with what the printer reported, and keeps the second free for another reader.\n\nOn: the scale writes the chip uid of the side on the reader into the first free of the two slots. A slot that holds something is never overwritten. Present both sides and both end up filled.\n\nWhat it buys: the spool is still found when its tag will not decrypt and has nothing but its chip uid to offer.",
-    "Une bobine Bambu porte deux puces RFID, une de chaque côté. Le module Bambu ne remplit que le premier des deux champs, avec ce que l'imprimante a signalé, et laisse le second libre pour un autre lecteur.\n\nActivé : la balance inscrit l'identifiant (UID) de la puce posée sur le lecteur dans le premier des deux champs resté vide. Un champ rempli n'est jamais écrasé. Posez un côté puis l'autre : les deux seront remplis.\n\nIntérêt : la bobine est retrouvée même si son tag ne peut pas être déchiffré et ne fournit que l'UID de sa puce." },  // STR_FLM_BTAGS_INFO
+    "A Bambu spool carries two RFID chips, one per flange. The plugin fills only the first of the two fields, with what the printer reported, and keeps the second free for another reader.\n\nOn: the scale writes the chip uid of the side on the reader into the first free of the two slots. A slot that holds something is never overwritten. Present both sides and both end up filled.\n\nWhat it buys: the spool is still found when its tag will not decrypt and has nothing but its chip uid to offer." },  // STR_FLM_BTAGS_INFO
 
   { "external_id mitschreiben",
-    "Write external_id too",
-    "Écrire aussi external_id" },  // STR_FLM_EXTID
+    "Write external_id too" },  // STR_FLM_EXTID
   { "verhindert doppelte Spulen",
-    "stops duplicate spools",
-    "évite les bobines en double" },  // STR_FLM_EXTID_SUB
+    "stops duplicate spools" },  // STR_FLM_EXTID_SUB
   { "Das Bambu-Plugin prüft vor dem Anlegen einer Spule nur external_id. Eine von der Waage verknüpfte Spule trägt die Tray-UUID aber in rfid_uid und ist für diese Prüfung unsichtbar - sie wird ein zweites Mal angelegt.\n\nAn: die Waage trägt bambulab:<Tray-UUID> nach, solange das Feld leer ist. Damit hören die Doppel auf.\n\nDer Preis: das Plugin behandelt die Spule danach als seine und schreibt das Restgewicht aus der AMS-Schätzung fort. Bis zur nächsten Wägung steht dann eine Schätzung dort, wo ein gemessener Wert stand.",
-    "Before creating a spool the Bambu plugin looks at external_id and nothing else. A spool linked by this scale carries the tray uuid in rfid_uid instead and is invisible to that check, so it gets created a second time.\n\nOn: the scale fills in bambulab:<tray uuid> while the field is empty. That ends the duplicates.\n\nThe price: the plugin then treats the spool as its own and maintains the remaining weight from the AMS estimate. Until the next weighing an estimate stands where a measured value stood.",
-    "Avant de créer une bobine, le module Bambu ne vérifie que external_id. Or une bobine liée par la balance porte l'identifiant Tray-UUID dans rfid_uid : ce contrôle ne la voit pas, et elle est créée une seconde fois.\n\nActivé : la balance inscrit bambulab:<Tray-UUID> tant que le champ est vide. Il n'y a plus de doublons.\n\nL'inconvénient : le module considère ensuite la bobine comme la sienne et met à jour son poids restant d'après l'estimation de l'AMS. Jusqu'à la pesée suivante, ce poids est une estimation et non une mesure." },  // STR_FLM_EXTID_INFO
+    "Before creating a spool the Bambu plugin looks at external_id and nothing else. A spool linked by this scale carries the tray uuid in rfid_uid instead and is invisible to that check, so it gets created a second time.\n\nOn: the scale fills in bambulab:<tray uuid> while the field is empty. That ends the duplicates.\n\nThe price: the plugin then treats the spool as its own and maintains the remaining weight from the AMS estimate. Until the next weighing an estimate stands where a measured value stood." },  // STR_FLM_EXTID_INFO
 
   { "Tag gefunden - mehrere Spulen",
-    "Tag found - several spools",
-    "Tag trouvé - plusieurs bobines" },  // STR_TAG_FOUND_DUP
+    "Tag found - several spools" },  // STR_TAG_FOUND_DUP
 
   // ---- device name --------------------------------------------------
   { "mDNS",
-    "mDNS",
     "mDNS" },  // STR_W_R_MDNS
   { "Auch erreichbar über",
-    "Also reachable at",
-    "Également joignable à" },  // STR_W_DEVNAME_ALSO
+    "Also reachable at" },  // STR_W_DEVNAME_ALSO
   { "wird geprüft ...",
-    "checking ...",
-    "vérification ..." },  // STR_W_DEVNAME_DNS_WAIT
+    "checking ..." },  // STR_W_DEVNAME_DNS_WAIT
   { "Der Name wird in deinem Netz aufgelöst und zeigt auf diese Waage.",
-    "This name resolves on your network and points at this scale.",
-    "Ce nom est résolu sur votre réseau et pointe vers cette balance." },  // STR_W_DEVNAME_DNS_OK
+    "This name resolves on your network and points at this scale." },  // STR_W_DEVNAME_DNS_OK
   { "Der Name zeigt auf %s, nicht auf diese Waage.",
-    "This name points at %s, not at this scale.",
-    "Ce nom pointe vers %s, pas vers cette balance." },  // STR_W_DEVNAME_DNS_OTHER
+    "This name points at %s, not at this scale." },  // STR_W_DEVNAME_DNS_OTHER
   { "Dein DNS-Server kennt diesen Namen nicht.",
-    "Your DNS server does not know this name.",
-    "Votre serveur DNS ne connaît pas ce nom." },  // STR_W_DEVNAME_DNS_NONE
+    "Your DNS server does not know this name." },  // STR_W_DEVNAME_DNS_NONE
   { "Im lokalen Netz auf .local antworten (mDNS)",
-    "Answer to .local on the local network (mDNS)",
-    "Répondre en .local sur le réseau local (mDNS)" },  // STR_W_MDNS
+    "Answer to .local on the local network (mDNS)" },  // STR_W_MDNS
   { "Findet die Waage ohne DNS-Server. Aus, wenn in deinem Netz kein .local laufen soll.",
-    "Finds the scale with no DNS server involved. Off if your network should carry no .local traffic.",
-    "Permet de trouver la balance sans serveur DNS. À désactiver si vous ne voulez pas de noms en .local sur votre réseau." },  // STR_W_MDNS_HINT
+    "Finds the scale with no DNS server involved. Off if your network should carry no .local traffic." },  // STR_W_MDNS_HINT
 
   // Spool status (FilaMan). Id 6 is covered by STR_ARCHIVED above.
-  { "Status wählen", "Select status", "Choisir le statut" },  // STR_STATUS_TITLE
-  { "Neu",           "New",           "Neuve" },  // STR_STATUS_NEW
-  { "Geöffnet",      "Opened",        "Ouverte" },  // STR_STATUS_OPENED
-  { "Trocknet",      "Drying",        "Séchage" },  // STR_STATUS_DRYING
-  { "Aktiv",         "Active",        "Active" },  // STR_STATUS_ACTIVE
-  { "Leer",          "Empty",         "Vide" },  // STR_STATUS_EMPTY
-  { "Unbekannt",     "Unknown",       "Inconnu" },  // STR_STATUS_UNKNOWN
+  { "Status wählen", "Select status" },  // STR_STATUS_TITLE
+  { "Neu",           "New" },  // STR_STATUS_NEW
+  { "Geöffnet",      "Opened" },  // STR_STATUS_OPENED
+  { "Trocknet",      "Drying" },  // STR_STATUS_DRYING
+  { "Aktiv",         "Active" },  // STR_STATUS_ACTIVE
+  { "Leer",          "Empty" },  // STR_STATUS_EMPTY
+  { "Unbekannt",     "Unknown" },  // STR_STATUS_UNKNOWN
 
   // Writing a tag
-  { "Beschreiben + verknüpfen", "Write + link", "Écrire + lier" },  // STR_REMOTE_LINK_WRITE
+  { "Beschreiben + verknüpfen", "Write + link" },  // STR_REMOTE_LINK_WRITE
   { "Tag im Format %s beschreiben und mit dieser Spule verknüpfen?",
-    "Write the tag as %s and link it to this spool?",
-    "Écrire le tag en %s et le lier à la bobine ?" },  // STR_REMOTE_LINK_Q_WRITE
-  { "Tag beschreiben?", "Write tag?", "Écrire le tag ?" },  // STR_TW_ASK_TITLE
+    "Write the tag as %s and link it to this spool?" },  // STR_REMOTE_LINK_Q_WRITE
+  { "Tag beschreiben?", "Write tag?" },  // STR_TW_ASK_TITLE
   { "Der Tag wird im Format %s beschrieben. Was jetzt darauf steht, geht verloren.",
-    "The tag is written as %s. Whatever is on it now is lost.",
-    "Le tag sera écrit au format %s. Son contenu actuel sera perdu." },  // STR_TW_ASK_HINT
-  { "Beschreiben",               "Write",                      "Écrire" },  // STR_TW_BTN_WRITE
-  { "Nicht jetzt",               "Not now",                    "Pas maintenant" },  // STR_TW_BTN_SKIP
-  { "Tag beschrieben",           "Tag written",                "Tag écrit" },  // STR_TW_OK
-  { "Kein Tag auf dem Leser",    "No tag on the reader",       "Aucun tag sur le lecteur" },  // STR_TW_ERR_NO_TAG
-  { "Dieser Tag ist nur lesbar", "This tag can only be read",
-    "Ce tag est en lecture seule" },  // STR_TW_ERR_NOT_NTAG
-  { "Spule nicht abrufbar", "Spool could not be fetched",
-    "Impossible de lire la bobine sur le serveur" },  // STR_TW_ERR_BACKEND
+    "The tag is written as %s. Whatever is on it now is lost." },  // STR_TW_ASK_HINT
+  { "Beschreiben",               "Write" },  // STR_TW_BTN_WRITE
+  { "Nicht jetzt",               "Not now" },  // STR_TW_BTN_SKIP
+  { "Tag beschrieben",           "Tag written" },  // STR_TW_OK
+  { "Kein Tag auf dem Leser",    "No tag on the reader" },  // STR_TW_ERR_NO_TAG
+  { "Dieser Tag ist nur lesbar", "This tag can only be read" },  // STR_TW_ERR_NOT_NTAG
+  { "Spule nicht abrufbar", "Spool could not be fetched" },  // STR_TW_ERR_BACKEND
   { "Der Tag ist zu klein für dieses Format. OpenSpool braucht einen NTAG215 mit 496 Byte, ein NTAG213 hat nur 144. Die Spule ist trotzdem mit dem Tag verknüpft - sie wird also erkannt, der Tag trägt nur keine Daten.",
-    "This tag is too small for the format. OpenSpool wants an NTAG215 with 496 bytes, an NTAG213 holds only 144. The spool is linked to the tag all the same, so it is still recognised - the tag just carries no data.",
-    "Ce tag est trop petit pour ce format. OpenSpool demande un NTAG215 de 496 octets, alors qu'un NTAG213 n'en a que 144. La bobine est tout de même liée au tag et sera donc reconnue, mais le tag ne contient aucune donnée." },  // STR_TW_ERR_SPACE
-  { "Fehlgeschlagen - Tag still halten", "Failed - keep the tag still",
-    "Échec - gardez le tag immobile" },  // STR_TW_ERR_WRITE
-  { "Tag beim Trigger beschreiben", "Write tag on trigger",
-    "Écrire le tag au déclenchement" },  // STR_FLM_REMOTE_WRITE
-  { "Nur wenn nicht gefragt wird", "Only when not asking",
-    "Seulement si rien n'est demandé" },  // STR_FLM_REMOTE_WRITE_SUB
+    "This tag is too small for the format. OpenSpool wants an NTAG215 with 496 bytes, an NTAG213 holds only 144. The spool is linked to the tag all the same, so it is still recognised - the tag just carries no data." },  // STR_TW_ERR_SPACE
+  { "Fehlgeschlagen - Tag still halten", "Failed - keep the tag still" },  // STR_TW_ERR_WRITE
+  { "Tag beim Trigger beschreiben", "Write tag on trigger" },  // STR_FLM_REMOTE_WRITE
+  { "Nur wenn nicht gefragt wird", "Only when not asking" },  // STR_FLM_REMOTE_WRITE_SUB
   { "Wenn der Filament-Manager einen Schreibvorgang auslöst, fragt die Waage nach - dort kannst du zwischen Beschreiben und nur Verknüpfen wählen. Ohne Nachfrage (Verknüpfen ohne Rückfrage) gibt es diese Wahl nicht. Dieser Schalter entscheidet dann, ob ein beschreibbarer NTAG die Spulendaten bekommt oder nur verknüpft wird. Bambu-Tags sind nur lesbar und werden immer nur verknüpft.",
-    "When the filament manager triggers a write, the scale writes the tag and links it in one step. With the prompt turned off (link without asking) that happens without any question at all. Off, the trigger only links, exactly as it did before. Bambu tags are read-only and are always only linked.",
-    "Quand FilaMan demande l'écriture d'un tag, la balance écrit le tag et le lie à la bobine en une seule étape. Si l'option Lier sans demander est activée, tout se fait sans aucune question. Si ce réglage est désactivé, la demande ne fait que lier le tag, sans rien y écrire. Les tags Bambu sont en lecture seule et sont toujours seulement liés." },  // STR_FLM_REMOTE_WRITE_INFO
+    "When the filament manager triggers a write, the scale writes the tag and links it in one step. With the prompt turned off (link without asking) that happens without any question at all. Off, the trigger only links, exactly as it did before. Bambu tags are read-only and are always only linked." },  // STR_FLM_REMOTE_WRITE_INFO
   { "%s passt nicht: %u Byte nötig, %u vorhanden. Dafür braucht es einen NTAG215.",
-    "%s does not fit: %u bytes needed, %u available. That wants an NTAG215.",
-    "%s ne convient pas : %u octets nécessaires, %u disponibles. Il faut un NTAG215." },  // STR_W_TAG_TOOSMALL
+    "%s does not fit: %u bytes needed, %u available. That wants an NTAG215." },  // STR_W_TAG_TOOSMALL
 
   // Results of a write or an erase
-  { "Tag nicht beschrieben", "Tag not written", "Tag non écrit" },  // STR_TW_FAILED
+  { "Tag nicht beschrieben", "Tag not written" },  // STR_TW_FAILED
   { "Die Spulendaten stehen jetzt im Format OpenSpool auf dem Tag.",
-    "The spool data is now on the tag, as OpenSpool.",
-    "Les données de la bobine sont maintenant sur le tag, au format OpenSpool." },  // STR_TW_OK_INFO
-  { "Tag auch löschen?", "Erase the tag too?", "Effacer aussi le tag ?" },  // STR_TW_ERASE_ASK_TITLE
+    "The spool data is now on the tag, as OpenSpool." },  // STR_TW_OK_INFO
+  { "Tag auch löschen?", "Erase the tag too?" },  // STR_TW_ERASE_ASK_TITLE
   { "Die Verknüpfung ist gelöst. Der Tag trägt die Spulendaten aber weiter.",
-    "The link is gone. The tag still carries the spool data though.",
-    "La liaison est supprimée, mais le tag contient encore les données de la bobine." },  // STR_TW_ERASE_ASK_HINT
-  { "Löschen",      "Erase",      "Effacer" },  // STR_TW_BTN_ERASE
-  { "Behalten",     "Keep",       "Conserver" },  // STR_TW_BTN_KEEP
-  { "Tag gelöscht", "Tag erased", "Tag effacé" },  // STR_TW_ERASED
+    "The link is gone. The tag still carries the spool data though." },  // STR_TW_ERASE_ASK_HINT
+  { "Löschen",      "Erase" },  // STR_TW_BTN_ERASE
+  { "Behalten",     "Keep" },  // STR_TW_BTN_KEEP
+  { "Tag gelöscht", "Tag erased" },  // STR_TW_ERASED
   { "Der Tag ist leer und kann neu beschrieben werden.",
-    "The tag is empty and ready to be written again.",
-    "Le tag est vide et prêt à être réécrit." },  // STR_TW_ERASED_INFO
-  { "Tag nicht gelöscht", "Tag not erased", "Tag non effacé" },  // STR_TW_ERASE_FAILED
-  { "OK",                 "OK",             "OK" },  // STR_BTN_OK
+    "The tag is empty and ready to be written again." },  // STR_TW_ERASED_INFO
+  { "Tag nicht gelöscht", "Tag not erased" },  // STR_TW_ERASE_FAILED
+  { "OK",                 "OK" },  // STR_BTN_OK
 
   // Web access. The first line is an LVGL label and stays one row wide; the
   // other two are the web footer and carry HTML.
   { "Weboberfläche dafür freigeschaltet",
-    "Web interface switched on for this",
-    "Interface web activée pour cette action" },  // STR_WEB_GATE_OPENED
+    "Web interface switched on for this" },  // STR_WEB_GATE_OPENED
   { "sind am Gerät ausgeschaltet und werden nicht ausgeliefert. Einschalten unter",
-    "are switched off on the device and are not being served. Switch them on under",
-    "sont désactivés sur l'appareil et ne sont pas servis. Activez-les dans" },  // STR_W_FOOT_GATE_OFF
+    "are switched off on the device and are not being served. Switch them on under" },  // STR_W_FOOT_GATE_OFF
   { "Welche Bereiche ausgeliefert werden, entscheidet das Gerät unter",
-    "Which sections are served is decided on the device under",
-    "Les sections proposées se choisissent sur l'appareil, dans" },  // STR_W_FOOT_GATE_ALL
+    "Which sections are served is decided on the device under" },  // STR_W_FOOT_GATE_ALL
 
   // Weight popup, in place of the archive button when the spool is archived.
   // The %.0f is the net weight on the pad: the button names the number it is
   // about to write, so nothing is decided out of sight.
   { LV_SYMBOL_REFRESH " Reaktivieren\nRest wird %.0f g",
-    LV_SYMBOL_REFRESH " Reactivate\nremaining set to %.0f g",
-    LV_SYMBOL_REFRESH " Réactiver\nrestant mis à %.0f g" },  // STR_BTN_REACTIVATE
+    LV_SYMBOL_REFRESH " Reactivate\nremaining set to %.0f g" },  // STR_BTN_REACTIVATE
 
   // Backend options, mirrored in the browser
   { "Wird geladen ...",
-    "Loading ...",
-    "Chargement ..." },  // STR_W_LOADING
+    "Loading ..." },  // STR_W_LOADING
   { "am Gerät",
-    "on the device",
-    "sur l'appareil" },  // STR_W_ON_DEVICE
+    "on the device" },  // STR_W_ON_DEVICE
   { "Dieses Backend hat keine weiteren Optionen.",
-    "This backend has no further options.",
-    "Ce backend n'a pas d'autre option." },  // STR_W_NO_OPTIONS
+    "This backend has no further options." },  // STR_W_NO_OPTIONS
   { "Filamentverwaltung",
-    "Filament manager",
-    "Gestion du filament" },  // STR_W_C_BACKEND
+    "Filament manager" },  // STR_W_C_BACKEND
   { "Adresse, Zugangsdaten und Optionen gehören jeweils zu einer Verwaltung und bleiben beim Wechsel erhalten.",
-    "Address, credentials and options belong to one manager each and survive a switch.",
-    "L'adresse, les identifiants et les options sont propres à chaque gestionnaire, et restent enregistrés quand vous passez de l'un à l'autre." },  // STR_W_BACKEND_NOTE
+    "Address, credentials and options belong to one manager each and survive a switch." },  // STR_W_BACKEND_NOTE
   // %s is the name of the backend being switched to.
   { "Auf %s umschalten? Die Waage spricht danach mit einem anderen Bestand.",
-    "Switch to %s? The scale will talk to a different inventory afterwards.",
-    "Basculer vers %s ? La balance dialoguera ensuite avec un autre inventaire." },  // STR_W_BACKEND_ASK
+    "Switch to %s? The scale will talk to a different inventory afterwards." },  // STR_W_BACKEND_ASK
   { "Panel",
-    "Panel",
-    "Écran" },  // STR_W_C_PANEL
+    "Panel" },  // STR_W_C_PANEL
   { "Beim Auflegen aufwachen",
-    "Wake when a spool is put down",
-    "Réveiller l'écran à la pose d'une bobine" },  // STR_W_WAKE
+    "Wake when a spool is put down" },  // STR_W_WAKE
   // Only the half a reader can act on. Why it is on by default is already in
   // the label; what belongs here is when to turn it off.
   { "Ausschalten, wenn die Waage neben etwas steht, das sie anstößt.",
-    "Turn it off for a scale that shares a bench with something that knocks it.",
-    "À désactiver si la balance est posée près de quelque chose qui la bouscule et risque de rallumer l'écran." },  // STR_W_WAKE_HINT
+    "Turn it off for a scale that shares a bench with something that knocks it." },  // STR_W_WAKE_HINT
 
   // Resetting the calibration, and the two refusals that keep a bad one from
   // being stored in the first place.
   { "Kalibrierung und Tara zurücksetzen?",
-    "Reset calibration and tare?",
-    "Réinitialiser l'étalonnage et la tare ?" },  // STR_CAL_RESET_CONFIRM
+    "Reset calibration and tare?" },  // STR_CAL_RESET_CONFIRM
   { LV_SYMBOL_OK "  Kalibrierung zurückgesetzt",
-    LV_SYMBOL_OK "  Calibration reset",
-    LV_SYMBOL_OK "  Étalonnage réinitialisé" },  // STR_CAL_RESET_DONE
-  { "Referenz: 10 - 20000 g", "Reference: 10 - 20000 g", "Référence : 10 - 20000 g" },  // STR_CAL_RANGE_ERR
+    LV_SYMBOL_OK "  Calibration reset" },  // STR_CAL_RESET_DONE
+  { "Referenz: 10 - 20000 g", "Reference: 10 - 20000 g" },  // STR_CAL_RANGE_ERR
   { LV_SYMBOL_WARNING "  Unplausibel: %d Zähler für %.0f g",
-    LV_SYMBOL_WARNING "  Implausible: %d counts for %.0f g",
-    LV_SYMBOL_WARNING "  Incohérent : %d pts pour %.0f g" },  // STR_CAL_IMPLAUSIBLE
+    LV_SYMBOL_WARNING "  Implausible: %d counts for %.0f g" },  // STR_CAL_IMPLAUSIBLE
   { LV_SYMBOL_WARNING "  Waage unruhig (Streuung %d von %d)",
-    LV_SYMBOL_WARNING "  Scale unsteady (spread %d of %d)",
-    LV_SYMBOL_WARNING "  Balance instable (écart %d sur %d)" },  // STR_CAL_UNSTABLE
-  { "I2C-Bus",          "I2C bus",    "Bus I2C" },  // STR_W_R_I2C
-  { "Bus neu abfragen", "Rescan bus", "Réinterroger le bus" },  // STR_W_RESCAN
+    LV_SYMBOL_WARNING "  Scale unsteady (spread %d of %d)" },  // STR_CAL_UNSTABLE
+  { "I2C-Bus",          "I2C bus" },  // STR_W_R_I2C
+  { "Bus neu abfragen", "Rescan bus" },  // STR_W_RESCAN
 
   // ---- Writing a tag after a link ----
   { "Tag nach Verlinken beschreiben",
-    "Write tag after linking",
-    "Écrire le tag après la liaison" },  // STR_TW_OPT_ASK
+    "Write tag after linking" },  // STR_TW_OPT_ASK
   { "Was nach dem Verlinken einer Spule mit dem Tag geschieht. Beschrieben "
     "wird er vollständig, sein bisheriger Inhalt ist verloren.\n\n"
     "Aus: nur die UID wird mit der Spule verknüpft, der Tag bleibt unberührt. "
@@ -1986,9 +1474,8 @@ const char* const STRINGS[][3] = {
     "Write every time: no question, only the result is reported.\n\n"
     "Only an NTAG with room for the record is written. An NTAG213 with 144 "
     "bytes is too small for OpenSpool and FilaMan, NTAG215 and NTAG216 are "
-    "not. Bambu tags cannot be written at all.",
-    "Ce qui arrive au tag une fois la bobine liée. L'écriture remplace tout son contenu : ce qui s'y trouve actuellement est perdu.\n\nDésactivé : seul l'UID du tag est associé à la bobine, le tag lui-même reste intact. L'écriture reste possible depuis la page Tags de l'interface web, qui montre à l'avance ce qui sera écrit.\n\nDemander : la balance demande à chaque fois.\n\nÉcrire à chaque fois : aucune question, seul le résultat est affiché.\n\nSeul un NTAG assez grand est écrit. Un NTAG213 de 144 octets est trop petit pour OpenSpool et FilaMan ; un NTAG215 ou un NTAG216 suffit. Les tags Bambu ne peuvent pas être écrits." },  // STR_TW_OPT_ASK_INFO
-  { "Format", "Format", "Format" },  // STR_TW_OPT_FMT
+    "not. Bambu tags cannot be written at all." },  // STR_TW_OPT_ASK_INFO
+  { "Format", "Format" },  // STR_TW_OPT_FMT
   { "Das Format entscheidet, wer den Tag lesen kann.\n\n"
     "OpenSpool ist ein NDEF-Datensatz mit Material, Farbe, Marke, "
     "Temperaturen und der Spulen-ID, den FilaMan und OpenSpool-Leser "
@@ -2006,28 +1493,24 @@ const char* const STRINGS[][3] = {
     "installation expects.\n\n"
     "Anycubic ACE writes no record at all but raw pages holding SKU, brand, "
     "material, colour, nozzle and bed temperature, diameter, length and "
-    "weight. The ACE reads those itself.",
-    "Le format décide qui pourra lire le tag.\n\nOpenSpool est un enregistrement NDEF contenant le matériau, la couleur, la marque, les températures et l'ID de la bobine ; FilaMan et les lecteurs OpenSpool savent le lire.\n\nFilaMan est le même enregistrement, sous le nom de protocole qu'attend une installation FilaMan.\n\nAnycubic ACE n'écrit aucun enregistrement, mais des pages brutes contenant la référence article, la marque, le matériau, la couleur, les températures de buse et de plateau, le diamètre, la longueur et le poids. L'ACE les lit directement." },  // STR_TW_OPT_FMT_INFO
-  { "OpenSpool",              "OpenSpool",              "OpenSpool" },  // STR_TW_FMT_OPENSPOOL
-  { "FilaMan",                "FilaMan",                "FilaMan" },  // STR_TW_FMT_FILAMAN
-  { "Anycubic ACE",           "Anycubic ACE",           "Anycubic ACE" },  // STR_TW_FMT_ACE
-  { "Automatik an der Waage", "Automatic on the scale", "Automatique sur la balance" },  // STR_W_C_TAGOPTS
-  { "Nach dem Verlinken",     "After linking",          "Après la liaison" },  // STR_W_TAGOPT_ASK
-  { "Format",                 "Format",                 "Format" },  // STR_W_TAGOPT_FMT
+    "weight. The ACE reads those itself." },  // STR_TW_OPT_FMT_INFO
+  { "OpenSpool",              "OpenSpool" },  // STR_TW_FMT_OPENSPOOL
+  { "FilaMan",                "FilaMan" },  // STR_TW_FMT_FILAMAN
+  { "Anycubic ACE",           "Anycubic ACE" },  // STR_TW_FMT_ACE
+  { "Automatik an der Waage", "Automatic on the scale" },  // STR_W_C_TAGOPTS
+  { "Nach dem Verlinken",     "After linking" },  // STR_W_TAGOPT_ASK
+  { "Format",                 "Format" },  // STR_W_TAGOPT_FMT
   { "Gilt für das, was die Waage nach einem Verlinken selbst tut. "
     "Das Schreiben auf dieser Seite hat seine eigene Formatauswahl.",
     "Applies to what the scale does on its own after a link. Writing from this "
-    "page has its own format selector.",
-    "Ces réglages concernent ce que la balance fait d'elle-même après avoir lié un tag à une bobine. L'écriture lancée depuis cette page a son propre choix de format, plus haut." },  // STR_W_TAGOPT_NOTE
-  { "Speichern",    "Download",   "Enregistrer" },  // STR_W_LOG_DOWNLOAD
-  { "Kal. löschen", "Reset cal.", "RAZ étal." },  // STR_BTN_CAL_RESET_SHORT
+    "page has its own format selector." },  // STR_W_TAGOPT_NOTE
+  { "Speichern",    "Download" },  // STR_W_LOG_DOWNLOAD
+  { "Kal. löschen", "Reset cal." },  // STR_BTN_CAL_RESET_SHORT
   { "Kein Material passte - Filter aufgehoben",
-    "No material matched - filter dropped",
-    "Aucun matériau ne correspondait - filtre levé" },  // STR_LIST_MAT_IGNORED
-  { "Bei Abweichung fragen", "Ask on a mismatch", "Demander en cas d'écart" },  // STR_TW_OPT_MISM
+    "No material matched - filter dropped" },  // STR_LIST_MAT_IGNORED
+  { "Bei Abweichung fragen", "Ask on a mismatch" },  // STR_TW_OPT_MISM
   { "Wenn der Tag nicht zur Spule passt",
-    "When the tag disagrees with the spool",
-    "Si le tag ne correspond pas à la bobine" },  // STR_TW_OPT_MISM_SUB
+    "When the tag disagrees with the spool" },  // STR_TW_OPT_MISM_SUB
   { "Trägt der Tag ein anderes Material, eine andere Marke oder eine deutlich "
     "andere Farbe als die verknüpfte Spule, bietet die Waage an, ihn neu zu "
     "beschreiben. Verglichen wird nur der Inhalt, nicht das Format. Aus "
@@ -2035,46 +1518,40 @@ const char* const STRINGS[][3] = {
     "If the tag carries a different material, brand or a clearly different "
     "colour than the spool it is bound to, the scale offers to write it again. "
     "Only the contents are compared, not the format. Off leaves the tag "
-    "untouched.",
-    "Si le tag indique un autre matériau, une autre marque ou une couleur nettement différente de celle de la bobine liée, la balance propose de le réécrire. Seul le contenu est comparé, pas le format. Désactivé : le tag reste intact." },  // STR_TW_OPT_MISM_INFO
-  { "Tag weicht ab",   "Tag disagrees", "Le tag ne correspond pas" },  // STR_TW_MISM_TITLE
-  { "%s",              "%s",            "%s" },  // STR_TW_MISM_HINT
-  { "Neu beschreiben", "Write again",   "Réécrire" },  // STR_TW_BTN_REWRITE
-  { "Tag",             "Tag",           "Tag" },  // STR_TW_MISM_TAG
-  { "Server",          "Server",        "Serveur" },  // STR_TW_MISM_SERVER
+    "untouched." },  // STR_TW_OPT_MISM_INFO
+  { "Tag weicht ab",   "Tag disagrees" },  // STR_TW_MISM_TITLE
+  { "%s",              "%s" },  // STR_TW_MISM_HINT
+  { "Neu beschreiben", "Write again" },  // STR_TW_BTN_REWRITE
+  { "Tag",             "Tag" },  // STR_TW_MISM_TAG
+  { "Server",          "Server" },  // STR_TW_MISM_SERVER
   { "An der Waage fragen, wenn der Tag nicht zur Spule passt",
-    "Ask at the scale when the tag disagrees with the spool",
-    "Demander sur la balance quand le tag ne correspond pas à la bobine" },  // STR_W_TAGOPT_MISM
-  { "Spule %d wird geschrieben...", "Writing spool %d...", "Écriture de la bobine %d..." },  // STR_W_TW_WRITING
-  { "Tag wird geleert...",          "Erasing the tag...",  "Effacement du tag..." },  // STR_W_TW_ERASING
+    "Ask at the scale when the tag disagrees with the spool" },  // STR_W_TAGOPT_MISM
+  { "Spule %d wird geschrieben...", "Writing spool %d..." },  // STR_W_TW_WRITING
+  { "Tag wird geleert...",          "Erasing the tag..." },  // STR_W_TW_ERASING
   { "Spule %d (%s) als %s geschrieben",
-    "Wrote spool %d (%s) as %s",
-    "Tag écrit pour la bobine %d (%s) au format %s" },  // STR_W_TW_WROTE
-  { ", verknüpft",      ", linked to the spool", ", lié à la bobine" },  // STR_W_TW_LINKED
-  { ", verknüpft (%s)", ", linked (%s)",         ", liaison établie (%s)" },  // STR_W_TW_LINKED_NOTE
+    "Wrote spool %d (%s) as %s" },  // STR_W_TW_WROTE
+  { ", verknüpft",      ", linked to the spool" },  // STR_W_TW_LINKED
+  { ", verknüpft (%s)", ", linked (%s)" },  // STR_W_TW_LINKED_NOTE
   { ", aber das Verknüpfen schlug fehl (HTTP %d)",
-    ", but linking failed (HTTP %d)",
-    ", mais la liaison a échoué (HTTP %d)" },  // STR_W_TW_LINK_FAIL
-  { "Tag geleert", "Tag erased", "Tag effacé" },  // STR_W_TW_ERASED
+    ", but linking failed (HTTP %d)" },  // STR_W_TW_LINK_FAIL
+  { "Tag geleert", "Tag erased" },  // STR_W_TW_ERASED
   { "Löschen fehlgeschlagen - Tag ruhig halten",
-    "Erase failed - keep the tag still",
-    "Échec de l'effacement - gardez le tag immobile" },  // STR_W_TW_ERASE_FAIL
-  { "MIFARE Classic, nur lesbar", "MIFARE Classic, read-only",
-    "MIFARE Classic, lecture seule" },  // STR_W_TAG_KIND_MIFARE
-  { "NTAG, beschreibbar",         "NTAG, writable",            "NTAG, inscriptible" },  // STR_W_TAG_KIND_NTAG
-  { ", %u Byte",                  ", %u bytes",                ", %u octets" },  // STR_W_TAG_KIND_BYTES
-  { "Gebunden über: %s",          "Bound through: %s",         "Liée via : %s" },  // STR_UNLINK_SOURCES
-  { "Aus",                        "Off",                       "Désactivé" },  // STR_TW_MODE_OFF
-  { "Fragen",                     "Ask",                       "Demander" },  // STR_TW_MODE_ASK
-  { "Immer schreiben",            "Write every time",          "Écrire à chaque fois" },  // STR_TW_MODE_ALWAYS
+    "Erase failed - keep the tag still" },  // STR_W_TW_ERASE_FAIL
+  { "MIFARE Classic, nur lesbar", "MIFARE Classic, read-only" },  // STR_W_TAG_KIND_MIFARE
+  { "NTAG, beschreibbar",         "NTAG, writable" },  // STR_W_TAG_KIND_NTAG
+  { ", %u Byte",                  ", %u bytes" },  // STR_W_TAG_KIND_BYTES
+  { "Gebunden über: %s",          "Bound through: %s" },  // STR_UNLINK_SOURCES
+  { "Aus",                        "Off" },  // STR_TW_MODE_OFF
+  { "Fragen",                     "Ask" },  // STR_TW_MODE_ASK
+  { "Immer schreiben",            "Write every time" },  // STR_TW_MODE_ALWAYS
 
   // ---- Hardware self diagnosis -----------------------------------------
-  { "  -  antippen", "  -  tap for help", "  -  touchez ici" },  // STR_DIAG_TAP
-  { "Später",        "Later",             "Plus tard" },  // STR_DIAG_BTN_LATER
-  { "Erneut prüfen", "Check again",       "Vérifier à nouveau" },  // STR_DIAG_BTN_RECHECK
+  { "  -  antippen", "  -  tap for help" },  // STR_DIAG_TAP
+  { "Später",        "Later" },  // STR_DIAG_BTN_LATER
+  { "Erneut prüfen", "Check again" },  // STR_DIAG_BTN_RECHECK
 
-  { "Kein Modul am I2C-Bus", "Nothing on the I2C bus", "Rien sur le bus I2C" },  // STR_DIAG_BUS_EMPTY_BANNER
-  { "Kein Modul am I2C-Bus", "Nothing on the I2C bus", "Rien sur le bus I2C" },  // STR_DIAG_BUS_EMPTY_TITLE
+  { "Kein Modul am I2C-Bus", "Nothing on the I2C bus" },  // STR_DIAG_BUS_EMPTY_BANNER
+  { "Kein Modul am I2C-Bus", "Nothing on the I2C bus" },  // STR_DIAG_BUS_EMPTY_TITLE
   { "Weder der NFC-Reader noch der Waagen-ADC antworten.\n\n"
     "Das 7-polige Kabel muss bündig links in der 8-poligen I/O-Buchse sitzen. "
     "Ein Pin daneben und beide Module sind stromlos.\n\n"
@@ -2084,13 +1561,10 @@ const char* const STRINGS[][3] = {
     "The 7 pin cable has to sit flush to the left in the 8 pin I/O socket. "
     "One pin off and both modules are unpowered.\n\n"
     "Check pin 1 (5V, red), pin 2 (GND, black), pin 3 (SDA, yellow) and "
-    "pin 4 (SCL, green).",
-    "Ni le lecteur NFC ni le convertisseur de la balance (NAU7802) ne répondent.\n\nDans la prise I/O à 8 broches, le câble à 7 broches doit être aligné sur le côté gauche. Décalé d'une seule broche, il n'alimente plus aucun des deux modules.\n\nVérifiez la broche 1 (5V, rouge), la broche 2 (GND, noir), la broche 3 (SDA, jaune) et la broche 4 (SCL, vert)." },  // STR_DIAG_BUS_EMPTY_TEXT
+    "pin 4 (SCL, green)." },  // STR_DIAG_BUS_EMPTY_TEXT
 
-  { "Waagen-ADC fehlt (NAU7802)", "Scale ADC missing (NAU7802)",
-    "Convertisseur absent (NAU7802)" },  // STR_DIAG_NAU_MISSING_BANNER
-  { "Waagen-ADC fehlt", "Scale ADC missing",
-    "Convertisseur de la balance absent" },  // STR_DIAG_NAU_MISSING_TITLE
+  { "Waagen-ADC fehlt (NAU7802)", "Scale ADC missing (NAU7802)" },  // STR_DIAG_NAU_MISSING_BANNER
+  { "Waagen-ADC fehlt", "Scale ADC missing" },  // STR_DIAG_NAU_MISSING_TITLE
   { "Die NAU7802 antwortet nicht auf 0x2A. Der NFC-Reader schon, SDA und SCL "
     "sind also grundsätzlich in Ordnung.\n\n"
     "Prüfe VIN, GND, SDA und SCL an der NAU7802.\n\n"
@@ -2108,10 +1582,8 @@ const char* const STRINGS[][3] = {
     "With an HX711 instead of the NAU7802: DT to pin 7 (GPIO14), SCK to pin 5 "
     "(GPIO12), VCC to 3.3V. The scale then finds it by itself.\n\n"
     "If this device was deliberately built without a scale, switch it off "
-    "under Settings > Scale and this finding goes away.",
-    "Le NAU7802 ne répond pas à l'adresse 0x2A. Le lecteur NFC, lui, répond : les fils SDA et SCL sont donc bons en principe.\n\nVérifiez les fils VIN, GND, SDA et SCL sur le NAU7802.\n\nSur les câbles STEMMA QT tout faits d'autres fabricants, l'ordre des broches diffère souvent de celui du câble WT32.\n\nAvec un HX711 à la place du NAU7802 : DT sur la broche 7 (GPIO14), SCK sur la broche 5 (GPIO12), VCC sur 3,3V. La balance le trouve alors toute seule.\n\nSi cet appareil est volontairement monté sans balance, désactivez « Balance présente » dans Réglages > Balance : ce message disparaîtra." },  // STR_DIAG_NAU_MISSING_TEXT
-  { "Waagen-ADC fehlt (HX711)", "Scale ADC missing (HX711)",
-    "Convertisseur absent (HX711)" },  // STR_DIAG_HX_MISSING_BANNER
+    "under Settings > Scale and this finding goes away." },  // STR_DIAG_NAU_MISSING_TEXT
+  { "Waagen-ADC fehlt (HX711)", "Scale ADC missing (HX711)" },  // STR_DIAG_HX_MISSING_BANNER
   { "Der HX711 liefert keine Messwerte mehr. Er war schon einmal da, die "
     "Waage sucht ihn also an seinen zwei Pins.\n\n"
     "Prüfe am HX711: VCC an 3,3V (nicht an 5V), GND, DT an Pin 7 (GPIO14) "
@@ -2123,12 +1595,10 @@ const char* const STRINGS[][3] = {
     "Check on the HX711: VCC to 3.3V (not 5V), GND, DT to pin 7 (GPIO14) and "
     "SCK to pin 5 (GPIO12).\n\n"
     "If this device was deliberately built without a scale, switch it off "
-    "under Settings > Scale and this finding goes away.",
-    "Le HX711 ne fournit plus de mesures. Il a déjà été détecté : la balance le cherche donc sur ses deux broches.\n\nVérifiez sur le HX711 : VCC sur 3,3V (pas sur 5V), GND, DT sur la broche 7 (GPIO14) et SCK sur la broche 5 (GPIO12).\n\nSi cet appareil est volontairement monté sans balance, désactivez « Balance présente » dans Réglages > Balance : ce message disparaîtra." },  // STR_DIAG_HX_MISSING_TEXT
+    "under Settings > Scale and this finding goes away." },  // STR_DIAG_HX_MISSING_TEXT
 
-  { "NFC-Reader fehlt (PN532)", "NFC reader missing (PN532)",
-    "Lecteur NFC absent (PN532)" },  // STR_DIAG_PN532_MISSING_BANNER
-  { "NFC-Reader fehlt",         "NFC reader missing",         "Lecteur NFC absent" },  // STR_DIAG_PN532_MISSING_TITLE
+  { "NFC-Reader fehlt (PN532)", "NFC reader missing (PN532)" },  // STR_DIAG_PN532_MISSING_BANNER
+  { "NFC-Reader fehlt",         "NFC reader missing" },  // STR_DIAG_PN532_MISSING_TITLE
   { "Der PN532 antwortet nicht auf 0x24. Der Waagen-ADC schon, SDA und SCL "
     "sind also grundsätzlich in Ordnung.\n\n"
     "Prüfe zuerst die beiden DIP-Schalter auf dem Modul: für I2C muss "
@@ -2143,13 +1613,10 @@ const char* const STRINGS[][3] = {
     "all - which is exactly what is happening here.\n\n"
     "Otherwise the PN532 needs 5V from pin 1 of the I/O cable. Do not daisy "
     "chain it through the NAU7802 STEMMA QT passthrough - that one only "
-    "carries 3.3V.",
-    "Le PN532 ne répond pas à l'adresse 0x24. Le convertisseur de la balance, lui, répond : les fils SDA et SCL sont donc bons en principe.\n\nVérifiez d'abord les deux interrupteurs DIP du module : pour l'I2C, SW1 doit être sur ON et SW2 sur OFF. En position HSU ou SPI, la puce ne répond pas du tout sur le bus I2C - c'est exactement le symptôme observé.\n\nSinon, le PN532 doit recevoir le 5V de la broche 1 du câble I/O. Ne le branchez pas à la suite du NAU7802, par le connecteur STEMMA QT de celui-ci : ce connecteur ne fournit que du 3,3V." },  // STR_DIAG_PN532_MISSING_TEXT
+    "carries 3.3V." },  // STR_DIAG_PN532_MISSING_TEXT
 
-  { "NFC-Reader antwortet nicht", "NFC reader does not answer",
-    "Le lecteur NFC ne répond pas" },  // STR_DIAG_PN532_MUTE_BANNER
-  { "NFC-Reader meldet sich nicht", "NFC reader stays silent",
-    "Le lecteur NFC reste muet" },  // STR_DIAG_PN532_MUTE_TITLE
+  { "NFC-Reader antwortet nicht", "NFC reader does not answer" },  // STR_DIAG_PN532_MUTE_BANNER
+  { "NFC-Reader meldet sich nicht", "NFC reader stays silent" },  // STR_DIAG_PN532_MUTE_TITLE
   { "Der PN532 bestätigt 0x24, beantwortet aber keinen Befehl. Er steht damit "
     "auf I2C - sonst würde er sich gar nicht melden - und SDA und SCL "
     "stimmen ebenfalls.\n\n"
@@ -2169,11 +1636,10 @@ const char* const STRINGS[][3] = {
     "itself on the bus without being able to work.\n\n"
     "There is no reset to pull here: the orange RST wire sits on an output of "
     "the module rather than its reset input. Unplugging and replugging is the "
-    "only hard reset there is.",
-    "Le PN532 se signale à l'adresse 0x24, mais ne répond à aucune commande. Il est donc bien réglé en I2C - sinon il ne se signalerait pas du tout - et les fils SDA et SCL sont bons eux aussi.\n\nVérifiez d'abord les deux interrupteurs DIP : pour l'I2C, SW1 doit être sur ON et SW2 sur OFF. Un interrupteur resté entre deux positions est la cause la plus fréquente.\n\nVérifiez ensuite le 5V sur la broche 1. Avec une tension trop faible, la puce se signale sur le bus sans pouvoir fonctionner.\n\nIci, la balance ne peut pas réinitialiser la puce par un signal : le fil orange RST est relié à une sortie du module, et non à son entrée de réinitialisation. Débrancher puis rebrancher est la seule réinitialisation matérielle possible." },  // STR_DIAG_PN532_MUTE_TEXT
+    "only hard reset there is." },  // STR_DIAG_PN532_MUTE_TEXT
 
-  { "Waage nicht kalibriert", "Scale not calibrated", "Balance non étalonnée" },  // STR_DIAG_UNCAL_BANNER
-  { "Waage nicht kalibriert", "Scale not calibrated", "Balance non étalonnée" },  // STR_DIAG_UNCAL_TITLE
+  { "Waage nicht kalibriert", "Scale not calibrated" },  // STR_DIAG_UNCAL_BANNER
+  { "Waage nicht kalibriert", "Scale not calibrated" },  // STR_DIAG_UNCAL_TITLE
   { "Der angezeigte Wert ist der Rohwert des ADC, nicht Gramm. Deshalb steht "
     "dort eine sechsstellige Zahl, die von selbst um Hunderte springt.\n\n"
     "Das ist kein Defekt und kein Verkabelungsfehler. Die Waage weiß nur noch "
@@ -2183,13 +1649,10 @@ const char* const STRINGS[][3] = {
     "a six digit number that jumps by hundreds on its own.\n\n"
     "This is neither a defect nor a wiring mistake. The scale simply does not "
     "know yet how many counts make a gram.\n\n"
-    "Place a known weight on it and calibrate.",
-    "La valeur affichée est la mesure brute, pas un poids en grammes. C'est pourquoi vous voyez un nombre à six chiffres qui varie tout seul de plusieurs centaines.\n\nCe n'est ni une panne ni une erreur de câblage. La balance ne sait simplement pas encore à combien d'unités brutes correspond un gramme.\n\nPosez un poids connu sur le plateau et étalonnez la balance." },  // STR_DIAG_UNCAL_TEXT
+    "Place a known weight on it and calibrate." },  // STR_DIAG_UNCAL_TEXT
 
-  { "Wägezelle verpolt (A+/A-)", "Load cell reversed (A+/A-)",
-    "Capteur de pesée inversé (A+/A-)" },  // STR_DIAG_INVERTED_BANNER
-  { "Wägezelle verpolt", "Load cell reversed",
-    "Capteur de pesée inversé" },  // STR_DIAG_INVERTED_TITLE
+  { "Wägezelle verpolt (A+/A-)", "Load cell reversed (A+/A-)" },  // STR_DIAG_INVERTED_BANNER
+  { "Wägezelle verpolt", "Load cell reversed" },  // STR_DIAG_INVERTED_TITLE
   { "Die Waage liest bei leerer Plattform stark negativ und hat seit dem Start "
     "nie ein positives Gewicht gesehen. Auflegen macht die Zahl kleiner statt "
     "größer.\n\n"
@@ -2201,11 +1664,10 @@ const char* const STRINGS[][3] = {
     "instead of up.\n\n"
     "Swap the two signal wires on the amplifier (NAU7802 or HX711) at A+ and "
     "A- (white and green).\n\n"
-    "Then tare and calibrate again.",
-    "À vide, la balance affiche une valeur très négative et n'a mesuré aucun poids positif depuis le démarrage. Poser un objet la fait baisser au lieu de l'augmenter.\n\nInversez les deux fils de signal sur l'amplificateur (NAU7802 ou HX711), sur A+ et A- (blanc et vert).\n\nRefaites ensuite la tare et l'étalonnage." },  // STR_DIAG_INVERTED_TEXT
+    "Then tare and calibrate again." },  // STR_DIAG_INVERTED_TEXT
 
-  { "Wägezelle unruhig", "Load cell unstable", "Capteur de pesée instable" },  // STR_DIAG_NOISY_BANNER
-  { "Wägezelle unruhig", "Load cell unstable", "Capteur de pesée instable" },  // STR_DIAG_NOISY_TITLE
+  { "Wägezelle unruhig", "Load cell unstable" },  // STR_DIAG_NOISY_BANNER
+  { "Wägezelle unruhig", "Load cell unstable" },  // STR_DIAG_NOISY_TITLE
   { "Der Messwert schwankt dauerhaft um mehr als %d g, obwohl auf der "
     "Plattform nichts bewegt wird.\n\n"
     "Das ist typisch für eine lose Ader am Verstärker (NAU7802 oder HX711). "
@@ -2217,10 +1679,9 @@ const char* const STRINGS[][3] = {
     "That is typical for a loose wire on the amplifier (NAU7802 or HX711). "
     "Check E+ (red), E- (black) and the signal wires at A+ and A- (white, "
     "green) for cold solder joints.\n\n"
-    "Also check whether a cable is pressing against the weighing platform.",
-    "La mesure varie en permanence de plus de %d g alors que rien ne bouge sur le plateau.\n\nC'est typique d'un fil mal fixé sur l'amplificateur (NAU7802 ou HX711). Vérifiez E+ (rouge), E- (noir) et les fils de signal sur A+ et A- (blanc, vert), à la recherche d'une soudure froide.\n\nVérifiez aussi qu'aucun câble n'appuie contre le plateau de pesée." },  // STR_DIAG_NOISY_TEXT
+    "Also check whether a cable is pressing against the weighing platform." },  // STR_DIAG_NOISY_TEXT
 
-  { "So kalibrierst du", "How to calibrate", "Comment étalonner" },  // STR_CAL_HELP_TITLE
+  { "So kalibrierst du", "How to calibrate" },  // STR_CAL_HELP_TITLE
   { "1. Plattform leer räumen und TARE drücken. Die Anzeige muss auf 0 gehen.\n\n"
     "2. Ein Gewicht auflegen, das du genau kennst. Ideal sind etwa 1000 g - "
     "eine volle Spule, auf einer Küchenwaage nachgewogen, reicht völlig.\n\n"
@@ -2231,15 +1692,13 @@ const char* const STRINGS[][3] = {
     "checked on a kitchen scale is plenty.\n\n"
     "3. Type that weight in grams and press Calculate.\n\n"
     "The more precise the reference weight, the more accurate the scale is "
-    "afterwards.",
-    "1. Videz le plateau et appuyez sur TARE. L'affichage doit passer à 0.\n\n2. Posez un poids que vous connaissez exactement. L'idéal est un poids d'environ 1000 g - une bobine pleine, pesée sur une balance de cuisine, suffit amplement.\n\n3. Saisissez ce poids en grammes et appuyez sur Calculer.\n\nPlus le poids de référence est précis, plus les mesures de la balance seront précises ensuite." },  // STR_CAL_HELP_TEXT
+    "afterwards." },  // STR_CAL_HELP_TEXT
 
-  { "Diagnose",    "Diagnosis",     "Diagnostic" },  // STR_W_R_DIAG
-  { "ohne Befund", "nothing found", "rien à signaler" },  // STR_W_S_DIAG_OK
+  { "Diagnose",    "Diagnosis" },  // STR_W_R_DIAG
+  { "ohne Befund", "nothing found" },  // STR_W_S_DIAG_OK
 
   // ---- PN532 reset line, the optional hardware modification ----
-  { "Hardware-Umbau möglich", "A hardware change is available",
-    "Modification matérielle possible" },  // STR_NFCRST_HINT_TITLE
+  { "Hardware-Umbau möglich", "A hardware change is available" },  // STR_NFCRST_HINT_TITLE
   { "Der NFC-Leser dieser Waage musste schon einmal neu gestartet werden.\n\n"
     "Dagegen gibt es einen optionalen Umbau: der orange RST-Draht gehört auf "
     "RSTPDN. Dann kann die Waage den Leser wirklich zurücksetzen.\n\n"
@@ -2249,33 +1708,29 @@ const char* const STRINGS[][3] = {
     "There is an optional change against it: the orange RST wire belongs on "
     "RSTPDN. The scale can then genuinely reset the reader.\n\n"
     "Guide in the docs under Wiring. Check afterwards under System > Check NFC "
-    "reset. Nothing breaks if you leave it.",
-    "Le lecteur NFC de cette balance a déjà dû être redémarré au moins une fois.\n\nUne modification facultative y remédie : déplacer le fil orange RST sur RSTPDN. La balance pourra alors vraiment réinitialiser le lecteur.\n\nLa marche à suivre se trouve dans la documentation, section Wiring (câblage). Contrôlez ensuite le résultat dans Système > Vérifier la réinit. NFC. Si vous ne faites pas cette modification, rien ne sera endommagé." },  // STR_NFCRST_HINT_TEXT
-  { "Später",              "Later",             "Plus tard" },  // STR_NFCRST_LATER
-  { "Nicht mehr anzeigen", "Do not show again", "Ne plus afficher" },  // STR_NFCRST_NEVER
+    "reset. Nothing breaks if you leave it." },  // STR_NFCRST_HINT_TEXT
+  { "Später",              "Later" },  // STR_NFCRST_LATER
+  { "Nicht mehr anzeigen", "Do not show again" },  // STR_NFCRST_NEVER
 
-  { "NFC-Reset prüfen",       "Check NFC reset",       "Vérifier la réinit. NFC" },  // STR_NFCRST_ROW
-  { "Nach dem Umlöten",       "After the rewiring",    "Après la modification du câblage" },  // STR_NFCRST_ROW_SUB
-  { "Leitung geprüft, aktiv", "Line verified, in use", "Liaison vérifiée, active" },  // STR_NFCRST_ROW_DONE
-  { "Reset-Leitung sitzt", "Reset line is there",
-    "Liaison de réinitialisation présente" },  // STR_NFCRST_OK_TITLE
+  { "NFC-Reset prüfen",       "Check NFC reset" },  // STR_NFCRST_ROW
+  { "Nach dem Umlöten",       "After the rewiring" },  // STR_NFCRST_ROW_SUB
+  { "Leitung geprüft, aktiv", "Line verified, in use" },  // STR_NFCRST_ROW_DONE
+  { "Reset-Leitung sitzt", "Reset line is there" },  // STR_NFCRST_OK_TITLE
   { "Der Leser hat auf die Leitung reagiert. Ab dem nächsten Start benutzt "
     "die Waage den Hardware-Reset.",
     "The reader responded to the line. From the next start the scale uses the "
-    "hardware reset.",
-    "Le lecteur a réagi à la liaison. Dès le prochain démarrage, la balance utilisera la réinitialisation matérielle." },  // STR_NFCRST_OK_TEXT
-  { "Keine Wirkung", "No effect", "Aucun effet" },  // STR_NFCRST_FAIL_TITLE
+    "hardware reset." },  // STR_NFCRST_OK_TEXT
+  { "Keine Wirkung", "No effect" },  // STR_NFCRST_FAIL_TITLE
   { "Der Leser hat nichts gemerkt. Der orange Draht liegt noch auf dem alten "
     "Pad, oder die Lötstelle hat keinen Kontakt.\n\n"
     "Es ändert sich nichts, die Waage arbeitet weiter wie bisher.",
     "The reader did not notice. The orange wire is still on the old pad, or "
     "the joint is not making contact.\n\n"
-    "Nothing changes, the scale carries on as before.",
-    "Le lecteur n'a pas réagi au test de réinitialisation. Soit le fil orange est encore sur l'ancienne pastille, soit la soudure ne fait pas contact.\n\nRien n'est modifié : la balance continue de fonctionner comme avant." },  // STR_NFCRST_FAIL_TEXT
+    "Nothing changes, the scale carries on as before." },  // STR_NFCRST_FAIL_TEXT
 
   // ── Hardware UID into extra.rfid_tag ──
-  { "Chip-UID mitschreiben",  "Also write the chip UID", "Écrire aussi l'UID de la puce" },  // STR_HW_UID_WRITE
-  { "Zusätzlich in rfid_tag", "Into rfid_tag as well",   "Également dans rfid_tag" },  // STR_HW_UID_WRITE_SUB
+  { "Chip-UID mitschreiben",  "Also write the chip UID" },  // STR_HW_UID_WRITE
+  { "Zusätzlich in rfid_tag", "Into rfid_tag as well" },  // STR_HW_UID_WRITE_SUB
   { "An: die Hardware-UID des Chips, der gerade auf dem Leser liegt, kommt "
     "zusätzlich in das Extra-Feld rfid_tag, als kommagetrennte Liste. Die "
     "Bindung selbst bleibt unverändert in dem Feld, das oben gewählt ist.\n\n"
@@ -2301,11 +1756,10 @@ const char* const STRINGS[][3] = {
     "gates.\n\n"
     "The scale writes this into every spool it recognises, not only when a "
     "link is made. Once the UID is in there, no request goes out again. If the "
-    "field is missing, the scale creates it on the first write.",
-    "Activé : l'UID matériel de la puce posée sur le lecteur est aussi ajouté au champ supplémentaire rfid_tag, dans une liste séparée par des virgules. La liaison elle-même reste inchangée, dans le champ choisi plus haut.\n\nSur une Voron, Happy Hare ne lit que rfid_tag, et les lecteurs placés à ses entrées (gates) ne voient que l'UID matériel de la puce, jamais la tray_uuid d'une bobine Bambu. Sans ce champ, l'imprimante ne trouve pas une bobine que la balance reconnaît pourtant très bien.\n\nUne bobine Bambu porte deux puces, donc deux UID. La liste se complète toute seule : posez une fois chaque côté de la bobine sur le lecteur, et elle sera reconnue aux deux entrées.\n\nLa balance renseigne ce champ pour chaque bobine qu'elle reconnaît, pas seulement lors d'une liaison. Si l'UID y figure déjà, elle n'envoie plus aucune requête. Si le champ manque, la balance le crée à la première écriture." },  // STR_HW_UID_WRITE_INFO
+    "field is missing, the scale creates it on the first write." },  // STR_HW_UID_WRITE_INFO
 
   // ── A link that could not use the selected source ──
-  { "Tag-Quelle nicht verfügbar", "Tag source unavailable", "Source de tag indisponible" },  // STR_TF_NOREL_TITLE
+  { "Tag-Quelle nicht verfügbar", "Tag source unavailable" },  // STR_TF_NOREL_TITLE
   { "Dieser Spoolman hat noch keine eigene Tag-Relation - die gibt es erst ab "
     "v0.27. Als Quelle sind aber die nativen Tags gewählt.\n\n"
     "Der Tag wurde deshalb in das Extra-Feld tag geschrieben. Die Spule wird "
@@ -2318,12 +1772,11 @@ const char* const STRINGS[][3] = {
     "The tag went into the extra field tag instead. The spool is found by it, "
     "just not by the fastest route.\n\n"
     "Better for good: update Spoolman to v0.27 or newer. The scale then moves "
-    "the binding into the relation by itself, on the next link.",
-    "Ce serveur Spoolman ne gère pas encore les tags nativement - cette fonction n'arrive qu'en v0.27. La source choisie est pourtant « Spoolman NFC (natif) ».\n\nLe tag a donc été enregistré dans le champ supplémentaire extra.tag, La bobine est bien retrouvée grâce à lui, mais pas par le chemin le plus rapide.\n\nSolution durable : mettre Spoolman à jour en v0.27 ou plus récent. La balance déplacera alors d'elle-même le tag vers la gestion native, lors de la prochaine liaison." },  // STR_TF_NOREL_TEXT
+    "the binding into the relation by itself, on the next link." },  // STR_TF_NOREL_TEXT
 
   // ── The tag on the other flange ──
-  { "Zweites Tag abfragen", "Ask for a second tag", "Demander un second tag" },  // STR_TAG2_ASK
-  { "Nach dem Verknüpfen",  "Right after a link",   "Juste après une liaison" },  // STR_TAG2_ASK_SUB
+  { "Zweites Tag abfragen", "Ask for a second tag" },  // STR_TAG2_ASK
+  { "Nach dem Verknüpfen",  "Right after a link" },  // STR_TAG2_ASK_SUB
   { "An: nach jedem erfolgreichen Verknüpfen fragt die Waage nach einem "
     "zweiten Tag. Spule umdrehen, Tag auflegen, fertig - es geht an dieselbe "
     "Spule wie das erste.\n\n"
@@ -2348,19 +1801,17 @@ const char* const STRINGS[][3] = {
     "to be looked up by hand a second time.\n\n"
     "The row only appears where the selected source can hold more than one "
     "tag. Whether the second tag is written as well is still decided by the "
-    "tag writing setting.",
-    "Activé : après chaque liaison réussie, la balance demande un second tag. Retournez la bobine, posez le tag sur le lecteur, c'est fait - il est lié à la même bobine que le premier.\n\nLa demande d'origine était un second lecteur, un de chaque côté du boîtier. Le matériel ne le permet pas : c'est donc une étape à l'écran qui remplace ce composant.\n\nSur une bobine Bambu, les deux puces portent la même tray_uuid : l'UID de la seconde puce finirait donc par être ajouté de toute façon. La question indique seulement le bon moment pour le faire. Deux NTAG, en revanche, n'ont rien en commun : sans cette question, il faudrait rechercher la bobine à la main une seconde fois.\n\nCette ligne n'apparaît que si la source choisie peut contenir plus d'un tag. L'écriture des données sur le second tag reste décidée par le réglage « Écrire le tag après la liaison »." },  // STR_TAG2_ASK_INFO
-  { "Zweites Tag", "Second tag", "Second tag" },  // STR_TAG2_TITLE
+    "tag writing setting." },  // STR_TAG2_ASK_INFO
+  { "Zweites Tag", "Second tag" },  // STR_TAG2_TITLE
   { "Spule umdrehen und das zweite Tag auflegen",
-    "Turn the spool over and place the second tag",
-    "Retournez la bobine et posez le second tag" },  // STR_TAG2_PROMPT
-  { "Schließt in %d s",      "Closes in %d s",    "Se ferme dans %d s" },  // STR_TAG2_CLOSES_IN
-  { "Fertig",                "Done",              "Terminer" },  // STR_TAG2_BTN_DONE
-  { "Zweites Tag verknüpft", "Second tag linked", "Second tag lié" },  // STR_TAG2_LINKED
+    "Turn the spool over and place the second tag" },  // STR_TAG2_PROMPT
+  { "Schließt in %d s",      "Closes in %d s" },  // STR_TAG2_CLOSES_IN
+  { "Fertig",                "Done" },  // STR_TAG2_BTN_DONE
+  { "Zweites Tag verknüpft", "Second tag linked" },  // STR_TAG2_LINKED
 
   // ── A device built without a load cell ──
-  { "Keine Waage angeschlossen", "No scale connected", "Aucune balance connectée" },  // STR_NO_SCALE
-  { "Waage vorhanden",           "Scale fitted",       "Balance présente" },  // STR_SCALE_FITTED
+  { "Keine Waage angeschlossen", "No scale connected" },  // STR_NO_SCALE
+  { "Waage vorhanden",           "Scale fitted" },  // STR_SCALE_FITTED
   { "An: das Gerät hat eine Wiegezelle und verhält sich wie bisher.\n\n"
     "Aus: der ganze Waagenteil verschwindet. Der NAU7802 wird beim Start gar "
     "nicht erst gesucht, der Hauptbildschirm zeigt statt der Gewichte einen "
@@ -2380,21 +1831,18 @@ const char* const STRINGS[][3] = {
     "Meant for a device built from display and reader alone: hold a tag "
     "against it, see the spool, give it a location and a printer. Without this "
     "switch such a device reports a fault it does not have, for good.\n\n"
-    "Changing it needs a restart.",
-    "Activé : l'appareil a un capteur de pesée et fonctionne exactement comme avant.\n\nDésactivé : toute la partie pesée disparaît. Le NAU7802 n'est même plus recherché au démarrage, l'écran principal affiche un message à la place des poids et plus rien là où se trouvait TARE, le bouton « Envoyer le poids » devient le bouton « Emplacement », et Étalonnage et Poids du sachet disparaissent de ce menu.\n\nPrévu pour un appareil composé seulement d'un écran et d'un lecteur : poser un tag, voir la bobine, lui attribuer un emplacement et une imprimante. Sans ce réglage, un tel appareil signale en permanence une panne qu'il n'a pas.\n\nLe changement nécessite un redémarrage." },  // STR_SCALE_FITTED_INFO
-  { "Ohne Waage | Mehr", "No scale | More", "Sans balance | Plus" },  // STR_TILE_SCALE_SUB_OFF
-  { "Waage vorhanden",   "Scale fitted",    "Balance présente" },  // STR_W_SCALE_FITTED
+    "Changing it needs a restart." },  // STR_SCALE_FITTED_INFO
+  { "Ohne Waage | Mehr", "No scale | More" },  // STR_TILE_SCALE_SUB_OFF
+  { "Waage vorhanden",   "Scale fitted" },  // STR_W_SCALE_FITTED
   { "Aus, wenn das Gerät nur aus Display und Leser besteht. Braucht einen "
     "Neustart.",
-    "Off if the device is display and reader only. Needs a restart.",
-    "À désactiver si l'appareil se limite à un écran et un lecteur. Nécessite un redémarrage." },  // STR_W_SCALE_FITTED_HINT
-  { "abgeschaltet", "switched off", "désactivée" },  // STR_W_S_SCALE_OFF
+    "Off if the device is display and reader only. Needs a restart." },  // STR_W_SCALE_FITTED_HINT
+  { "abgeschaltet", "switched off" },  // STR_W_S_SCALE_OFF
 
-  { "Passwort", "Password", "Mot de passe" },  // STR_WEB_PASS
+  { "Passwort", "Password" },  // STR_WEB_PASS
   { "Gesetzt - der Browser fragt danach",
-    "Set - the browser asks for it",
-    "Défini - le navigateur le demande" },  // STR_WEB_PASS_SET
-  { "Nicht gesetzt", "Not set", "Non défini" },  // STR_WEB_PASS_UNSET
+    "Set - the browser asks for it" },  // STR_WEB_PASS_SET
+  { "Nicht gesetzt", "Not set" },  // STR_WEB_PASS_UNSET
   { "Schützt die Bereiche Einstellungen und Gerät im Browser: Backend, "
     "Einstellungen, Tags, Logs und Firmware. Ohne Passwort darf jedes Gerät "
     "im Netz diese Bereiche nutzen, sobald sie eingeschaltet sind - auch "
@@ -2406,1523 +1854,1028 @@ const char* const STRINGS[][3] = {
     "network can use those sections once they are switched on - firmware "
     "upload included.\n\n"
     "4 to 8 digits. The browser asks for it, the user name does not matter. "
-    "Save empty to remove the password.",
-    "Protège les sections Réglages et Maintenance de l'interface web : backend, réglages, tags, journaux et firmware. Sans mot de passe, tout appareil du réseau peut utiliser ces sections dès qu'elles sont activées - y compris installer un firmware.\n\n4 à 8 chiffres. Le navigateur vous le demandera ; le nom d'utilisateur est ignoré. Validez sans rien saisir pour supprimer le mot de passe." },  // STR_WEB_PASS_INFO
-  { "Web-Passwort", "Web password", "Mot de passe web" },  // STR_WEB_PASS_TITLE
+    "Save empty to remove the password." },  // STR_WEB_PASS_INFO
+  { "Web-Passwort", "Web password" },  // STR_WEB_PASS_TITLE
   { "4 bis 8 Ziffern. Leer speichern entfernt das Passwort.",
-    "4 to 8 digits. Save empty to remove the password.",
-    "4 à 8 chiffres. Validez sans rien saisir pour supprimer le mot de passe." },  // STR_WEB_PASS_HINT
-  { "Passwort",      "Password", "Mot de passe" },  // STR_W_R_PASSWORD
-  { "gesetzt",       "set",      "défini" },  // STR_W_S_SET
-  { "nicht gesetzt", "not set",  "non défini" },  // STR_W_S_NOTSET
+    "4 to 8 digits. Save empty to remove the password." },  // STR_WEB_PASS_HINT
+  { "Passwort",      "Password" },  // STR_W_R_PASSWORD
+  { "gesetzt",       "set" },  // STR_W_S_SET
+  { "nicht gesetzt", "not set" },  // STR_W_S_NOTSET
   { "Ohne Passwort kann jedes Gerät im Netz die eingeschalteten Bereiche nutzen, "
     "Firmware flashen eingeschlossen. Setzen am Gerät unter",
     "Without a password any device on the network can use the sections that "
-    "are on, firmware upload included. Set one on the device under",
-    "Sans mot de passe, tout appareil du réseau peut utiliser les sections activées, y compris installer un firmware. Définissez-en un sur l'écran de la balance, dans" },  // STR_W_PASS_NOTE
+    "are on, firmware upload included. Set one on the device under" },  // STR_W_PASS_NOTE
   { "Passwort nötig: beliebiger Benutzername, das Web-Passwort der Waage.",
-    "Password required: any user name, the scale's web password.",
-    "Mot de passe requis : n'importe quel nom d'utilisateur, et le mot de passe web de la balance." },  // STR_W_AUTH_NEEDED
+    "Password required: any user name, the scale's web password." },  // STR_W_AUTH_NEEDED
   { "Diese Adresse gehört nicht zur Waage. Bitte über die IP-Adresse oder den "
     "Gerätenamen aufrufen.",
     "This address does not belong to the scale. Open it by IP address or by "
-    "its device name.",
-    "Cette adresse n'appartient pas à la balance. Ouvrez-la par son adresse IP ou par son nom d'appareil." },  // STR_W_BAD_HOST
+    "its device name." },  // STR_W_BAD_HOST
   { "Anfrage von einer fremden Seite abgelehnt.",
-    "Request from a foreign page refused.",
-    "Requête venue d'une page étrangère refusée." },  // STR_W_BAD_ORIGIN
-  { "%d Spulen", "%d spools", "%d bobines" },  // STR_SPOOLS_COUNT
+    "Request from a foreign page refused." },  // STR_W_BAD_ORIGIN
+  { "%d Spulen", "%d spools" },  // STR_SPOOLS_COUNT
   { "Beide Tags gehören jetzt zu dieser Spule.",
-    "Both tags now belong to this spool.",
-    "Les deux tags appartiennent maintenant à cette bobine." },  // STR_TAG2_LINKED_INFO
-  { "Zweites Tag nicht verknüpft", "Second tag not linked", "Second tag non lié" },  // STR_TAG2_FAILED
+    "Both tags now belong to this spool." },  // STR_TAG2_LINKED_INFO
+  { "Zweites Tag nicht verknüpft", "Second tag not linked" },  // STR_TAG2_FAILED
   { "Spule #%d verliert das Tag.",
-    "Spool #%d loses the tag.",
-    "La bobine #%d perdra ce tag." },  // STR_TAGMOVE_HINT
-  { "Umhängen",                "Move",           "Déplacer" },  // STR_TAGMOVE_BTN
-  { "Umhängen fehlgeschlagen", "Move failed",    "Échec du déplacement" },  // STR_TAGMOVE_FAILED
-  { "Hängt an:",               "On spool:",      "Lié à :" },  // STR_TAGMOVE_FROM
-  { "Umhängen zu:",            "Move to:",       "Déplacer vers :" },  // STR_TAGMOVE_TO
-  { "%d Min",                  "%d min",         "%d min" },  // STR_MINUTES_FMT
-  { "%d T.",                   "%d d",           "%d j" },  // STR_DAYS_ABBR_FMT
-  { "%.0f g neu",              "%.0f g new",     "%.0f g neuve" },  // STR_NEW_SPOOL_WEIGHT_FMT
-  { "Diff",                    "Diff",           "Écart" },  // STR_LBL_DIFF_CAP
-  { "Datei wählen",            "Choose file",    "Choisir un fichier" },  // STR_W_FW_CHOOSE
-  { "Keine Datei gewählt",     "No file chosen", "Aucun fichier choisi" },  // STR_W_FW_NOFILE
+    "Spool #%d loses the tag." },  // STR_TAGMOVE_HINT
+  { "Umhängen",                "Move" },  // STR_TAGMOVE_BTN
+  { "Umhängen fehlgeschlagen", "Move failed" },  // STR_TAGMOVE_FAILED
+  { "Hängt an:",               "On spool:" },  // STR_TAGMOVE_FROM
+  { "Umhängen zu:",            "Move to:" },  // STR_TAGMOVE_TO
+  { "%d Min",                  "%d min" },  // STR_MINUTES_FMT
+  { "%d T.",                   "%d d" },  // STR_DAYS_ABBR_FMT
+  { "%.0f g neu",              "%.0f g new" },  // STR_NEW_SPOOL_WEIGHT_FMT
+  { "Diff",                    "Diff" },  // STR_LBL_DIFF_CAP
+  { "Datei wählen",            "Choose file" },  // STR_W_FW_CHOOSE
+  { "Keine Datei gewählt",     "No file chosen" },  // STR_W_FW_NOFILE
   { "Wartung (Firmware, Logs, Tags)",
-    "Maintenance (firmware, logs, tags)",
-    "Maintenance (firmware, journaux, tags)" },  // STR_W_R_MAINT_GATE
-  { "AMS-Ansicht", "AMS view", "Vue AMS" },  // STR_AMS_BTN_VIEW
+    "Maintenance (firmware, logs, tags)" },  // STR_W_R_MAINT_GATE
+  { "AMS-Ansicht", "AMS view" },  // STR_AMS_BTN_VIEW
   { "%s -> Fenster für die Zuordnung öffnen?",
-    "%s -> open the assignment window?",
-    "%s -> ouvrir la fenêtre d'affectation ?" },  // STR_AMSV_WINDOW_HEAD
-  { "Fenster öffnen", "Open window", "Ouvrir la fenêtre" },  // STR_AMSV_BTN_WINDOW
+    "%s -> open the assignment window?" },  // STR_AMSV_WINDOW_HEAD
+  { "Fenster öffnen", "Open window" },  // STR_AMSV_BTN_WINDOW
   { "Gespeichert - Test übersprungen, das Gerät ist beschäftigt",
-    "Saved - test skipped, the device is busy",
-    "Enregistré - test ignoré, l'appareil est occupé" },  // STR_W_HOST_SAVED_ONLY
+    "Saved - test skipped, the device is busy" },  // STR_W_HOST_SAVED_ONLY
   { "Bereits mit einem WLAN verbunden.",
-    "Already connected to WiFi.",
-    "Déjà connectée à un réseau WiFi." },  // STR_WIFI_ALREADY_CONNECTED
-  { "WLAN ändern",                  "Change WiFi",              "Changer de WiFi" },  // STR_BTN_WIFI_CHANGE
-  { "Per Handy einrichten",         "Set up by phone",          "Configurer par mobile" },  // STR_BTN_WIFI_PORTAL
-  { "WLAN per Handy einrichten", "Set up WiFi by phone",
-    "Configurer le WiFi par mobile" },  // STR_PORTAL_TITLE
-  { "1. WLAN der Waage beitreten", "1. Join the scale's WiFi",
-    "1. Rejoignez le WiFi affiché" },  // STR_PORTAL_STEP_JOIN
-  { "2. Seite öffnen",              "2. Open the page",         "2. Ouvrez la page" },  // STR_PORTAL_STEP_OPEN
-  { "WLAN: %s",                     "WiFi: %s",                 "WiFi : %s" },  // STR_PORTAL_NET_FMT
-  { "Passwort: %s",                 "Password: %s",             "Mot de passe : %s" },  // STR_PORTAL_PASS_FMT
-  { "Öffnet sich meist von selbst", "Usually opens by itself",
-    "S'ouvre le plus souvent tout seul" },  // STR_PORTAL_OPENS_ITSELF
+    "Already connected to WiFi." },  // STR_WIFI_ALREADY_CONNECTED
+  { "WLAN ändern",                  "Change WiFi" },  // STR_BTN_WIFI_CHANGE
+  { "Per Handy einrichten",         "Set up by phone" },  // STR_BTN_WIFI_PORTAL
+  { "WLAN per Handy einrichten", "Set up WiFi by phone" },  // STR_PORTAL_TITLE
+  { "1. WLAN der Waage beitreten", "1. Join the scale's WiFi" },  // STR_PORTAL_STEP_JOIN
+  { "2. Seite öffnen",              "2. Open the page" },  // STR_PORTAL_STEP_OPEN
+  { "WLAN: %s",                     "WiFi: %s" },  // STR_PORTAL_NET_FMT
+  { "Passwort: %s",                 "Password: %s" },  // STR_PORTAL_PASS_FMT
+  { "Öffnet sich meist von selbst", "Usually opens by itself" },  // STR_PORTAL_OPENS_ITSELF
   { "Meldet das Handy \"kein Internet\", verbunden bleiben.",
-    "If the phone reports \"no internet\", stay connected.",
-    "Si le téléphone signale « pas d'Internet », restez quand même connecté." },  // STR_PORTAL_ANDROID_HINT
-  { "Warte auf Eingabe am Handy...", "Waiting for the phone...",
-    "Attente de la saisie sur le téléphone..." },  // STR_PORTAL_WAITING
+    "If the phone reports \"no internet\", stay connected." },  // STR_PORTAL_ANDROID_HINT
+  { "Warte auf Eingabe am Handy...", "Waiting for the phone..." },  // STR_PORTAL_WAITING
   { "Daten empfangen, verbinde gleich...",
-    "Received, connecting in a moment...",
-    "Données reçues, connexion imminente..." },  // STR_PORTAL_RECEIVED
+    "Received, connecting in a moment..." },  // STR_PORTAL_RECEIVED
   { LV_SYMBOL_WARNING "  Das WLAN der Waage konnte nicht starten.",
-    LV_SYMBOL_WARNING "  The scale's WiFi could not start.",
-    LV_SYMBOL_WARNING "  Le WiFi de la balance n'a pas pu démarrer." },  // STR_PORTAL_START_FAILED
+    LV_SYMBOL_WARNING "  The scale's WiFi could not start." },  // STR_PORTAL_START_FAILED
   { "Wähle das WLAN, mit dem sich die Waage verbinden soll.",
-    "Choose the WiFi network the scale should join.",
-    "Choisissez le réseau WiFi que la balance doit rejoindre." },  // STR_PORTAL_PAGE_INTRO
-  { "Netzwerk",     "Network",       "Réseau" },  // STR_PORTAL_PAGE_NETWORK
-  { "Bitte wählen", "Please choose", "Veuillez choisir" },  // STR_PORTAL_PAGE_CHOOSE
+    "Choose the WiFi network the scale should join." },  // STR_PORTAL_PAGE_INTRO
+  { "Netzwerk",     "Network" },  // STR_PORTAL_PAGE_NETWORK
+  { "Bitte wählen", "Please choose" },  // STR_PORTAL_PAGE_CHOOSE
   { "Oder Namen eingeben (verstecktes Netz)",
-    "Or type its name (hidden network)",
-    "Ou saisissez son nom (réseau masqué)" },  // STR_PORTAL_PAGE_OTHER
-  { "Passwort",  "Password", "Mot de passe" },  // STR_PORTAL_PAGE_PASS
-  { "Verbinden", "Connect",  "Se connecter" },  // STR_PORTAL_PAGE_SUBMIT
+    "Or type its name (hidden network)" },  // STR_PORTAL_PAGE_OTHER
+  { "Passwort",  "Password" },  // STR_PORTAL_PAGE_PASS
+  { "Verbinden", "Connect" },  // STR_PORTAL_PAGE_SUBMIT
   { "Die Waage verbindet sich jetzt mit %s. Das Ergebnis erscheint auf ihrem Display, dieses WLAN schaltet sich dabei ab.",
-    "The scale is now connecting to %s. The result appears on its display, and this WiFi network switches off.",
-    "La balance se connecte à %s. Le résultat apparaît sur son écran, et ce réseau WiFi s'éteint." },  // STR_PORTAL_PAGE_DONE
+    "The scale is now connecting to %s. The result appears on its display, and this WiFi network switches off." },  // STR_PORTAL_PAGE_DONE
   { "Bitte ein Netzwerk wählen oder seinen Namen eingeben (höchstens 32 Zeichen).",
-    "Please choose a network or type its name (32 characters at most).",
-    "Veuillez choisir un réseau ou saisir son nom (32 caractères au plus)." },  // STR_PORTAL_PAGE_ERR_SSID
+    "Please choose a network or type its name (32 characters at most)." },  // STR_PORTAL_PAGE_ERR_SSID
   { "Das Passwort hat 8 bis 64 Zeichen, bei einem offenen Netz bleibt es leer.",
-    "The password has 8 to 64 characters, or stays empty for an open network.",
-    "Le mot de passe compte 8 à 64 caractères, ou reste vide pour un réseau ouvert." },  // STR_PORTAL_PAGE_ERR_PASS
-  { "API-Key fehlt noch", "API key still missing", "Clé d'API manquante" },  // STR_BB_KEY_MISSING
-  { "API-Key abgelehnt",  "API key rejected",      "Clé d'API refusée" },  // STR_BB_KEY_REJECTED
+    "The password has 8 to 64 characters, or stays empty for an open network." },  // STR_PORTAL_PAGE_ERR_PASS
+  { "API-Key fehlt noch", "API key still missing" },  // STR_BB_KEY_MISSING
+  { "API-Key abgelehnt",  "API key rejected" },  // STR_BB_KEY_REJECTED
 
   // AMS view: info mode and the detail card
-  { "Info", "Info", "Infos" },  // STR_AMSV_INFO
+  { "Info", "Info" },  // STR_AMSV_INFO
   { "Fach antippen zeigt die Spule",
-    "Tap a bay to see its spool",
-    "Touchez un bac pour voir sa bobine" },  // STR_AMSV_INFO_HINT
+    "Tap a bay to see its spool" },  // STR_AMSV_INFO_HINT
   { "Der externe Halter kann nicht zugewiesen werden",
-    "The external holder cannot be assigned",
-    "Le support externe ne peut pas être affecté" },  // STR_AMSV_EXT_NO_PICK
-  { "%s - Fach %d", "%s - bay %d", "%s - bac %d" },  // STR_AMSD_BAY
-  { "Restmenge",    "Remaining",   "Reste" },  // STR_AMSD_REMAINING
-  { "%s von %s",    "%s of %s",    "%s sur %s" },  // STR_AMSD_OF
+    "The external holder cannot be assigned" },  // STR_AMSV_EXT_NO_PICK
+  { "%s - Fach %d", "%s - bay %d" },  // STR_AMSD_BAY
+  { "Restmenge",    "Remaining" },  // STR_AMSD_REMAINING
+  { "%s von %s",    "%s of %s" },  // STR_AMSD_OF
   { "Kein Gewicht im Backend hinterlegt",
-    "No weight stored in the backend",
-    "Aucun poids enregistré dans le backend" },  // STR_AMSD_NO_WEIGHT
+    "No weight stored in the backend" },  // STR_AMSD_NO_WEIGHT
   { "Keine Spule im Backend verknüpft",
-    "No spool linked in the backend",
-    "Aucune bobine liée dans le backend" },  // STR_AMSD_NO_SPOOL
-  { "Details werden geladen ...", "Loading details ...", "Chargement des détails ..." },  // STR_AMSD_LOADING
-  { "Details nicht abrufbar",     "Details unavailable", "Détails indisponibles" },  // STR_AMSD_FAIL
-  { "Ersatz %s",                  "Backup %s",           "Secours %s" },  // STR_AMSD_BACKUP
+    "No spool linked in the backend" },  // STR_AMSD_NO_SPOOL
+  { "Details werden geladen ...", "Loading details ..." },  // STR_AMSD_LOADING
+  { "Details nicht abrufbar",     "Details unavailable" },  // STR_AMSD_FAIL
+  { "Ersatz %s",                  "Backup %s" },  // STR_AMSD_BACKUP
   { "Trocknung von heute für\ndiese Spule speichern?",
-    "Record today's drying for\nthis spool?",
-    "Enregistrer le séchage du jour\npour cette bobine ?" },  // STR_AMSD_DRIED_Q
-  { "Wird gespeichert ...",     "Saving ...",    "Enregistrement ..." },  // STR_AMSD_SAVING
-  { "Speichern fehlgeschlagen", "Saving failed", "Échec d'enregistrement" },  // STR_AMSD_WRITE_FAIL
+    "Record today's drying for\nthis spool?" },  // STR_AMSD_DRIED_Q
+  { "Wird gespeichert ...",     "Saving ..." },  // STR_AMSD_SAVING
+  { "Speichern fehlgeschlagen", "Saving failed" },  // STR_AMSD_WRITE_FAIL
 
   // The caption the main screen and More Info used to spell out as a literal.
-  { "Material", "Material", "Matériau" },  // STR_LBL_MATERIAL
+  { "Material", "Material" },  // STR_LBL_MATERIAL
 
   // More captions that used to be literals, for the same reason.
-  { "Status",             "Status",             "Statut" },  // STR_LBL_STATUS
-  { "Status",             "Status",             "État" },  // STR_WIFI_ROW_STATUS
-  { "Gateway",            "Gateway",            "Passerelle" },  // STR_WIFI_ROW_GATEWAY
-  { "Name",               "Name",               "Nom" },  // STR_IP_BAR_NAME
-  { "%s Server",          "%s Server",          "Serveur %s" },  // STR_SERVER_TITLE
-  { "%s UUID",            "%s UUID",            "UUID %s" },  // STR_BACKEND_UUID
-  { "Language / Sprache", "Language / Sprache", "Langue / Language / Sprache" },  // STR_LANG_SCREEN_TITLE
-  { "DEL",                "DEL",                "Effacer" },  // STR_KEY_DEL
+  { "Status",             "Status" },  // STR_LBL_STATUS
+  { "Status",             "Status" },  // STR_WIFI_ROW_STATUS
+  { "Gateway",            "Gateway" },  // STR_WIFI_ROW_GATEWAY
+  { "Name",               "Name" },  // STR_IP_BAR_NAME
+  { "%s Server",          "%s Server" },  // STR_SERVER_TITLE
+  { "%s UUID",            "%s UUID" },  // STR_BACKEND_UUID
+  { "Language / Sprache", "Language / Sprache" },  // STR_LANG_SCREEN_TITLE
+  { "DEL",                "DEL" },  // STR_KEY_DEL
 
   // AMS detail card: drying for the whole unit, and the material conflict hint
   { "Trocknung von heute speichern?",
-    "Record today's drying?",
-    "Noter le séchage du jour ?" },  // STR_AMSD_DRIED_Q_ALL
-  { "Alle %d Spulen in %s", "All %d spools in %s", "%d bobines de %s" },  // STR_AMSD_DRIED_ALL
-  { "Nur diese Spule",      "This spool only",     "Celle-ci seule" },  // STR_AMSD_DRIED_ONE
+    "Record today's drying?" },  // STR_AMSD_DRIED_Q_ALL
+  { "Alle %d Spulen in %s", "All %d spools in %s" },  // STR_AMSD_DRIED_ALL
+  { "Nur diese Spule",      "This spool only" },  // STR_AMSD_DRIED_ONE
   { "%d Spulen werden gespeichert ...",
-    "Saving %d spools ...",
-    "Sauvegarde de %d bobines ..." },  // STR_AMSD_BATCH_RUNNING
-  { "%d von %d gespeichert", "%d of %d saved", "%d sur %d sauvées" },  // STR_AMSD_BATCH_DONE
-  { "Trocknet %d min",       "Drying %d min",  "Séchage %d min" },  // STR_AMSV_DRYING_MIN
-  { "Trocknet",              "Drying",         "Séchage" },  // STR_AMSV_DRYING
+    "Saving %d spools ..." },  // STR_AMSD_BATCH_RUNNING
+  { "%d von %d gespeichert", "%d of %d saved" },  // STR_AMSD_BATCH_DONE
+  { "Trocknet %d min",       "Drying %d min" },  // STR_AMSV_DRYING_MIN
+  { "Trocknet",              "Drying" },  // STR_AMSV_DRYING
   { "Drucker meldet %s - Zuordnung im Backend prüfen",
-    "Printer reports %s - check the assignment in the backend",
-    "L'imprimante indique %s - vérifier le backend" },  // STR_AMSD_TYPE_CONFLICT
-  { "Snapmaker-Tags lesen", "Read Snapmaker tags", "Lire les tags Snapmaker" },  // STR_W_SNAPMAKER
+    "Printer reports %s - check the assignment in the backend" },  // STR_AMSD_TYPE_CONFLICT
+  { "Snapmaker-Tags lesen", "Read Snapmaker tags" },  // STR_W_SNAPMAKER
   { "Versucht bei einem 4-Byte-Tag, der kein Bambu-Tag ist, die Snapmaker-Schlüssel und liest Material und Farbe vom Tag. Kostet jeden anderen 4-Byte-Tag etwa eine halbe Sekunde beim Auflegen. Aus lassen, wenn keine Snapmaker-Spulen im Haus sind.",
-    "Tries Snapmaker's keys on a 4 byte tag that is not a Bambu tag and reads material and colour off the tag. Costs every other 4 byte tag about half a second when it is put down. Leave it off if there are no Snapmaker spools around.",
-    "Essaie les clés Snapmaker sur un tag de 4 octets qui n'est pas un tag Bambu, et lit le matériau et la couleur sur le tag. Chaque autre tag de 4 octets met alors environ une demi-seconde de plus à être reconnu. À laisser désactivé s'il n'y a pas de bobines Snapmaker." },  // STR_W_SNAPMAKER_HINT
+    "Tries Snapmaker's keys on a 4 byte tag that is not a Bambu tag and reads material and colour off the tag. Costs every other 4 byte tag about half a second when it is put down. Leave it off if there are no Snapmaker spools around." },  // STR_W_SNAPMAKER_HINT
   { "Einmalig kurz per USB aktualisieren",
-    "A quick one-time update over USB",
-    "Mise à jour USB rapide, une fois" },  // STR_PART_HINT_TITLE
+    "A quick one-time update over USB" },  // STR_PART_HINT_TITLE
   { "Für künftige Updates mit neuen Funktionen muss der Speicherbereich für die Firmware vergrößert werden. Das geht nur einmalig per USB-Kabel über den Web-Flasher: etwa 2 Minuten, alle Einstellungen bleiben erhalten. Danach kommen Updates wieder wie gewohnt drahtlos.",
-    "For future updates with new features, the storage area for the firmware has to be enlarged. That only works once over a USB cable with the web flasher: about 2 minutes, every setting is kept. After that, updates arrive over the air as usual.",
-    "Pour les futures mises à jour, la zone mémoire du firmware doit être agrandie. Cela ne se fait qu'une fois, par câble USB avec le Web Flasher : environ 2 minutes, tous les réglages sont conservés. Ensuite, les mises à jour arrivent sans fil comme avant." },  // STR_PART_HINT_TEXT
-  { "Layout",   "Layout",   "Partitionnement" },  // STR_W_R_LAYOUT
-  { "aktuell",  "current",  "actuel" },  // STR_W_S_LAYOUT_NEW
-  { "veraltet", "outdated", "obsolète" },  // STR_W_S_LAYOUT_OLD
+    "For future updates with new features, the storage area for the firmware has to be enlarged. That only works once over a USB cable with the web flasher: about 2 minutes, every setting is kept. After that, updates arrive over the air as usual." },  // STR_PART_HINT_TEXT
+  { "Layout",   "Layout" },  // STR_W_R_LAYOUT
+  { "aktuell",  "current" },  // STR_W_S_LAYOUT_NEW
+  { "veraltet", "outdated" },  // STR_W_S_LAYOUT_OLD
   { "Einmal per USB über den Web Flasher neu flashen bringt das aktuelle Layout. Die Einstellungen bleiben dabei erhalten.",
-    "One flash over USB with the web flasher brings the current layout. Your settings are kept.",
-    "Un flash par USB avec le Web Flasher apporte le partitionnement actuel. Les réglages sont conservés." },  // STR_W_S_LAYOUT_OLD_HINT
-  { "Firmware",                                "Firmware",                    "Firmware" },  // STR_W_R_FIRMWARE
-  { "%s von %s MB",                            "%s of %s MB",                 "%s sur %s Mo" },  // STR_W_S_MB_OF
-  { "Datenbereich", "Data area",
-    "Zone de données" },  // STR_W_R_DATA_AREA
-  { "%s MB, noch nicht genutzt", "%s MB, not used yet",
-    "%s Mo, pas encore utilisée" },  // STR_W_S_DATA_UNUSED
-  { "nicht vorhanden",                         "not present",                 "absent" },  // STR_W_S_NONE
-  { "Absturzspeicher", "Crash dump",
-    "Rapport de plantage" },  // STR_W_R_COREDUMP
-  { "Nicht verknüpft: keine Verbindung", "Not linked: no connection",
-    "Non lié : pas de connexion" },  // STR_LINK_NO_CONNECTION
-  { "Unlink fehlgeschlagen: keine Verbindung", "Not unlinked: no connection",
-    "Non dissocié : pas de connexion" },  // STR_UNLINK_NO_CONNECTION
-  { "Keine Verbindung", "No connection",
-    "Pas de connexion" },  // STR_NO_CONNECTION
-  { "Keine Verbindung zu Spoolman", "No connection to Spoolman",
-    "Pas de connexion à Spoolman" },  // STR_NO_CONNECTION_TO
-  { "Keine Verbindung zum Server", "No connection to the server",
-    "Pas de connexion au serveur" },  // STR_SERVER_DOWN_TITLE
+    "One flash over USB with the web flasher brings the current layout. Your settings are kept." },  // STR_W_S_LAYOUT_OLD_HINT
+  { "Firmware",                                "Firmware" },  // STR_W_R_FIRMWARE
+  { "%s von %s MB",                            "%s of %s MB" },  // STR_W_S_MB_OF
+  { "Datenbereich", "Data area" },  // STR_W_R_DATA_AREA
+  { "%s MB, noch nicht genutzt", "%s MB, not used yet" },  // STR_W_S_DATA_UNUSED
+  { "nicht vorhanden",                         "not present" },  // STR_W_S_NONE
+  { "Absturzspeicher", "Crash dump" },  // STR_W_R_COREDUMP
+  { "Nicht verknüpft: keine Verbindung", "Not linked: no connection" },  // STR_LINK_NO_CONNECTION
+  { "Unlink fehlgeschlagen: keine Verbindung", "Not unlinked: no connection" },  // STR_UNLINK_NO_CONNECTION
+  { "Keine Verbindung", "No connection" },  // STR_NO_CONNECTION
+  { "Keine Verbindung zu Spoolman", "No connection to Spoolman" },  // STR_NO_CONNECTION_TO
+  { "Keine Verbindung zum Server", "No connection to the server" },  // STR_SERVER_DOWN_TITLE
   { "Der Server hat nicht geantwortet. Prüfe, ob er läuft und ob die Waage im WLAN ist, und versuche es dann noch einmal.",
-    "The server did not answer. Check that it is running and that the scale is on the WiFi, then try again.",
-    "Le serveur n'a pas répondu. Vérifiez qu'il fonctionne et que la balance est connectée au WiFi, puis réessayez." },  // STR_SERVER_DOWN_TEXT
+    "The server did not answer. Check that it is running and that the scale is on the WiFi, then try again." },  // STR_SERVER_DOWN_TEXT
   { "Protokoll schreiben",
-    "Write the log",
-    "Écrire le journal" },  // STR_W_R_LOGDEST
+    "Write the log" },  // STR_W_R_LOGDEST
   { "Aus",
-    "Off",
-    "Désactivé" },  // STR_W_S_DEST_OFF
+    "Off" },  // STR_W_S_DEST_OFF
   { "SD-Karte",
-    "SD card",
-    "Carte SD" },  // STR_W_S_DEST_SD
+    "SD card" },  // STR_W_S_DEST_SD
   { "Intern",
-    "Internal",
-    "Interne" },  // STR_W_S_DEST_INT
+    "Internal" },  // STR_W_S_DEST_INT
   { "Umfang",
-    "Scope",
-    "Niveau" },  // STR_W_R_LOGLVL
+    "Scope" },  // STR_W_R_LOGLVL
   { "Knapp",
-    "Minimal",
     "Minimal" },  // STR_W_S_LVL_MIN
   { "Normal",
-    "Normal",
     "Normal" },  // STR_W_S_LVL_NORM
   { "Ausführlich",
-    "Verbose",
-    "Détaillé" },  // STR_W_S_LVL_VERB
+    "Verbose" },  // STR_W_S_LVL_VERB
   { "Interner Speicher",
-    "Internal storage",
-    "Mémoire interne" },  // STR_W_LOG_INTERNAL
+    "Internal storage" },  // STR_W_LOG_INTERNAL
   { "{a} von {b} Zeilen",
-    "{a} of {b} lines",
-    "{a} sur {b} lignes" },  // STR_W_LOG_LINES_OF
+    "{a} of {b} lines" },  // STR_W_LOG_LINES_OF
   { "Alle",
-    "All",
-    "Tous" },  // STR_W_LOG_SRC_ALL
+    "All" },  // STR_W_LOG_SRC_ALL
   { "Nicht verfügbar",
-    "Not available",
-    "Non disponible" },  // STR_W_LOG_INT_NONE
+    "Not available" },  // STR_W_LOG_INT_NONE
   { "Der interne Speicher fasst 4.096 Zeilen und überschreibt die ältesten. Das sind etwa zwei Tage im Umfang \"Normal\" und mehrere Stunden im Umfang \"Ausführlich\".",
-    "The internal storage holds 4,096 lines and overwrites the oldest. That is about two days at normal scope and several hours at verbose.",
-    "La mémoire interne contient 4 096 lignes et écrase les plus anciennes. Cela fait environ deux jours au niveau « Normal » et plusieurs heures au niveau « Détaillé »." },  // STR_W_LOG_INT_NOTE
+    "The internal storage holds 4,096 lines and overwrites the oldest. That is about two days at normal scope and several hours at verbose." },  // STR_W_LOG_INT_NOTE
   { "Spule hat sich geändert, Liste neu geladen",
-    "That spool changed, the list was reloaded",
-    "La bobine a changé, liste rechargée" },  // STR_LIST_SPOOL_CHANGED
+    "That spool changed, the list was reloaded" },  // STR_LIST_SPOOL_CHANGED
   { "Stand: %02d:%02d (vor %s min)",
-    "As of %02d:%02d (%s min ago)",
-    "À %02d:%02d (il y a %s min)" },  // STR_LIST_AS_OF
+    "As of %02d:%02d (%s min ago)" },  // STR_LIST_AS_OF
   { "Neu laden",
-    "Reload",
-    "Recharger" },  // STR_LIST_RELOAD
+    "Reload" },  // STR_LIST_RELOAD
   { "Tag wird beschrieben",
-    "Writing the tag",
-    "Écriture du tag" },  // STR_TW_BUSY_WRITE
+    "Writing the tag" },  // STR_TW_BUSY_WRITE
   { "Tag wird gelöscht",
-    "Erasing the tag",
-    "Effacement du tag" },  // STR_TW_BUSY_ERASE
+    "Erasing the tag" },  // STR_TW_BUSY_ERASE
   { "Spule bitte liegen lassen, bis die Bestätigung kommt.",
-    "Please leave the spool where it is until this is confirmed.",
-    "Laissez la bobine en place jusqu'à la confirmation." },  // STR_TW_BUSY_HINT
+    "Please leave the spool where it is until this is confirmed." },  // STR_TW_BUSY_HINT
 
   // Tag page in the browser: a MIFARE tag, and the spool the scale shows
   { "Nur lesbar, und nichts darauf, was die Waage kennt.",
-    "Read-only, and nothing on it this scale knows.",
-    "Lecture seule, et rien dessus que cette balance connaisse." },  // STR_W_TAG_NOREC
-  { "Tray-UUID",           "Tray UUID",          "Tray UUID" },  // STR_W_TAG_TRAY
-  { "Spule auf der Waage", "Spool on the scale", "Bobine sur la balance" },  // STR_W_TAG_ONSCALE
+    "Read-only, and nothing on it this scale knows." },  // STR_W_TAG_NOREC
+  { "Tray-UUID",           "Tray UUID" },  // STR_W_TAG_TRAY
+  { "Spule auf der Waage", "Spool on the scale" },  // STR_W_TAG_ONSCALE
   { "Die Waage zeigt gerade keine Spule.",
-    "The scale shows no spool right now.",
-    "La balance n'affiche aucune bobine pour le moment." },  // STR_W_TAG_NOSPOOL
+    "The scale shows no spool right now." },  // STR_W_TAG_NOSPOOL
 
   // Tag view on the device, from the NFC chip in the header
-  { "NFC-Tag",   "NFC tag", "Tag NFC" },  // STR_TV_TITLE
-  { "UID",       "UID",     "UID" },  // STR_TV_UID
-  { "Chip",      "Chip",    "Puce" },  // STR_TV_CHIP
-  { "leer",      "blank",   "vierge" },  // STR_TV_FMT_BLANK
-  { "unbekannt", "unknown", "inconnu" },  // STR_TV_FMT_UNKNOWN
-  { "keins",     "none",    "aucun" },  // STR_TV_FMT_NONE
+  { "NFC-Tag",   "NFC tag" },  // STR_TV_TITLE
+  { "UID",       "UID" },  // STR_TV_UID
+  { "Chip",      "Chip" },  // STR_TV_CHIP
+  { "leer",      "blank" },  // STR_TV_FMT_BLANK
+  { "unbekannt", "unknown" },  // STR_TV_FMT_UNKNOWN
+  { "keins",     "none" },  // STR_TV_FMT_NONE
   { "Auf dem Tag steht nichts. Er kann beschrieben werden.",
-    "There is nothing on the tag. It can be written.",
-    "Le tag est vide. Il peut être écrit." },  // STR_TV_BLANK_NOTE
+    "There is nothing on the tag. It can be written." },  // STR_TV_BLANK_NOTE
   { "Kein Tag auf dem Leser. Leg einen auf, er erscheint hier sofort.",
-    "No tag on the reader. Put one down and it shows up here right away.",
-    "Aucun tag sur le lecteur. Posez-en un, il s'affiche ici aussitôt." },  // STR_TV_PLACE
+    "No tag on the reader. Put one down and it shows up here right away." },  // STR_TV_PLACE
   { "Der NFC-Leser antwortet gerade nicht. Tags werden erst wieder gelesen, wenn er zurück ist.",
-    "The NFC reader is not answering right now. Tags are read again once it is back.",
-    "Le lecteur NFC ne répond pas. Les tags seront relus dès son retour." },  // STR_TV_READER_DOWN
-  { "Spule #%d schreiben", "Write spool #%d",     "Écrire bobine #%d" },  // STR_TV_WRITE
-  { "Keine Spule erkannt", "No spool recognised", "Aucune bobine" },  // STR_TV_NOSPOOL
-  { "Tag zu klein",        "Tag too small",       "Tag trop petit" },  // STR_TV_TOOSMALL
-  { "Tag löschen?",        "Erase the tag?",      "Effacer le tag ?" },  // STR_TV_ERASE_TITLE
+    "The NFC reader is not answering right now. Tags are read again once it is back." },  // STR_TV_READER_DOWN
+  { "Spule #%d schreiben", "Write spool #%d" },  // STR_TV_WRITE
+  { "Keine Spule erkannt", "No spool recognised" },  // STR_TV_NOSPOOL
+  { "Tag zu klein",        "Tag too small" },  // STR_TV_TOOSMALL
+  { "Tag löschen?",        "Erase the tag?" },  // STR_TV_ERASE_TITLE
   { "Was darauf steht, geht verloren. Eine Verknüpfung mit einer Spule bleibt bestehen.",
-    "Whatever is on it is lost. A link to a spool stays as it is.",
-    "Son contenu sera perdu. Une liaison avec une bobine reste en place." },  // STR_TV_ERASE_HINT
+    "Whatever is on it is lost. A link to a spool stays as it is." },  // STR_TV_ERASE_HINT
 
   // Tag page in the browser: linking the tag on the reader without writing it
-  { "Nur verknüpfen", "Link only", "Lier seulement" },  // STR_W_TAG_LINKONLY
+  { "Nur verknüpfen", "Link only" },  // STR_W_TAG_LINKONLY
   { "Dieser Tag ist nur lesbar. Verknüpfen geht trotzdem.",
-    "This tag can only be read. It can still be linked.",
-    "Ce tag est en lecture seule. On peut quand même le lier." },  // STR_W_TAG_RO_LINK
+    "This tag can only be read. It can still be linked." },  // STR_W_TAG_RO_LINK
   { "Spule #%d ist schon mit Tag %s verknüpft. Stattdessen diesen Tag verknüpfen? Der bisherige verliert die Verknüpfung.",
-    "Spool #%d is already linked to tag %s. Link this tag instead? The old one loses its link.",
-    "La bobine #%d est déjà liée au tag %s. Lier ce tag à la place ? L'ancien perd sa liaison." },  // STR_W_TL_ASK_REPLACE
+    "Spool #%d is already linked to tag %s. Link this tag instead? The old one loses its link." },  // STR_W_TL_ASK_REPLACE
   { "Spule #%d ist schon mit Tag %s verknüpft. Diesen Tag dazu verknüpfen? Beide führen danach zur Spule.",
-    "Spool #%d is already linked to tag %s. Link this tag as well? Both lead to the spool afterwards.",
-    "La bobine #%d est déjà liée au tag %s. Lier aussi ce tag ? Les deux mèneront ensuite à la bobine." },  // STR_W_TL_ASK_ADD
+    "Spool #%d is already linked to tag %s. Link this tag as well? Both lead to the spool afterwards." },  // STR_W_TL_ASK_ADD
   { "Nicht angenommen: es läuft schon eine Verknüpfung, oder Spule oder Tag fehlen.",
-    "Not accepted: a link is already running, or the spool or the tag is missing.",
-    "Refusé : une liaison est déjà en cours, ou la bobine ou le tag manque." },  // STR_W_TL_REFUSED
-  { "Verknüpfe mit Spule #%d ...", "Linking to spool #%d ...",
-    "Liaison avec la bobine #%d ..." },  // STR_W_TL_BUSY
-  { "Tag mit Spule #%d verknüpft.", "Tag linked to spool #%d.",
-    "Tag lié à la bobine #%d." },  // STR_W_TL_OK
-  { "Der Tag ist schon mit Spule #%d verknüpft.", "The tag is already linked to spool #%d.",
-    "Le tag est déjà lié à la bobine #%d." },  // STR_W_TL_ALREADY
+    "Not accepted: a link is already running, or the spool or the tag is missing." },  // STR_W_TL_REFUSED
+  { "Verknüpfe mit Spule #%d ...", "Linking to spool #%d ..." },  // STR_W_TL_BUSY
+  { "Tag mit Spule #%d verknüpft.", "Tag linked to spool #%d." },  // STR_W_TL_OK
+  { "Der Tag ist schon mit Spule #%d verknüpft.", "The tag is already linked to spool #%d." },  // STR_W_TL_ALREADY
   { "Der Tag gehört zu Spule #%d. Dort zuerst die Verknüpfung lösen.",
-    "The tag belongs to spool #%d. Unlink it there first.",
-    "Le tag appartient à la bobine #%d. Dissociez-le d'abord là-bas." },  // STR_W_TL_HELD
+    "The tag belongs to spool #%d. Unlink it there first." },  // STR_W_TL_HELD
   { "Auf dem Leser liegt inzwischen ein anderer Tag. Nichts verknüpft.",
-    "A different tag is on the reader now. Nothing was linked.",
-    "Un autre tag est maintenant sur le lecteur. Rien n'a été lié." },  // STR_W_TL_CHANGED
-  { "Der Server hat die Verknüpfung abgelehnt.", "The server refused the link.",
-    "Le serveur a refusé la liaison." },  // STR_W_TL_FAILED
-  { "%s | Vorlage #%d", "%s | template #%d",
-    "%s | modèle #%d" },  // STR_COPY_CARD_TEMPLATE
-  { "Neue Spule: %.0f g netto | leer %.0f g", "New spool: %.0f g net | empty %.0f g",
-    "Bobine neuve : %.0f g net | vide %.0f g" },  // STR_COPY_CARD_WEIGHT
-  { "Anlegen", "Create",
-    "Créer" },  // STR_COPY_CARD_CREATE
+    "A different tag is on the reader now. Nothing was linked." },  // STR_W_TL_CHANGED
+  { "Der Server hat die Verknüpfung abgelehnt.", "The server refused the link." },  // STR_W_TL_FAILED
+  { "%s | Vorlage #%d", "%s | template #%d" },  // STR_COPY_CARD_TEMPLATE
+  { "Neue Spule: %.0f g netto | leer %.0f g", "New spool: %.0f g net | empty %.0f g" },  // STR_COPY_CARD_WEIGHT
+  { "Anlegen", "Create" },  // STR_COPY_CARD_CREATE
 
   // Bluetooth: the Connection tile, the screen behind it, the device scan
-  { "Bluetooth",                  "Bluetooth",                         "Bluetooth" },  // STR_BT_TITLE
-  { "Bluetooth nutzen",           "Use Bluetooth",                     "Bluetooth" },  // STR_BT_SWITCH
-  { "Funk nur bei Bedarf an", "Radio only on when needed",
-    "Radio active au besoin" },  // STR_BT_SWITCH_SUB
-  { "Bluetooth-Geräte suchen...", "Scanning for Bluetooth devices...", "Recherche Bluetooth..." },  // STR_BT_SCANNING
-  { "Keine Geräte gefunden", "No devices found",
-    "Aucun appareil trouvé" },  // STR_BT_NONE_FOUND
-  { "(ohne Namen)",               "(no name)",                         "(sans nom)" },  // STR_BT_UNNAMED
+  { "Bluetooth",                  "Bluetooth" },  // STR_BT_TITLE
+  { "Bluetooth nutzen",           "Use Bluetooth" },  // STR_BT_SWITCH
+  { "Funk nur bei Bedarf an", "Radio only on when needed" },  // STR_BT_SWITCH_SUB
+  { "Bluetooth-Geräte suchen...", "Scanning for Bluetooth devices..." },  // STR_BT_SCANNING
+  { "Keine Geräte gefunden", "No devices found" },  // STR_BT_NONE_FOUND
+  { "(ohne Namen)",               "(no name)" },  // STR_BT_UNNAMED
   { "Bluetooth konnte nicht gestartet werden. Zu wenig freier Speicher, siehe Log.",
-    "Bluetooth could not be started. Not enough free memory, see the log.",
-    "Bluetooth n'a pas démarré. Mémoire insuffisante, voir le journal." },  // STR_BT_INIT_FAILED
+    "Bluetooth could not be started. Not enough free memory, see the log." },  // STR_BT_INIT_FAILED
   { "Aus: kein Bluetooth, nichts läuft im Hintergrund. An: Funktionen wie die Gerätesuche starten den Funk bei Bedarf und geben ihn danach wieder frei. Die Suche zeigt, was in Reichweite ist. Verbunden wird nur zum Drucken, mit dem eingerichteten Drucker. Nach dem Einschalten startet die Waage einmal neu.",
-    "Off: no Bluetooth, nothing runs in the background. On: features such as the device scan start the radio when needed and release it afterwards. The scan lists what is in range. A connection is only made to print, to the printer that is set up. After switching it on, the scale restarts once.",
-    "Désactivé : pas de Bluetooth, rien en arrière-plan. Activé : la recherche d'appareils et les autres fonctions allument la radio au besoin, puis la libèrent. La recherche montre ce qui est à portée. Une connexion n'est établie que pour imprimer, avec l'imprimante configurée. Après l'activation, la balance redémarre une fois." },  // STR_BT_HELP
-  { "Geräte",                "Devices",          "Appareils" },  // STR_BT_DEVICES
-  { "Noch nicht gesucht",    "Not searched yet", "Aucune recherche" },  // STR_BT_DEVICES_NONE_YET
-  { "%d in Reichweite",      "%d in range",      "%d à portée" },  // STR_BT_DEVICES_FMT
-  { "stark",                 "strong",           "fort" },  // STR_BT_SIG_STRONG
-  { "mittel",                "medium",           "moyen" },  // STR_BT_SIG_MEDIUM
-  { "schwach",               "weak",             "faible" },  // STR_BT_SIG_WEAK
-  { "Adresse",               "Address",          "Adresse" },  // STR_BT_CARD_ADDRESS
-  { "Signal",                "Signal",           "Signal" },  // STR_BT_CARD_SIGNAL
-  { "Schließen",             "Close",            "Fermer" },  // STR_BT_CLOSE
-  { "Als Drucker",           "As printer",       "Imprimante" },  // STR_BT_CARD_USE_PRINTER
-  { "Eingestellter Drucker", "The printer",      "Imprimante choisie" },  // STR_BT_CARD_IS_PRINTER
-  { "Entfernen",             "Remove",           "Retirer" },  // STR_BT_CARD_FORGET_PRINTER
+    "Off: no Bluetooth, nothing runs in the background. On: features such as the device scan start the radio when needed and release it afterwards. The scan lists what is in range. A connection is only made to print, to the printer that is set up. After switching it on, the scale restarts once." },  // STR_BT_HELP
+  { "Geräte",                "Devices" },  // STR_BT_DEVICES
+  { "Noch nicht gesucht",    "Not searched yet" },  // STR_BT_DEVICES_NONE_YET
+  { "%d in Reichweite",      "%d in range" },  // STR_BT_DEVICES_FMT
+  { "stark",                 "strong" },  // STR_BT_SIG_STRONG
+  { "mittel",                "medium" },  // STR_BT_SIG_MEDIUM
+  { "schwach",               "weak" },  // STR_BT_SIG_WEAK
+  { "Adresse",               "Address" },  // STR_BT_CARD_ADDRESS
+  { "Signal",                "Signal" },  // STR_BT_CARD_SIGNAL
+  { "Schließen",             "Close" },  // STR_BT_CLOSE
+  { "Als Drucker",           "As printer" },  // STR_BT_CARD_USE_PRINTER
+  { "Eingestellter Drucker", "The printer" },  // STR_BT_CARD_IS_PRINTER
+  { "Entfernen",             "Remove" },  // STR_BT_CARD_FORGET_PRINTER
 
   // The label printer: its screen, its rows, what a print came back with
-  { "Drucker", "Printer",
-    "Imprimante" },  // STR_PRN_TITLE
-  { "Kein Drucker", "No printer",
-    "Aucune imprimante" },  // STR_PRN_NONE
-  { "Gerät", "Device",
-    "Appareil" },  // STR_PRN_DEVICE
-  { "Keines gewählt, auf der Gerätekarte wählen", "None picked, pick one on the device card",
-    "Aucun choisi, à choisir sur la carte" },  // STR_PRN_DEVICE_NONE
-  { "Modell", "Model",
-    "Modèle" },  // STR_PRN_MODEL
-  { "(experimentell, ungetestet)", "(experimental, untested)",
-    "(expérimental, non testé)" },  // STR_PRN_EXPERIMENTAL
-  { "Etikett", "Label stock",
-    "Étiquette" },  // STR_PRN_MEDIA
-  { "%u x %u mm", "%u x %u mm",
-    "%u x %u mm" },  // STR_PRN_MEDIA_FMT
-  { "Testdruck", "Test print",
-    "Test d'impression" },  // STR_PRN_TEST
-  { "Rahmen, Name und QR-Code auf dem eingelegten Etikett", "Frame, name and QR code on the loaded label",
-    "Cadre, nom et code QR sur l'étiquette chargée" },  // STR_PRN_TEST_SUB
-  { "Drucker entfernen", "Remove printer",
-    "Retirer l'imprimante" },  // STR_PRN_FORGET
-  { "Das Etikett wurde an den Drucker übertragen.", "The label was sent to the printer.",
-    "L'étiquette a été envoyée à l'imprimante." },  // STR_PRN_OK
-  { "Kein Drucker gewählt.", "No printer picked.",
-    "Aucune imprimante." },  // STR_PRN_ERR_NO_PRINTER
-  { "Das Etikett konnte nicht gerendert werden.", "The label could not be rendered.",
-    "Étiquette impossible à rendre." },  // STR_PRN_ERR_RASTER
-  { "Das Etikett ist breiter als der Druckkopf.", "The label is wider than the print head.",
-    "Étiquette plus large que la tête." },  // STR_PRN_ERR_TOO_WIDE
-  { "Das Etikett passt nicht zum eingelegten Format.", "The label does not match the loaded stock.",
-    "Étiquette et format chargé différents." },  // STR_PRN_ERR_MEDIA
-  { "Bluetooth ist aus.", "Bluetooth is off.",
-    "Bluetooth inactif." },  // STR_PRN_ERR_BLE_OFF
+  { "Drucker", "Printer" },  // STR_PRN_TITLE
+  { "Kein Drucker", "No printer" },  // STR_PRN_NONE
+  { "Gerät", "Device" },  // STR_PRN_DEVICE
+  { "Keines gewählt, auf der Gerätekarte wählen", "None picked, pick one on the device card" },  // STR_PRN_DEVICE_NONE
+  { "Modell", "Model" },  // STR_PRN_MODEL
+  { "(experimentell, ungetestet)", "(experimental, untested)" },  // STR_PRN_EXPERIMENTAL
+  { "Etikett", "Label stock" },  // STR_PRN_MEDIA
+  { "%u x %u mm", "%u x %u mm" },  // STR_PRN_MEDIA_FMT
+  { "Testdruck", "Test print" },  // STR_PRN_TEST
+  { "Rahmen, Name und QR-Code auf dem eingelegten Etikett", "Frame, name and QR code on the loaded label" },  // STR_PRN_TEST_SUB
+  { "Drucker entfernen", "Remove printer" },  // STR_PRN_FORGET
+  { "Das Etikett wurde an den Drucker übertragen.", "The label was sent to the printer." },  // STR_PRN_OK
+  { "Kein Drucker gewählt.", "No printer picked." },  // STR_PRN_ERR_NO_PRINTER
+  { "Das Etikett konnte nicht gerendert werden.", "The label could not be rendered." },  // STR_PRN_ERR_RASTER
+  { "Das Etikett ist breiter als der Druckkopf.", "The label is wider than the print head." },  // STR_PRN_ERR_TOO_WIDE
+  { "Das Etikett passt nicht zum eingelegten Format.", "The label does not match the loaded stock." },  // STR_PRN_ERR_MEDIA
+  { "Bluetooth ist aus.", "Bluetooth is off." },  // STR_PRN_ERR_BLE_OFF
   { "Der Drucker antwortet nicht. Ist er eingeschaltet und in Reichweite?",
-    "The printer does not answer. Is it on and in range?",
-    "L'imprimante ne répond pas. Allumée et à portée ?" },  // STR_PRN_ERR_CONNECT
-  { "Das Gerät ist kein unterstützter Drucker.", "The device is not a supported printer.",
-    "Imprimante non prise en charge." },  // STR_PRN_ERR_NOT_PRINTER
+    "The printer does not answer. Is it on and in range?" },  // STR_PRN_ERR_CONNECT
+  { "Das Gerät ist kein unterstützter Drucker.", "The device is not a supported printer." },  // STR_PRN_ERR_NOT_PRINTER
   { "Die Verbindung ließ sich nicht trennen. Bitte neu starten.",
-    "The link would not close. Please restart.",
-    "Liaison impossible à fermer. Redémarrez." },  // STR_PRN_ERR_STUCK
-  { "Die Übertragung ist abgebrochen.", "The transfer was cut off.", "Transfert interrompu." },  // STR_PRN_ERR_WRITE
+    "The link would not close. Please restart." },  // STR_PRN_ERR_STUCK
+  { "Die Übertragung ist abgebrochen.", "The transfer was cut off." },  // STR_PRN_ERR_WRITE
   { "Der Drucker wird auf der Gerätekarte gewählt. Modell und Etikett passen den Druck an den Druckkopf und das eingelegte Etikett an; der Testdruck zeigt, ob beides stimmt. Beim Drucken steht die Waage einige Sekunden.",
-    "The printer is picked on the device card. Model and label stock fit the print to the head and the loaded label; the test print shows whether both are right. The scale pauses for a few seconds while printing.",
-    "L'imprimante se choisit sur la carte d'appareil. Modèle et étiquette adaptent l'impression à la tête et au support ; le test montre si les deux sont bons. La balance s'arrête quelques secondes pendant l'impression." },  // STR_PRN_HELP
+    "The printer is picked on the device card. Model and label stock fit the print to the head and the loaded label; the test print shows whether both are right. The scale pauses for a few seconds while printing." },  // STR_PRN_HELP
 
   // The printer page in the browser
-  { "Drucker", "Printer", "Imprimante" },  // STR_W_NAV_PRINTER
+  { "Drucker", "Printer" },  // STR_W_NAV_PRINTER
   { "Nur bei Bedarf an: der Funk läuft, während ein Gerät ihn braucht, und wird danach freigegeben. Nach dem Einschalten startet die Waage einmal neu.",
-    "Only when needed: the radio runs while a device needs it and is released afterwards. After switching it on, the scale restarts once.",
-    "Seulement au besoin : la radio tourne tant qu'un appareil l'utilise, puis est libérée. Après l'activation, la balance redémarre une fois." },  // STR_W_P_BLE_HINT
-  { "Unterstützte Drucker", "Supported printers", "Imprimantes prises en charge" },  // STR_W_P_SUPPORTED
-  { "getestet",             "tested",             "testée" },  // STR_W_P_TESTED
+    "Only when needed: the radio runs while a device needs it and is released afterwards. After switching it on, the scale restarts once." },  // STR_W_P_BLE_HINT
+  { "Unterstützte Drucker", "Supported printers" },  // STR_W_P_SUPPORTED
+  { "getestet",             "tested" },  // STR_W_P_TESTED
   { "Thermodrucker der Phomemo-M-Serie über Bluetooth, den TYPONOS PM240 (experimentell) über die Druckbrücke im WLAN. Weitere Modelle kommen mit Rückmeldungen aus der Community.",
-    "Phomemo M-series thermal printers over Bluetooth, the TYPONOS PM240 (experimental) through the print bridge on the Wi-Fi. More models come with feedback from the community.",
-    "Imprimantes thermiques Phomemo série M en Bluetooth, TYPONOS PM240 (expérimental) par le pont Wi-Fi. D'autres modèles viendront avec les retours de la communauté." },  // STR_W_P_SUPPORTED_HINT
-  { "Geräte in Reichweite", "Devices in range", "Appareils à portée" },  // STR_W_P_DEVICES
-  { "Geräte suchen",        "Scan for devices", "Rechercher" },  // STR_BT_SCAN_WEB
+    "Phomemo M-series thermal printers over Bluetooth, the TYPONOS PM240 (experimental) through the print bridge on the Wi-Fi. More models come with feedback from the community." },  // STR_W_P_SUPPORTED_HINT
+  { "Geräte in Reichweite", "Devices in range" },  // STR_W_P_DEVICES
+  { "Geräte suchen",        "Scan for devices" },  // STR_BT_SCAN_WEB
   { "Die Suche läuft auf der Waage und dauert etwa 5 Sekunden; solange steht sie.",
-    "The scan runs on the scale and takes about 5 seconds; the scale pauses meanwhile.",
-    "La recherche tourne sur la balance, environ 5 secondes ; elle est en pause pendant ce temps." },  // STR_W_P_SCAN_HINT
+    "The scan runs on the scale and takes about 5 seconds; the scale pauses meanwhile." },  // STR_W_P_SCAN_HINT
   { "Breite quer zum Druckkopf mal Länge in Laufrichtung, wie auf der Rolle angegeben.",
-    "Width across the head by length along the feed, as printed on the roll.",
-    "Largeur devant la tête par longueur dans le sens du défilement, comme sur le rouleau." },  // STR_W_P_MEDIA_HINT
+    "Width across the head by length along the feed, as printed on the roll." },  // STR_W_P_MEDIA_HINT
   { "Druckt Rahmen, Name und QR-Code auf das eingelegte Etikett. Das Ergebnis erscheint auch auf der Waage.",
-    "Prints a frame, the name and a QR code on the loaded label. The verdict also shows on the scale.",
-    "Imprime un cadre, le nom et un code QR sur l'étiquette chargée. Le résultat s'affiche aussi sur la balance." },  // STR_W_P_TEST_HINT
-  { "Letzter Testdruck",               "Last test print",            "Dernier test" },  // STR_W_P_LAST_TEST
-  { "An die Waage übergeben",          "Handed to the scale",        "Transmis à la balance" },  // STR_W_P_QUEUED
-  { "Etikett drucken",                 "Print label",                "Imprimer" },  // STR_PRN_LABEL_PRINT
-  { "Keine bekannte Spule aufgelegt.", "No known spool on the pad.",
-    "Aucune bobine connue posée." },  // STR_PRN_ERR_NO_SPOOL
+    "Prints a frame, the name and a QR code on the loaded label. The verdict also shows on the scale." },  // STR_W_P_TEST_HINT
+  { "Letzter Testdruck",               "Last test print" },  // STR_W_P_LAST_TEST
+  { "An die Waage übergeben",          "Handed to the scale" },  // STR_W_P_QUEUED
+  { "Etikett drucken",                 "Print label" },  // STR_PRN_LABEL_PRINT
+  { "Keine bekannte Spule aufgelegt.", "No known spool on the pad." },  // STR_PRN_ERR_NO_SPOOL
   // The captions on a printed label, short: the lines are 16 px on a 40 mm roll
-  { "Farbe", "Colour", "Couleur" },  // STR_LBL_L_COLOR
+  { "Farbe", "Colour" },  // STR_LBL_L_COLOR
   { "Etikett wird erstellt...",
-    "Preparing the label...",
-    "Préparation..." },  // STR_PRN_PH_RENDER
+    "Preparing the label..." },  // STR_PRN_PH_RENDER
   { "Drucker wird gesucht...",
-    "Looking for the printer...",
-    "Recherche en cours..." },  // STR_PRN_PH_FIND
+    "Looking for the printer..." },  // STR_PRN_PH_FIND
   { "Verbinde mit dem Drucker...",
-    "Connecting to the printer...",
-    "Connexion à l'imprimante..." },  // STR_PRN_PH_CONNECT
+    "Connecting to the printer..." },  // STR_PRN_PH_CONNECT
   { "Etikett wird gesendet",
-    "Sending the label",
-    "Envoi de l'étiquette" },  // STR_PRN_PH_SEND
+    "Sending the label" },  // STR_PRN_PH_SEND
   { "Drucker druckt...",
-    "The printer is printing...",
-    "Impression en cours..." },  // STR_PRN_PH_AWAIT
+    "The printer is printing..." },  // STR_PRN_PH_AWAIT
   { "Gedruckt",
-    "Printed",
-    "Imprimé" },  // STR_PRN_DONE_TITLE
+    "Printed" },  // STR_PRN_DONE_TITLE
   { "Der Drucker hat den Druck bestätigt.",
-    "The printer confirmed the print.",
-    "L'imprimante a confirmé." },  // STR_PRN_DONE_MSG
+    "The printer confirmed the print." },  // STR_PRN_DONE_MSG
   { "Gesendet",
-    "Sent",
-    "Envoyé" },  // STR_PRN_UNCONF_TITLE
+    "Sent" },  // STR_PRN_UNCONF_TITLE
   { "Der Drucker hat den Druck nicht bestätigt. Papier und Deckel prüfen.",
-    "The printer did not confirm the print. Check the paper and the lid.",
-    "L'imprimante n'a pas confirmé. Vérifiez papier et capot." },  // STR_PRN_UNCONF_MSG
+    "The printer did not confirm the print. Check the paper and the lid." },  // STR_PRN_UNCONF_MSG
   { "Nicht gedruckt",
-    "Not printed",
-    "Non imprimé" },  // STR_PRN_FAIL_TITLE
+    "Not printed" },  // STR_PRN_FAIL_TITLE
   { "Nur Geräte mit Namen. Fehlt deins? Näher an die Waage bringen und neu suchen.",
-    "Only devices with a name. Yours is missing? Bring it closer to the scale and scan again.",
-    "Seulement les appareils nommés. Le vôtre manque ? Rapprochez-le et relancez." },  // STR_BT_FILTER_NOTE
+    "Only devices with a name. Yours is missing? Bring it closer to the scale and scan again." },  // STR_BT_FILTER_NOTE
   { "Alle anzeigen (+%d ohne Namen)",
-    "Show all (+%d without a name)",
-    "Tout afficher (+%d sans nom)" },  // STR_BT_SHOW_ALL_FMT
+    "Show all (+%d without a name)" },  // STR_BT_SHOW_ALL_FMT
   { "Nur Geräte mit Namen",
-    "Only devices with a name",
-    "Appareils nommés seulement" },  // STR_BT_SHOW_NAMED
+    "Only devices with a name" },  // STR_BT_SHOW_NAMED
   { "Anleitung",
-    "Manual",
-    "Manuel" },  // STR_QR_DOCS_TITLE
+    "Manual" },  // STR_QR_DOCS_TITLE
   { "Einrichtung, Funktionen, häufige Fragen",
-    "Setup, features, common questions",
-    "Installation, fonctions, questions" },  // STR_QR_DOCS_DESC
+    "Setup, features, common questions" },  // STR_QR_DOCS_DESC
   { "Auf der Waage",
-    "On the scale",
-    "Sur la balance" },  // STR_W_C_ONSCALE
+    "On the scale" },  // STR_W_C_ONSCALE
   { "NFC-Tag",
-    "NFC tag",
-    "Tag NFC" },  // STR_W_TAG_BADGE_TAG
+    "NFC tag" },  // STR_W_TAG_BADGE_TAG
   { "Vorschau",
-    "Preview",
-    "Aperçu" },  // STR_W_TAG_PREVIEW
+    "Preview" },  // STR_W_TAG_PREVIEW
   { "Kein Eintrag in %s für diesen Tag.",
-    "No record in %s for this tag.",
-    "Aucune fiche dans %s pour ce tag." },  // STR_W_TAG_NOTLINKED
+    "No record in %s for this tag." },  // STR_W_TAG_NOTLINKED
   { "Spulen-ID",
-    "Spool ID",
-    "ID bobine" },  // STR_W_TAG_SPOOLID
+    "Spool ID" },  // STR_W_TAG_SPOOLID
   { "Protokoll",
-    "Protocol",
-    "Protocole" },  // STR_W_TAG_PROTO
+    "Protocol" },  // STR_W_TAG_PROTO
   { "Rohdaten",
-    "Raw data",
-    "Données brutes" },  // STR_W_TAG_RAW
+    "Raw data" },  // STR_W_TAG_RAW
   { "Rohdaten des Tags",
-    "Raw tag data",
-    "Données brutes du tag" },  // STR_W_TAG_RAW_TITLE
+    "Raw tag data" },  // STR_W_TAG_RAW_TITLE
   { "Kopieren",
-    "Copy",
-    "Copier" },  // STR_W_COPY
+    "Copy" },  // STR_W_COPY
   { "Kopiert",
-    "Copied",
-    "Copié" },  // STR_W_COPIED
+    "Copied" },  // STR_W_COPIED
   { "Schreibe...",
-    "Writing...",
-    "Écriture..." },  // STR_W_TW_BUSY_BTN
+    "Writing..." },  // STR_W_TW_BUSY_BTN
   { "Tag auf dem Leser liegen lassen",
-    "Keep the tag on the reader",
-    "Laisser le tag sur le lecteur" },  // STR_W_TW_KEEP
+    "Keep the tag on the reader" },  // STR_W_TW_KEEP
   { "Tag auflegen und noch einmal versuchen",
-    "Put the tag on and try again",
-    "Posez le tag et réessayez" },  // STR_W_TW_RETRY
+    "Put the tag on and try again" },  // STR_W_TW_RETRY
   { "Zweiten Tag für diese Spule?",
-    "A second tag for this spool?",
-    "Un second tag pour cette bobine ?" },  // STR_W_T2_OFFER
+    "A second tag for this spool?" },  // STR_W_T2_OFFER
   { "Etwa für den Halter oder die Box. Beide Tags finden dieselbe Spule.",
-    "For the holder or the box, say. Both tags find the same spool.",
-    "Pour le support ou la boîte. Les deux trouvent la même bobine." },  // STR_W_T2_OFFER_HINT
+    "For the holder or the box, say. Both tags find the same spool." },  // STR_W_T2_OFFER_HINT
   { "Zweiten Tag schreiben",
-    "Write a second tag",
-    "Écrire un second tag" },  // STR_W_T2_START
+    "Write a second tag" },  // STR_W_T2_START
   { "Fertig",
-    "Done",
-    "Terminé" },  // STR_W_T2_DONE_BTN
+    "Done" },  // STR_W_T2_DONE_BTN
   { "Jetzt den zweiten Tag auflegen",
-    "Now put the second tag on",
-    "Posez le second tag" },  // STR_W_T2_WAIT
+    "Now put the second tag on" },  // STR_W_T2_WAIT
   { "Ersten Tag abnehmen, zweiten auf den Leser legen. Die Waage zeigt dieselbe Frage.",
-    "Take the first tag off, put the second on the reader. The scale asks the same.",
-    "Retirez le premier tag, posez le second. La balance demande la même chose." },  // STR_W_T2_WAIT_HINT
+    "Take the first tag off, put the second on the reader. The scale asks the same." },  // STR_W_T2_WAIT_HINT
   { "Noch %d s",
-    "%d s left",
-    "Encore %d s" },  // STR_W_T2_LEFT
+    "%d s left" },  // STR_W_T2_LEFT
   { "Zweiter Tag wird verknüpft...",
-    "Linking the second tag...",
-    "Liaison du second tag..." },  // STR_W_T2_LINKING
+    "Linking the second tag..." },  // STR_W_T2_LINKING
   { "Zweiter Tag verknüpft",
-    "Second tag linked",
-    "Second tag lié" },  // STR_W_T2_OK
+    "Second tag linked" },  // STR_W_T2_OK
   { "Spule #%d wird jetzt von beiden Tags gefunden.",
-    "Spool #%d is now found by both tags.",
-    "La bobine #%d est trouvée par les deux." },  // STR_W_T2_OK_HINT
+    "Spool #%d is now found by both tags." },  // STR_W_T2_OK_HINT
   { "Zweiter Tag nicht verknüpft",
-    "Second tag not linked",
-    "Second tag non lié" },  // STR_W_T2_FAIL
+    "Second tag not linked" },  // STR_W_T2_FAIL
   { "Kein zweiter Tag aufgelegt.",
-    "No second tag was put on.",
-    "Aucun second tag posé." },  // STR_W_T2_EXPIRED
+    "No second tag was put on." },  // STR_W_T2_EXPIRED
   { "Diesen Tag mit Spule #%d beschreiben?",
-    "Write spool #%d to this tag?",
-    "Écrire la bobine #%d sur ce tag ?" },  // STR_W_ASK_WRITE
+    "Write spool #%d to this tag?" },  // STR_W_ASK_WRITE
   { "Auf diesem Tag steht schon etwas",
-    "This tag already holds something",
-    "Ce tag contient déjà quelque chose" },  // STR_W_ASK_OVER_TITLE
+    "This tag already holds something" },  // STR_W_ASK_OVER_TITLE
   { "Überschreiben mit Spule #%d?",
-    "Overwrite it with spool #%d?",
-    "L'écraser avec la bobine #%d ?" },  // STR_W_ASK_OVER
+    "Overwrite it with spool #%d?" },  // STR_W_ASK_OVER
   { "Überschreiben",
-    "Overwrite",
-    "Écraser" },  // STR_W_ASK_YES_OVER
+    "Overwrite" },  // STR_W_ASK_YES_OVER
   { "Beschreiben",
-    "Write",
-    "Écrire" },  // STR_W_ASK_YES_WRITE
+    "Write" },  // STR_W_ASK_YES_WRITE
   { "Nicht angenommen: es wird schon geschrieben, oder die Spulen-ID fehlt.",
-    "Not accepted: a write is already running, or the spool ID is missing.",
-    "Refusé : une écriture est déjà en cours, ou l'ID de bobine manque." },  // STR_W_TW_REFUSED
-  { "Erstnutzung", "First used", "1re util." },  // STR_LBL_L_FIRST
-  { "Angelegt",    "Added",      "Ajoutée" },  // STR_LBL_L_ADDED
-  { "TESTDRUCK",   "TEST PRINT", "TEST" },  // STR_LBL_TEST_BAND
+    "Not accepted: a write is already running, or the spool ID is missing." },  // STR_W_TW_REFUSED
+  { "Erstnutzung", "First used" },  // STR_LBL_L_FIRST
+  { "Angelegt",    "Added" },  // STR_LBL_L_ADDED
+  { "TESTDRUCK",   "TEST PRINT" },  // STR_LBL_TEST_BAND
   { "Dieses Feature hat viel Zeit gekostet. Ich freue mich über eine Spende.",
-    "This feature took a lot of time. I'd be glad about a donation.",
-    "Cette fonction a pris beaucoup de temps. Un don me ferait plaisir." },  // STR_LBL_TEST_DONATE
-  { "Für OpenSpoolman",             "For OpenSpoolman",             "OpenSpoolman" },  // STR_OSM_TAG
-  { "Bambu-UUID auch in extra.tag", "Bambu UUID also in extra.tag", "UUID Bambu en extra.tag" },  // STR_OSM_TAG_SUB
+    "This feature took a lot of time. I'd be glad about a donation." },  // STR_LBL_TEST_DONATE
+  { "Für OpenSpoolman",             "For OpenSpoolman" },  // STR_OSM_TAG
+  { "Bambu-UUID auch in extra.tag", "Bambu UUID also in extra.tag" },  // STR_OSM_TAG_SUB
   { "OpenSpoolman kennt die nativen Tags von Spoolman noch nicht. Es findet eine Bambu-Spule über die UUID im Feld extra.tag.\n\nIst das an, schreibt die Waage die UUID beim Verknüpfen zusätzlich dort hinein und legt das Feld an, falls es fehlt. Andere Tags betrifft das nicht.",
-    "OpenSpoolman does not know Spoolman's native tags yet. It finds a Bambu spool by the UUID in the field extra.tag.\n\nWith this on, the scale also writes the UUID there when linking, and creates the field if it is missing. Other tags are not affected.",
-    "OpenSpoolman ignore encore les tags natifs. Il trouve une bobine Bambu par l'UUID dans extra.tag.\n\nActivé, la balance y écrit aussi l'UUID lors d'une liaison et crée le champ s'il manque. Les autres tags ne sont pas concernés." },  // STR_OSM_TAG_INFO
-  { "Alles eingerichtet", "All set",            "Tout est prêt" },  // STR_EF_HEAD_OK
-  { "Es fehlen Felder",   "Fields are missing", "Champs absents" },  // STR_EF_HEAD_MISSING
-  { "Anlegen",            "Create",             "Créer" },  // STR_EF_BTN_CREATE
-  { "Kein Feld nötig",    "No field needed",    "Pas de champ" },  // STR_EF_NATIVE_SUB
+    "OpenSpoolman does not know Spoolman's native tags yet. It finds a Bambu spool by the UUID in the field extra.tag.\n\nWith this on, the scale also writes the UUID there when linking, and creates the field if it is missing. Other tags are not affected." },  // STR_OSM_TAG_INFO
+  { "Alles eingerichtet", "All set" },  // STR_EF_HEAD_OK
+  { "Es fehlen Felder",   "Fields are missing" },  // STR_EF_HEAD_MISSING
+  { "Anlegen",            "Create" },  // STR_EF_BTN_CREATE
+  { "Kein Feld nötig",    "No field needed" },  // STR_EF_NATIVE_SUB
   { "Für das Update %s muss der Speicherbereich für die Firmware vergrößert werden. Das geht nur einmalig per USB-Kabel über den Web-Flasher: etwa 2 Minuten, alle Einstellungen bleiben erhalten. Danach kommen Updates wieder wie gewohnt drahtlos.",
-    "For the update %s, the storage area for the firmware has to be enlarged. That only works once over a USB cable with the web flasher: about 2 minutes, every setting is kept. After that, updates arrive over the air as usual.",
-    "Pour la mise à jour %s, la zone mémoire du firmware doit être agrandie. Cela ne se fait qu'une fois, par câble USB avec le Web Flasher : environ 2 minutes, tous les réglages sont conservés. Ensuite, les mises à jour arrivent sans fil comme avant." },  // STR_PART_HINT_BLOCKED
-  { "Später", "Later",
-    "Plus tard" },  // STR_PART_HINT_LATER
-  { "Web-Flasher", "Web flasher",
-    "Web Flasher" },  // STR_PART_HINT_QR
-  { "%s passt nicht mehr: einmal per USB flashen", "%s no longer fits: flash once over USB",
-    "%s trop grand : flasher par USB" },  // STR_GH_OTA_TOO_BIG
-  { "Firmware wird hochgeladen", "Uploading the firmware",
-    "Envoi du firmware" },  // STR_W_FW_UPLOADING
+    "For the update %s, the storage area for the firmware has to be enlarged. That only works once over a USB cable with the web flasher: about 2 minutes, every setting is kept. After that, updates arrive over the air as usual." },  // STR_PART_HINT_BLOCKED
+  { "Später", "Later" },  // STR_PART_HINT_LATER
+  { "Web-Flasher", "Web flasher" },  // STR_PART_HINT_QR
+  { "%s passt nicht mehr: einmal per USB flashen", "%s no longer fits: flash once over USB" },  // STR_GH_OTA_TOO_BIG
+  { "Firmware wird hochgeladen", "Uploading the firmware" },  // STR_W_FW_UPLOADING
   { "Die Datei ist größer als der Speicher dieser Waage ({s}). Einmal per USB über den Web-Flasher aktualisieren, dann passt sie.",
-    "The file is larger than the storage of this scale ({s}). Update once over USB with the web flasher, then it fits.",
-    "Le fichier est plus grand que la mémoire de cette balance ({s}). Mettez à jour une fois par USB avec le Web Flasher, ensuite il tiendra." },  // STR_W_FW_TOOBIG
+    "The file is larger than the storage of this scale ({s}). Update once over USB with the web flasher, then it fits." },  // STR_W_FW_TOOBIG
   { "Bietet der Flasher \"Install\" statt \"Update\" an, das Häkchen bei \"Erase\" nicht setzen, sonst sind WLAN und Kalibrierung weg.",
-    "If the flasher offers \"Install\" instead of \"Update\", leave the \"Erase\" box unticked, or WiFi and calibration are gone.",
-    "Si le flasher propose « Install » au lieu de « Update », ne cochez pas « Erase », sinon le WiFi et l'étalonnage sont perdus." },  // STR_PART_HINT_ERASE
+    "If the flasher offers \"Install\" instead of \"Update\", leave the \"Erase\" box unticked, or WiFi and calibration are gone." },  // STR_PART_HINT_ERASE
   { "Der Server hat das Anfangsgewicht nicht übernommen. Es gilt weiter der alte Wert.",
-    "The server did not accept the initial weight. The old value still stands.",
-    "Le serveur n'a pas accepté le poids initial. L'ancienne valeur reste valable." },  // STR_INIT_W_FAIL_TEXT
+    "The server did not accept the initial weight. The old value still stands." },  // STR_INIT_W_FAIL_TEXT
   // Empty spool weight, weighed or typed in (issue #40)
-  { "Leergewicht der Spule", "Empty spool weight",
-    "Poids de la bobine vide" },  // STR_TARE_CHOICE_TITLE
-  { "Leere Spule wiegen\njetzt auf der Waage: %.0f g", "Weigh the empty spool\non the scale now: %.0f g",
-    "Peser la bobine vide\nsur la balance : %.0f g" },  // STR_TARE_CHOICE_WEIGH
-  { "Wert eingeben\nbekannt oder vom Hersteller", "Type in a value\nknown or from the maker",
-    "Saisir une valeur\nconnue ou du fabricant" },  // STR_TARE_CHOICE_TYPE
-  { "Leergewicht eingeben", "Enter empty spool weight",
-    "Saisir le poids à vide" },  // STR_TARE_ENTER_TITLE
-  { "Waage %.0f g\n- Spule %.0f g\n= Rest %.0f g", "Scale %.0f g\n- spool %.0f g\n= %.0f g left",
-    "Balance %.0f g\n- bobine %.0f g\n= reste %.0f g" },  // STR_TARE_ENTER_REST
-  { "Leergewicht der Spule ohne Filament, %.0f bis %.0f g", "Weight of the spool without filament, %.0f to %.0f g",
-    "Poids de la bobine sans filament, %.0f à %.0f g" },  // STR_TARE_ENTER_RANGE
-  { "Mehr als auf der Waage liegt", "More than is on the scale",
-    "Plus que sur la balance" },  // STR_TARE_ENTER_OVER
+  { "Leergewicht der Spule", "Empty spool weight" },  // STR_TARE_CHOICE_TITLE
+  { "Leere Spule wiegen\njetzt auf der Waage: %.0f g", "Weigh the empty spool\non the scale now: %.0f g" },  // STR_TARE_CHOICE_WEIGH
+  { "Wert eingeben\nbekannt oder vom Hersteller", "Type in a value\nknown or from the maker" },  // STR_TARE_CHOICE_TYPE
+  { "Leergewicht eingeben", "Enter empty spool weight" },  // STR_TARE_ENTER_TITLE
+  { "Waage %.0f g\n- Spule %.0f g\n= Rest %.0f g", "Scale %.0f g\n- spool %.0f g\n= %.0f g left" },  // STR_TARE_ENTER_REST
+  { "Leergewicht der Spule ohne Filament, %.0f bis %.0f g", "Weight of the spool without filament, %.0f to %.0f g" },  // STR_TARE_ENTER_RANGE
+  { "Mehr als auf der Waage liegt", "More than is on the scale" },  // STR_TARE_ENTER_OVER
   // What else a Bambu tag says, on the tag card and the tags page
-  { "Trocknen",     "Drying",        "Séchage" },  // STR_W_TAG_DRY
-  { "Bambu-Code",   "Bambu code",    "Code Bambu" },  // STR_W_TAG_CODE
-  { "Zweite Farbe", "Second colour", "2e couleur" },  // STR_W_TAG_COLOR2
+  { "Trocknen",     "Drying" },  // STR_W_TAG_DRY
+  { "Bambu-Code",   "Bambu code" },  // STR_W_TAG_CODE
+  { "Zweite Farbe", "Second colour" },  // STR_W_TAG_COLOR2
   // The Bambu catalog's card on the tags page
-  { "Bambu-Katalog", "Bambu catalog",
-    "Catalogue Bambu" },  // STR_W_BCAT_TITLE
-  { "Noch nicht geladen.", "Not loaded yet.",
-    "Pas encore chargé." },  // STR_W_BCAT_NONE
-  { "%d Farben, geladen am %s, zuletzt geprüft am %s.", "%d colours, loaded on %s, last checked on %s.",
-    "%d couleurs, chargé le %s, vérifié le %s." },  // STR_W_BCAT_STATE
-  { "Wird geladen ...", "Loading ...",
-    "Chargement ..." },  // STR_W_BCAT_BUSY
-  { "Laden fehlgeschlagen: %s.", "Loading failed: %s.",
-    "Échec du chargement : %s." },  // STR_W_BCAT_FAIL
-  { "Laden", "Load",
-    "Charger" },  // STR_W_BCAT_LOAD
-  { "Aktualisieren", "Update",
-    "Mettre à jour" },  // STR_W_BCAT_UPDATE
+  { "Bambu-Katalog", "Bambu catalog" },  // STR_W_BCAT_TITLE
+  { "Noch nicht geladen.", "Not loaded yet." },  // STR_W_BCAT_NONE
+  { "%d Farben, geladen am %s, zuletzt geprüft am %s.", "%d colours, loaded on %s, last checked on %s." },  // STR_W_BCAT_STATE
+  { "Wird geladen ...", "Loading ..." },  // STR_W_BCAT_BUSY
+  { "Laden fehlgeschlagen: %s.", "Loading failed: %s." },  // STR_W_BCAT_FAIL
+  { "Laden", "Load" },  // STR_W_BCAT_LOAD
+  { "Aktualisieren", "Update" },  // STR_W_BCAT_UPDATE
   { "Die Waage holt die Farbtabelle aus BambuStudio (GitHub, rund 230 KB) und speichert eine kompakte Kopie. Danach zeigt sie bei jedem Bambu-Tag den Farbnamen und die Artikelnummer, auch ohne Internet. Bambu ergänzt die Tabelle, wenn neue Farben erscheinen: Die Waage sieht einmal am Tag nach und lädt nur, wenn sich etwas geändert hat. Das folgt dem Schalter für den automatischen Update-Check.",
-    "The scale fetches the colour table from BambuStudio (GitHub, about 230 KB) and keeps a compact copy. From then on it shows the colour name and article number of every Bambu tag, offline as well. Bambu extends the table when new colours come out: the scale looks once a day and only downloads when something changed. This follows the switch for the automatic update check.",
-    "La balance récupère la table des couleurs de BambuStudio (GitHub, environ 230 Ko) et en garde une copie compacte. Elle affiche ensuite le nom de la couleur et la référence de chaque tag Bambu, même hors ligne. Bambu complète la table à la sortie de nouvelles couleurs : la balance vérifie une fois par jour et ne télécharge que si quelque chose a changé. Cela suit l'interrupteur de la recherche automatique de mises à jour." },  // STR_W_BCAT_NOTE
-  { "Unverändert, nichts neu geladen.", "Unchanged, nothing downloaded.",
-    "Inchangé, rien téléchargé." },  // STR_W_BCAT_UNCHANGED
+    "The scale fetches the colour table from BambuStudio (GitHub, about 230 KB) and keeps a compact copy. From then on it shows the colour name and article number of every Bambu tag, offline as well. Bambu extends the table when new colours come out: the scale looks once a day and only downloads when something changed. This follows the switch for the automatic update check." },  // STR_W_BCAT_NOTE
+  { "Unverändert, nichts neu geladen.", "Unchanged, nothing downloaded." },  // STR_W_BCAT_UNCHANGED
   // https to the backend
-  { "Zertifikat nicht prüfen (nur bei https)", "Do not check the certificate (https only)",
-    "Ne pas vérifier le certificat (https uniquement)" },  // STR_W_TLS_INSECURE
+  { "Zertifikat nicht prüfen (nur bei https)", "Do not check the certificate (https only)" },  // STR_W_TLS_INSECURE
   { "Eine Adresse mit https:// wird verschlüsselt angesprochen. Öffentliche Zertifikate wie Let's Encrypt prüft die Waage selbst. Zeigt der Browser bei deinem Server eine Warnung, weil das Zertifikat selbst signiert ist, schalte das hier ein: Die Verbindung bleibt verschlüsselt, die Waage prüft aber nicht, wer antwortet.",
-    "An address with https:// is reached encrypted. Public certificates such as Let's Encrypt are checked by the scale itself. If your browser warns about your server because its certificate is self-signed, switch this on: the connection stays encrypted, but the scale does not check who answers.",
-    "Une adresse en https:// est contactée de façon chiffrée. La balance vérifie elle-même les certificats publics comme Let's Encrypt. Si votre navigateur affiche un avertissement pour votre serveur parce que son certificat est auto-signé, activez ceci : la connexion reste chiffrée, mais la balance ne vérifie pas qui répond." },  // STR_W_TLS_INSECURE_HINT
-  { "Verbindung offen halten (nur bei https)", "Keep the connection open (https only)",
-    "Garder la connexion ouverte (https uniquement)" },  // STR_W_TLS_KEEP
+    "An address with https:// is reached encrypted. Public certificates such as Let's Encrypt are checked by the scale itself. If your browser warns about your server because its certificate is self-signed, switch this on: the connection stays encrypted, but the scale does not check who answers." },  // STR_W_TLS_INSECURE_HINT
+  { "Verbindung offen halten (nur bei https)", "Keep the connection open (https only)" },  // STR_W_TLS_KEEP
   { "Der Aufbau einer https-Verbindung dauert auf der Waage etwa 0,6 s, eine offene Verbindung antwortet in rund 30 ms. Die Waage öffnet sie schon, wenn eine Spule aufgelegt wird, und schließt sie nach der gewählten Zeit ohne Anfrage. 30 Minuten lohnen sich nur, wenn dein Server die Verbindung so lange offen lässt.",
-    "Opening an https connection takes the scale about 0.6 s, an open connection answers in about 30 ms. The scale opens it as soon as a spool is put on, and closes it after the chosen time without a request. 30 minutes only pay off if your server keeps the connection open that long.",
-    "Ouvrir une connexion https prend environ 0,6 s à la balance, une connexion ouverte répond en 30 ms environ. La balance l'ouvre dès qu'une bobine est posée et la ferme après le délai choisi sans requête. 30 minutes ne servent que si votre serveur garde la connexion ouverte aussi longtemps." },  // STR_W_TLS_KEEP_HINT
+    "Opening an https connection takes the scale about 0.6 s, an open connection answers in about 30 ms. The scale opens it as soon as a spool is put on, and closes it after the chosen time without a request. 30 minutes only pay off if your server keeps the connection open that long." },  // STR_W_TLS_KEEP_HINT
   // The address screen on the device
-  { "https: im Browser", "https: in the browser", "https : navigateur" },  // STR_SP_HTTPS_HINT
-  { "https-Adresse",     "https address",         "Adresse https" },  // STR_SP_HTTPS_TITLE
+  { "https: im Browser", "https: in the browser" },  // STR_SP_HTTPS_HINT
+  { "https-Adresse",     "https address" },  // STR_SP_HTTPS_TITLE
   // The printer page's print position card, and the calibration page
-  { "Druckposition",          "Print position",         "Position d'impression" },  // STR_W_P_CAL_TITLE
-  { "Lage der Rolle",         "Roll position",          "Position du rouleau" },  // STR_W_P_CAL_ROLL
-  { "Links",                  "Left",                   "Gauche" },  // STR_W_P_CAL_LEFT
-  { "Mitte",                  "Centre",                 "Centre" },  // STR_W_P_CAL_CENTER
-  { "Rechts",                 "Right",                  "Droite" },  // STR_W_P_CAL_RIGHT
-  { "Versatz",                "Offset",                 "Décalage" },  // STR_W_P_CAL_OFFSET
-  { "Kalibrierseite drucken", "Print calibration page", "Imprimer la page de calibrage" },  // STR_W_P_CAL_PRINT
+  { "Druckposition",          "Print position" },  // STR_W_P_CAL_TITLE
+  { "Lage der Rolle",         "Roll position" },  // STR_W_P_CAL_ROLL
+  { "Links",                  "Left" },  // STR_W_P_CAL_LEFT
+  { "Mitte",                  "Centre" },  // STR_W_P_CAL_CENTER
+  { "Rechts",                 "Right" },  // STR_W_P_CAL_RIGHT
+  { "Versatz",                "Offset" },  // STR_W_P_CAL_OFFSET
+  { "Kalibrierseite drucken", "Print calibration page" },  // STR_W_P_CAL_PRINT
   { "Trag die erste Zahl ein, die links auf dem Etikett steht. Sitzt der Rahmen danach nicht mittig, stell mit − und + nach.",
-    "Enter the first number on the left of the label. If the frame is not centred afterwards, adjust with − and +.",
-    "Saisissez le premier nombre à gauche de l'étiquette. Si le cadre n'est pas centré ensuite, ajustez avec − et +." },  // STR_W_P_CAL_HINT
-  { "Erste Zahl links = Versatz", "Leftmost number = offset", "Nombre à gauche = décalage" },  // STR_LBL_CAL_EDGE
+    "Enter the first number on the left of the label. If the frame is not centred afterwards, adjust with − and +." },  // STR_W_P_CAL_HINT
+  { "Erste Zahl links = Versatz", "Leftmost number = offset" },  // STR_LBL_CAL_EDGE
   { "Mehr als 1 mm Rand links und rechts vom Rahmen: Etikettgröße prüfen.",
-    "More than 1 mm margin left and right of the frame: check the label size.",
-    "Plus de 1 mm de marge à gauche et à droite du cadre : vérifiez la taille de l'étiquette." },  // STR_W_P_CAL_HINT2
+    "More than 1 mm margin left and right of the frame: check the label size." },  // STR_W_P_CAL_HINT2
   // The print position screen on the device
   { "Kalibrierseite drucken, dann die erste Zahl links auf dem Etikett einstellen.",
-    "Print the calibration page, then set the first number on the left of the label.",
-    "Imprimez la page de calibrage, puis réglez le 1er nombre à gauche." },  // STR_PRN_OFFSET_HINT
+    "Print the calibration page, then set the first number on the left of the label." },  // STR_PRN_OFFSET_HINT
   { "Wo die Rolle unter dem Druckkopf läuft, hängt davon ab, wie sie im Halter sitzt. Die Kalibrierseite druckt ein Lineal über den ganzen Kopf: Die erste Zahl links auf dem Etikett ist der Versatz. Sitzt der Rahmen danach mit gleichem Rand links und rechts, passt es. Gedrückt halten zählt schnell.",
-    "Where the roll runs under the head depends on how it sits in the holder. The calibration page prints a ruler across the whole head: the first number on the left of the label is the offset. Once the frame has the same margin left and right, it is right. Hold a button to count fast.",
-    "L'endroit où le rouleau passe sous la tête dépend de son support. La page de calibrage imprime une règle sur toute la tête : le premier nombre à gauche de l'étiquette est le décalage. Quand le cadre a la même marge des deux côtés, c'est bon. Maintenez un bouton pour aller vite." },  // STR_PRN_OFFSET_HELP
+    "Where the roll runs under the head depends on how it sits in the holder. The calibration page prints a ruler across the whole head: the first number on the left of the label is the offset. Once the frame has the same margin left and right, it is right. Hold a button to count fast." },  // STR_PRN_OFFSET_HELP
   // Thermal labels and the dryer
   { "Beim Trocknen mit hoher Temperatur wird das Etikett auf der Spule schwarz.",
-    "Drying at a high temperature turns the label on the spool black.",
-    "Un séchage à haute température noircit l'étiquette sur la bobine." },  // STR_PRN_HEAT_SHORT
+    "Drying at a high temperature turns the label on the spool black." },  // STR_PRN_HEAT_SHORT
   { "Die Etiketten sind Thermopapier: Der Drucker färbt sie ohne Tinte, allein mit Wärme. Dieselbe Reaktion löst auch das Trocknen aus. Auf einer Spule, die mit hoher Temperatur getrocknet wird, färbt sich das ganze Etikett schwarz, im AMS HT bei 85 °C meist schon beim ersten Mal. Bei niedrigeren Temperaturen geschieht das langsamer und kann sich über mehrere Trocknungen aufbauen. Schrift und QR-Code sind danach nicht mehr lesbar.",
-    "The labels are thermal paper: the printer colours them without ink, by heat alone. Drying sets off the same reaction. On a spool dried at a high temperature the whole label turns black, in the AMS HT at 85 °C mostly the very first time. At lower temperatures it happens more slowly and can build up over several drying runs. Text and QR code can no longer be read afterwards.",
-    "Les étiquettes sont en papier thermique : l'imprimante les colore sans encre, par la chaleur. Le séchage déclenche la même réaction. Sur une bobine séchée à haute température, toute l'étiquette noircit, dans l'AMS HT à 85 °C souvent dès la première fois. Plus bas, cela va plus lentement et peut s'accumuler sur plusieurs séchages. Texte et code QR deviennent illisibles." },  // STR_PRN_HEAT_HELP
+    "The labels are thermal paper: the printer colours them without ink, by heat alone. Drying sets off the same reaction. On a spool dried at a high temperature the whole label turns black, in the AMS HT at 85 °C mostly the very first time. At lower temperatures it happens more slowly and can build up over several drying runs. Text and QR code can no longer be read afterwards." },  // STR_PRN_HEAT_HELP
   // A Bambu tag that does not describe the spool it is linked to
-  { "Passt nicht zum Tag",       "Does not match the tag",       "Diffère du tag" },  // STR_LINK_MISMATCH_TITLE
-  { "Trotzdem verknüpfen",       "Link anyway",                  "Lier quand même" },  // STR_BTN_LINK_ANYWAY
-  { "Tag passt nicht zur Spule", "Tag does not match the spool",
-    "Le tag ne correspond pas" },  // STR_TAG_MISMATCH_STATUS
+  { "Passt nicht zum Tag",       "Does not match the tag" },  // STR_LINK_MISMATCH_TITLE
+  { "Trotzdem verknüpfen",       "Link anyway" },  // STR_BTN_LINK_ANYWAY
+  { "Tag passt nicht zur Spule", "Tag does not match the spool" },  // STR_TAG_MISMATCH_STATUS
   { "Der Tag passt nicht zu Spule #%d.\nTag: %s\nSpule: %s\nTrotzdem verknüpfen?",
-    "The tag does not match spool #%d.\nTag: %s\nSpool: %s\nLink anyway?",
-    "Le tag ne correspond pas à la bobine #%d.\nTag : %s\nBobine : %s\nLier quand même ?" },  // STR_W_TL_MISMATCH
-  { "Anzeige: Spule #%d", "Showing spool #%d", "Vue : bobine #%d" },  // STR_TAG_VIEW_SPOOL
+    "The tag does not match spool #%d.\nTag: %s\nSpool: %s\nLink anyway?" },  // STR_W_TL_MISMATCH
+  { "Anzeige: Spule #%d", "Showing spool #%d" },  // STR_TAG_VIEW_SPOOL
   // Web: colour scheme
-  { "Design",     "Theme",         "Thème" },  // STR_W_NAV_THEME
-  { "Farbschema", "Colour scheme", "Palette de couleurs" },  // STR_W_C_THEME
+  { "Design",     "Theme" },  // STR_W_NAV_THEME
+  { "Farbschema", "Colour scheme" },  // STR_W_C_THEME
   { "Gilt für die Waage und diese Weboberfläche. Die Waage startet dafür neu, alle Einstellungen bleiben erhalten.",
-    "Applies to the scale and to this web interface. The scale restarts for it; every setting is kept.",
-    "S'applique à la balance et à cette interface web. La balance redémarre pour cela, tous les réglages sont conservés." },  // STR_W_THEME_HINT
-  { "Dunkel", "Dark",
-    "Sombre" },  // STR_W_THEME_DARK
-  { "Hell", "Light",
-    "Clair" },  // STR_W_THEME_LIGHT
-  { "Aktiv", "Active",
-    "Actif" },  // STR_W_THEME_ACTIVE
-  { "Übernehmen und neu starten", "Apply and restart",
-    "Appliquer et redémarrer" },  // STR_W_THEME_APPLY
-  { "Gespeichert. Gilt ab dem nächsten Neustart der Waage.", "Saved. Takes effect when the scale next restarts.",
-    "Enregistré. Actif au prochain redémarrage de la balance." },  // STR_W_THEME_LATER
-  { "Die Waage startet neu, die Seite lädt gleich von selbst.", "The scale is restarting, this page reloads by itself.",
-    "La balance redémarre, la page se recharge d'elle-même." },  // STR_W_THEME_RESTARTING
-  { "Spoolman dunkel", "Spoolman dark",
-    "Spoolman sombre" },  // STR_W_THEME_SPOOLMAN_DARK
-  { "Spoolman hell", "Spoolman light",
-    "Spoolman clair" },  // STR_W_THEME_SPOOLMAN_LIGHT
-  { "FilaMan dunkel", "FilaMan dark",
-    "FilaMan sombre" },  // STR_W_THEME_FILAMAN_DARK
-  { "FilaMan hell", "FilaMan light",
-    "FilaMan clair" },  // STR_W_THEME_FILAMAN_LIGHT
-  { "Farben vom Backend", "Backend colours",
-    "Couleurs du backend" },  // STR_W_THEME_FOLLOW_H
-  { "Farben folgen dem Backend", "Colours follow the backend",
-    "Les couleurs suivent le backend" },  // STR_W_THEME_FOLLOW
-  { "FilaMan und Spoolman bringen eigene Farben mit, BamBuddy behält die Standardfarben. Hell oder dunkel kommt aus deiner Wahl oben.", "FilaMan and Spoolman bring their own colours, BamBuddy keeps the standard ones. Light or dark comes from your choice above.",
-    "FilaMan et Spoolman apportent leurs propres couleurs, BamBuddy garde les couleurs standard. Clair ou sombre suit votre choix ci-dessus." },  // STR_W_THEME_FOLLOW_HINT
-  { "Schema nach dem Neustart", "Scheme after restart",
-    "Thème après redémarrage" },  // STR_W_THEME_AFTER
-  { "Eigene Farben", "Your own colours",
-    "Vos couleurs" },  // STR_W_THEME_OWN_H
-  { "Auf dem gewählten Schema. Jede Farbe behält ihre Helligkeit, Text bleibt so gut lesbar wie vorher.", "On top of the scheme. Every colour keeps its brightness, so text stays as readable as before.",
-    "Par-dessus le thème. Chaque couleur garde sa luminosité, le texte reste aussi lisible qu'avant." },  // STR_W_THEME_OWN_HINT
-  { "Akzent", "Accent",
-    "Accent" },  // STR_W_THEME_ACCENT
-  { "Titel, aktive Auswahl, Schieberegler, Links.", "Titles, the active choice, sliders, links.",
-    "Titres, choix actif, curseurs, liens." },  // STR_W_THEME_ACCENT_HINT
-  { "Grundton", "Ground tone",
-    "Teinte de fond" },  // STR_W_THEME_TONE
-  { "Hintergrund, Flächen, Linien und die graue Schrift.", "Background, surfaces, lines and the grey text.",
-    "Fond, surfaces, lignes et texte gris." },  // STR_W_THEME_TONE_HINT
-  { "Vom Schema", "Scheme's own",
-    "Celle du thème" },  // STR_W_THEME_SCHEME_OWN
-  { "Eigene Farbe", "Own colour",
-    "Couleur libre" },  // STR_W_THEME_OWN_COLOUR
-  { "Farbton", "Hue",
-    "Teinte" },  // STR_W_THEME_HUE
-  { "Stärke", "Strength",
-    "Intensité" },  // STR_W_THEME_STRENGTH
-  { "Links grau, in der Mitte wie das Schema, rechts kräftiger.", "Grey on the left, as the scheme in the middle, stronger on the right.",
-    "Gris à gauche, comme le thème au milieu, plus soutenu à droite." },  // STR_W_THEME_STRENGTH_HINT
-  { "Vorschau", "Preview",
-    "Aperçu" },  // STR_W_THEME_PREVIEW
-  { "Zurück zu den Farben des Schemas", "Back to the scheme's colours",
-    "Revenir aux couleurs du thème" },  // STR_W_THEME_RESET
-  { "auf dem Hintergrund", "on the background",
-    "sur le fond" },  // STR_W_THEME_ON_BG
-  { "+ eigene Farben", "+ own colours",
-    "+ couleurs perso" },  // STR_W_THEME_PLUS_OWN
-  { "Orange", "Orange",
-    "Orange" },  // STR_W_COL_ORANGE
-  { "Pink", "Pink",
-    "Rose" },  // STR_W_COL_PINK
-  { "Blau", "Blue",
-    "Bleu" },  // STR_W_COL_BLUE
-  { "Violett", "Violet",
-    "Violet" },  // STR_W_COL_VIOLET
-  { "Gelb", "Yellow",
-    "Jaune" },  // STR_W_COL_YELLOW
-  { "Petrol", "Petrol",
-    "Pétrole" },  // STR_W_COL_PETROL
-  { "Rot", "Red",
-    "Rouge" },  // STR_W_COL_RED
-  { "Grün", "Green",
-    "Vert" },  // STR_W_COL_GREEN
-  { "Sand", "Sand",
-    "Sable" },  // STR_W_COL_SAND
+    "Applies to the scale and to this web interface. The scale restarts for it; every setting is kept." },  // STR_W_THEME_HINT
+  { "Dunkel", "Dark" },  // STR_W_THEME_DARK
+  { "Hell", "Light" },  // STR_W_THEME_LIGHT
+  { "Aktiv", "Active" },  // STR_W_THEME_ACTIVE
+  { "Übernehmen und neu starten", "Apply and restart" },  // STR_W_THEME_APPLY
+  { "Gespeichert. Gilt ab dem nächsten Neustart der Waage.", "Saved. Takes effect when the scale next restarts." },  // STR_W_THEME_LATER
+  { "Die Waage startet neu, die Seite lädt gleich von selbst.", "The scale is restarting, this page reloads by itself." },  // STR_W_THEME_RESTARTING
+  { "Spoolman dunkel", "Spoolman dark" },  // STR_W_THEME_SPOOLMAN_DARK
+  { "Spoolman hell", "Spoolman light" },  // STR_W_THEME_SPOOLMAN_LIGHT
+  { "FilaMan dunkel", "FilaMan dark" },  // STR_W_THEME_FILAMAN_DARK
+  { "FilaMan hell", "FilaMan light" },  // STR_W_THEME_FILAMAN_LIGHT
+  { "Farben vom Backend", "Backend colours" },  // STR_W_THEME_FOLLOW_H
+  { "Farben folgen dem Backend", "Colours follow the backend" },  // STR_W_THEME_FOLLOW
+  { "FilaMan und Spoolman bringen eigene Farben mit, BamBuddy behält die Standardfarben. Hell oder dunkel kommt aus deiner Wahl oben.", "FilaMan and Spoolman bring their own colours, BamBuddy keeps the standard ones. Light or dark comes from your choice above." },  // STR_W_THEME_FOLLOW_HINT
+  { "Schema nach dem Neustart", "Scheme after restart" },  // STR_W_THEME_AFTER
+  { "Eigene Farben", "Your own colours" },  // STR_W_THEME_OWN_H
+  { "Auf dem gewählten Schema. Jede Farbe behält ihre Helligkeit, Text bleibt so gut lesbar wie vorher.", "On top of the scheme. Every colour keeps its brightness, so text stays as readable as before." },  // STR_W_THEME_OWN_HINT
+  { "Akzent", "Accent" },  // STR_W_THEME_ACCENT
+  { "Titel, aktive Auswahl, Schieberegler, Links.", "Titles, the active choice, sliders, links." },  // STR_W_THEME_ACCENT_HINT
+  { "Grundton", "Ground tone" },  // STR_W_THEME_TONE
+  { "Hintergrund, Flächen, Linien und die graue Schrift.", "Background, surfaces, lines and the grey text." },  // STR_W_THEME_TONE_HINT
+  { "Vom Schema", "Scheme's own" },  // STR_W_THEME_SCHEME_OWN
+  { "Eigene Farbe", "Own colour" },  // STR_W_THEME_OWN_COLOUR
+  { "Farbton", "Hue" },  // STR_W_THEME_HUE
+  { "Stärke", "Strength" },  // STR_W_THEME_STRENGTH
+  { "Links grau, in der Mitte wie das Schema, rechts kräftiger.", "Grey on the left, as the scheme in the middle, stronger on the right." },  // STR_W_THEME_STRENGTH_HINT
+  { "Vorschau", "Preview" },  // STR_W_THEME_PREVIEW
+  { "Zurück zu den Farben des Schemas", "Back to the scheme's colours" },  // STR_W_THEME_RESET
+  { "auf dem Hintergrund", "on the background" },  // STR_W_THEME_ON_BG
+  { "+ eigene Farben", "+ own colours" },  // STR_W_THEME_PLUS_OWN
+  { "Orange", "Orange" },  // STR_W_COL_ORANGE
+  { "Pink", "Pink" },  // STR_W_COL_PINK
+  { "Blau", "Blue" },  // STR_W_COL_BLUE
+  { "Violett", "Violet" },  // STR_W_COL_VIOLET
+  { "Gelb", "Yellow" },  // STR_W_COL_YELLOW
+  { "Petrol", "Petrol" },  // STR_W_COL_PETROL
+  { "Rot", "Red" },  // STR_W_COL_RED
+  { "Grün", "Green" },  // STR_W_COL_GREEN
+  { "Sand", "Sand" },  // STR_W_COL_SAND
   { "Helle Schemata: Beim Scrollen und beim Wechsel zwischen Screens zeigt das Display sichtbare Schlieren, weil es jedes Bild in Streifen aufbaut. Dunkle Schemata wirken dabei ruhiger.",
-    "Light schemes: while scrolling and when screens change, the display shows visible smearing, because it builds every frame in strips. Dark schemes look calmer there.",
-    "Thèmes clairs : pendant le défilement et lors des changements d'écran, l'affichage laisse des traînées visibles, car il construit chaque image par bandes. Les thèmes sombres paraissent plus calmes." },  // STR_W_THEME_LIGHT_NOTE
-  { "Tag gehört zu Filament #%d", "Tag belongs to filament #%d",
-    "Tag lié au filament #%d" },  // STR_TAG_ON_FILAMENT
-  { "Server verlangt einen Zugang", "Server asks for access",
-    "Le serveur exige un accès" },  // STR_SM_AUTH_MISSING
-  { "Zugang abgelehnt", "Access rejected",
-    "Accès refusé" },  // STR_SM_AUTH_REJECTED
-  { "Nur ausfüllen, wenn ein Proxy mit Passwort davor steht oder der Server einen Schlüssel verlangt.", "Only fill this in when a proxy with a password sits in front of it or the server asks for a key.",
-    "À remplir seulement si un proxy avec mot de passe est devant ou si le serveur demande une clé." },  // STR_W_SM_AUTH_HINT
-  { "Zugang", "Access",
-    "Accès" },  // STR_W_SM_AUTH_KIND
-  { "Keiner", "None",
-    "Aucun" },  // STR_W_SM_AUTH_NONE
-  { "API-Key (X-API-Key)", "API key (X-API-Key)",
-    "Clé d'API (X-API-Key)" },  // STR_W_SM_AUTH_KEY
-  { "Token (Bearer)", "Token (Bearer)",
-    "Jeton (Bearer)" },  // STR_W_SM_AUTH_BEARER
-  { "Benutzer und Passwort", "User and password",
-    "Utilisateur et mot de passe" },  // STR_W_SM_AUTH_BASIC
-  { "Benutzer", "User",
-    "Utilisateur" },  // STR_W_SM_USER
-  { "Schlüssel oder Passwort", "Key or password",
-    "Clé ou mot de passe" },  // STR_W_SM_SECRET
-  { "Die Adresse beginnt mit http://, der Zugang geht also unverschlüsselt durchs Netz. Schützt vor fremden Schreibzugriffen, nicht vor Mitlesen im selben Netz.", "The address starts with http://, so the access crosses the network unencrypted. It keeps others from writing, not from listening on the same network.",
-    "L'adresse commence par http://, l'accès circule donc sans chiffrement. Il empêche les écritures d'autrui, pas l'écoute sur le même réseau." },  // STR_W_SM_AUTH_PLAIN
-  { "Webseite", "Web page",
-    "Page web" },  // STR_W_THEME_WEB_H
-  { "Hell oder dunkel wie das System", "Light or dark as the system sets it",
-    "Clair ou sombre selon le système" },  // STR_W_THEME_WEB_OS
-  { "Nur diese Webseite: Sie folgt der Einstellung von Gerät oder Browser, in der Farbfamilie der Waage. Die Waage bleibt, wie oben gewählt. Wirkt sofort, ohne Neustart.", "This web page only: it follows the device or browser setting, in the scale's colour family. The scale stays as chosen above. Takes effect at once, without a restart.",
-    "Cette page web uniquement : elle suit le réglage de l'appareil ou du navigateur, dans la famille de couleurs de la balance. La balance reste comme choisi ci-dessus. Effet immédiat, sans redémarrage." },  // STR_W_THEME_WEB_OS_HINT
-  { "Zu lang: höchstens %u Zeichen. Nichts gespeichert.", "Too long: %u characters at most. Nothing saved.",
-    "Trop long : %u caractères au maximum. Rien enregistré." },  // STR_W_SM_SECRET_LONG
-  { "Der Zugang wurde für %s eingegeben und geht nicht an die neue Adresse. Bitte für diese Adresse neu eingeben.", "This access was entered for %s and is not sent to the new address. Enter it again for this address.",
-    "Cet accès a été saisi pour %s et n'est pas envoyé à la nouvelle adresse. Saisissez-le à nouveau pour celle-ci." },  // STR_W_SM_AUTH_REBIND
+    "Light schemes: while scrolling and when screens change, the display shows visible smearing, because it builds every frame in strips. Dark schemes look calmer there." },  // STR_W_THEME_LIGHT_NOTE
+  { "Tag gehört zu Filament #%d", "Tag belongs to filament #%d" },  // STR_TAG_ON_FILAMENT
+  { "Server verlangt einen Zugang", "Server asks for access" },  // STR_SM_AUTH_MISSING
+  { "Zugang abgelehnt", "Access rejected" },  // STR_SM_AUTH_REJECTED
+  { "Nur ausfüllen, wenn ein Proxy mit Passwort davor steht oder der Server einen Schlüssel verlangt.", "Only fill this in when a proxy with a password sits in front of it or the server asks for a key." },  // STR_W_SM_AUTH_HINT
+  { "Zugang", "Access" },  // STR_W_SM_AUTH_KIND
+  { "Keiner", "None" },  // STR_W_SM_AUTH_NONE
+  { "API-Key (X-API-Key)", "API key (X-API-Key)" },  // STR_W_SM_AUTH_KEY
+  { "Token (Bearer)", "Token (Bearer)" },  // STR_W_SM_AUTH_BEARER
+  { "Benutzer und Passwort", "User and password" },  // STR_W_SM_AUTH_BASIC
+  { "Benutzer", "User" },  // STR_W_SM_USER
+  { "Schlüssel oder Passwort", "Key or password" },  // STR_W_SM_SECRET
+  { "Die Adresse beginnt mit http://, der Zugang geht also unverschlüsselt durchs Netz. Schützt vor fremden Schreibzugriffen, nicht vor Mitlesen im selben Netz.", "The address starts with http://, so the access crosses the network unencrypted. It keeps others from writing, not from listening on the same network." },  // STR_W_SM_AUTH_PLAIN
+  { "Webseite", "Web page" },  // STR_W_THEME_WEB_H
+  { "Hell oder dunkel wie das System", "Light or dark as the system sets it" },  // STR_W_THEME_WEB_OS
+  { "Nur diese Webseite: Sie folgt der Einstellung von Gerät oder Browser, in der Farbfamilie der Waage. Die Waage bleibt, wie oben gewählt. Wirkt sofort, ohne Neustart.", "This web page only: it follows the device or browser setting, in the scale's colour family. The scale stays as chosen above. Takes effect at once, without a restart." },  // STR_W_THEME_WEB_OS_HINT
+  { "Zu lang: höchstens %u Zeichen. Nichts gespeichert.", "Too long: %u characters at most. Nothing saved." },  // STR_W_SM_SECRET_LONG
+  { "Der Zugang wurde für %s eingegeben und geht nicht an die neue Adresse. Bitte für diese Adresse neu eingeben.", "This access was entered for %s and is not sent to the new address. Enter it again for this address." },  // STR_W_SM_AUTH_REBIND
   { "Für Schrift wird die Helligkeit angepasst, bis sie lesbar ist, auf der Waage wie hier. Flächen behalten die gewählte Farbe.",
-    "For text its lightness is adjusted until it reads, on the scale as here. Fills keep the chosen colour.",
-    "Pour le texte, la luminosité est ajustée jusqu'à ce qu'il soit lisible, sur la balance comme ici. Les surfaces gardent la couleur choisie." },  // STR_W_THEME_TEXT_ADJUSTED
+    "For text its lightness is adjusted until it reads, on the scale as here. Fills keep the chosen colour." },  // STR_W_THEME_TEXT_ADJUSTED
   { "Die Farben folgen dem Backend und wechseln beim nächsten Neustart der Waage.",
-    "The colours follow the backend and change when the scale next restarts.",
-    "Les couleurs suivent le backend et changent au prochain redémarrage de la balance." },  // STR_W_BACKEND_THEME_NOTE
-  { "Eigene Farben zurücksetzen", "Reset own colours",
-    "Effacer les couleurs perso" },  // STR_THEME_RESET_OWN
-  { "Akzent und Grundton aus dem Web", "Accent and ground tone from the web",
-    "Accent et teinte de fond du web" },  // STR_THEME_RESET_OWN_SUB
-  { "Noch nicht übernommen", "Not applied yet",
-    "Pas encore appliqué" },  // STR_W_THEME_UNSAVED
-  { "Ins AMS",                         "Into AMS",                            "Dans l'AMS" },  // STR_AMS_MAIN_ASSIGN
+    "The colours follow the backend and change when the scale next restarts." },  // STR_W_BACKEND_THEME_NOTE
+  { "Eigene Farben zurücksetzen", "Reset own colours" },  // STR_THEME_RESET_OWN
+  { "Akzent und Grundton aus dem Web", "Accent and ground tone from the web" },  // STR_THEME_RESET_OWN_SUB
+  { "Noch nicht übernommen", "Not applied yet" },  // STR_W_THEME_UNSAVED
+  { "Ins AMS",                         "Into AMS" },  // STR_AMS_MAIN_ASSIGN
   { "Scan: verknüpfe mit Spule #%d",
-    "Scan: linking to spool #%d",
-    "Scan : liaison bobine #%d" },  // STR_SCAN_LINKING
+    "Scan: linking to spool #%d" },  // STR_SCAN_LINKING
   { "Tag liegt auf, Scan #%d ignoriert",
-    "Tag on reader, scan #%d ignored",
-    "Tag présent, scan #%d ignoré" },  // STR_SCAN_TAG_WINS
+    "Tag on reader, scan #%d ignored" },  // STR_SCAN_TAG_WINS
   { "Spule #%d geladen, jetzt wiegen",
-    "Spool #%d loaded, weigh it now",
-    "Bobine #%d chargée, pesez-la" },  // STR_SCAN_SPOOL_LOADED
+    "Spool #%d loaded, weigh it now" },  // STR_SCAN_SPOOL_LOADED
   { "Spule #%d nicht gefunden",
-    "Spool #%d not found",
-    "Bobine #%d introuvable" },  // STR_SCAN_SPOOL_MISSING
+    "Spool #%d not found" },  // STR_SCAN_SPOOL_MISSING
   { "%s: keine aktive Spule",
-    "%s: no active spool",
-    "%s : aucune bobine" },  // STR_SCAN_NO_ACTIVE
+    "%s: no active spool" },  // STR_SCAN_NO_ACTIVE
   { "EAN %s unbekannt",
-    "EAN %s unknown",
-    "EAN %s inconnu" },  // STR_SCAN_UNKNOWN_ARTICLE
+    "EAN %s unknown" },  // STR_SCAN_UNKNOWN_ARTICLE
   { "%d Spulen passen, bitte auflegen",
-    "%d spools match, put it down",
-    "%d bobines, posez-la" },  // STR_SCAN_MANY_PUT_DOWN
+    "%d spools match, put it down" },  // STR_SCAN_MANY_PUT_DOWN
   { "EAN-Suche braucht Spoolman",
-    "EAN lookup needs Spoolman",
-    "EAN : Spoolman requis" },  // STR_SCAN_NEEDS_SPOOLMAN
-  { "Scan-Suche fehlgeschlagen (%d)",
-    "Scan lookup failed (%d)",
-    "Échec recherche (%d)" },  // STR_SCAN_LOOKUP_FAILED
+    "EAN lookup needs Spoolman" },  // STR_SCAN_NEEDS_SPOOLMAN
   { "Scan: kein WLAN",
-    "Scan: no Wi-Fi",
-    "Scan : sans Wi-Fi" },  // STR_SCAN_NO_WIFI
+    "Scan: no Wi-Fi" },  // STR_SCAN_NO_WIFI
   { "Code nicht erkannt",
-    "Code not recognised",
-    "Code non reconnu" },  // STR_SCAN_UNKNOWN_CODE
+    "Code not recognised" },  // STR_SCAN_UNKNOWN_CODE
   { "Barcode-Scanner",
-    "Barcode scanner",
-    "Lecteur de codes-barres" },  // STR_W_C_SCANNER
+    "Barcode scanner" },  // STR_W_C_SCANNER
   { "Scanner angeschlossen",
-    "Scanner fitted",
-    "Lecteur installé" },  // STR_W_SCANNER_ON
+    "Scanner fitted" },  // STR_W_SCANNER_ON
   { "Ein UART-Scanner wie der GM861 liest Spoolman-QR-Codes, Spulen-Links und den EAN-Code auf dem Karton. Standard: TX des Scanners an GPIO 13 (Pin 6, weiß), RX optional an GPIO 21 (Pin 8). Der Anschluss hat nur 5 V: den TX-Pegel des Scanners vorher messen, er muss bei 3,3 V liegen. GPIO 10 und 11 sind der I2C-Bus und stehen nicht zur Wahl.",
-    "A UART scanner such as the GM861 reads Spoolman QR codes, spool links and the EAN on the box. Default: the scanner's TX to GPIO 13 (pin 6, white), its RX optionally to GPIO 21 (pin 8). The connector only has 5 V: measure the scanner's TX level first, it must sit at 3.3 V. GPIO 10 and 11 are the I2C bus and cannot be chosen.",
-    "Un lecteur UART comme le GM861 lit les QR codes Spoolman, les liens de bobine et l'EAN de la boîte. Par défaut : TX du lecteur sur GPIO 13 (broche 6, blanc), RX en option sur GPIO 21 (broche 8). Le connecteur n'a que 5 V : mesurez d'abord le niveau TX du lecteur, il doit être à 3,3 V. GPIO 10 et 11 sont le bus I2C et ne peuvent pas être choisis." },  // STR_W_SCANNER_HINT
+    "A UART scanner such as the GM861 reads Spoolman QR codes, spool links and the EAN on the box. Default: the scanner's TX to GPIO 13 (pin 6, white), its RX optionally to GPIO 21 (pin 8). The connector only has 5 V: measure the scanner's TX level first, it must sit at 3.3 V. GPIO 10 and 11 are the I2C bus and cannot be chosen." },  // STR_W_SCANNER_HINT
   { "RX-Pin (an TX des Scanners)",
-    "RX pin (to the scanner's TX)",
-    "Broche RX (TX du lecteur)" },  // STR_W_SCANNER_RX
+    "RX pin (to the scanner's TX)" },  // STR_W_SCANNER_RX
   { "TX-Pin (an RX des Scanners)",
-    "TX pin (to the scanner's RX)",
-    "Broche TX (RX du lecteur)" },  // STR_W_SCANNER_TX
+    "TX pin (to the scanner's RX)" },  // STR_W_SCANNER_TX
   { "Baudrate",
-    "Baud rate",
-    "Débit en bauds" },  // STR_W_SCANNER_BAUD
+    "Baud rate" },  // STR_W_SCANNER_BAUD
   { "nicht verbunden",
-    "not connected",
-    "non connecté" },  // STR_W_SCANNER_NONE
+    "not connected" },  // STR_W_SCANNER_NONE
   { "Letzter Code",
-    "Last code",
-    "Dernier code" },  // STR_W_SCANNER_LAST
+    "Last code" },  // STR_W_SCANNER_LAST
   { "Beleuchtung",
-    "Light",
-    "Éclairage" },  // STR_W_SCANNER_LAMP
+    "Light" },  // STR_W_SCANNER_LAMP
   { "Grüne LED bei Treffer",
-    "Green LED on a read",
-    "LED verte à la lecture" },  // STR_W_SCANNER_LED
+    "Green LED on a read" },  // STR_W_SCANNER_LED
   { "Nicht ändern",
-    "Leave as is",
-    "Inchangé" },  // STR_W_SCANNER_KEEP
+    "Leave as is" },  // STR_W_SCANNER_KEEP
   { "Beim Lesen (Standard)",
-    "While reading (default)",
-    "En lecture (défaut)" },  // STR_W_SCANNER_LAMP_STD
+    "While reading (default)" },  // STR_W_SCANNER_LAMP_STD
   { "Immer an",
-    "Always on",
-    "Toujours allumé" },  // STR_W_SCANNER_LAMP_ON
+    "Always on" },  // STR_W_SCANNER_LAMP_ON
   { "An",
-    "On",
-    "Allumée" },  // STR_W_SCANNER_ON_SHORT
+    "On" },  // STR_W_SCANNER_ON_SHORT
   { "Aus",
-    "Off",
-    "Éteint" },  // STR_W_SCANNER_OFF
+    "Off" },  // STR_W_SCANNER_OFF
   { "Wird bei jedem Start an den Scanner geschickt und braucht dafür die Leitung zu seinem RX (TX-Pin, Pin 8). Beleuchtung schaltet beide Lichter des GM861 gemeinsam. „Nicht ändern“ lässt, was mit den Setup-Codes aus dem Handbuch eingestellt ist.",
-    "Sent to the scanner at every start, which needs the wire to its RX (TX pin, pin 8). Light switches both lights of the GM861 together. “Leave as is” keeps what the setup codes from its manual set.",
-    "Envoyé au lecteur à chaque démarrage, ce qui demande le fil vers son RX (broche TX, broche 8). Éclairage commande ensemble les deux lumières du GM861. « Inchangé » garde ce que les codes de réglage du manuel ont défini." },  // STR_W_SCANNER_LIGHT_HINT
+    "Sent to the scanner at every start, which needs the wire to its RX (TX pin, pin 8). Light switches both lights of the GM861 together. “Leave as is” keeps what the setup codes from its manual set." },  // STR_W_SCANNER_LIGHT_HINT
   { "Vom Scanner bestätigt.",
-    "Confirmed by the scanner.",
-    "Confirmé par le lecteur." },  // STR_W_SCANNER_LIGHT_OK
+    "Confirmed by the scanner." },  // STR_W_SCANNER_LIGHT_OK
   { "Keine Antwort vom Scanner. Ändert sich das Licht trotzdem, fehlt der Rückweg: Scanner-TXD zum RX-Pin.",
-    "No answer from the scanner. If the light changes anyway, the way back is missing: scanner TXD to the RX pin.",
-    "Pas de réponse du lecteur. Si la lumière change quand même, c'est le retour qui manque : TXD du lecteur vers la broche RX." },  // STR_W_SCANNER_LIGHT_NOANS
+    "No answer from the scanner. If the light changes anyway, the way back is missing: scanner TXD to the RX pin." },  // STR_W_SCANNER_LIGHT_NOANS
   { "Ohne TX-Pin kann die Waage nichts senden.",
-    "Without a TX pin the scale cannot send anything.",
-    "Sans broche TX, la balance ne peut rien envoyer." },  // STR_W_SCANNER_LIGHT_NOTX
+    "Without a TX pin the scale cannot send anything." },  // STR_W_SCANNER_LIGHT_NOTX
   { "Vom Scanner empfangen",
-    "Received from the scanner",
-    "Reçu du lecteur" },  // STR_W_SCANNER_RXBYTES
+    "Received from the scanner" },  // STR_W_SCANNER_RXBYTES
   { "Noch nichts angekommen. Leuchtet und piept der Scanner beim Lesen, erreicht seine TXD-Leitung den RX-Pin nicht, oder er gibt über USB aus: im Handbuch den Einstellcode „Serial Output“ (Kapitel 2.1) scannen.",
-    "Nothing received yet. If the scanner lights up and beeps when it reads, its TXD wire does not reach the RX pin, or it sends over USB: scan the setup code “Serial Output” in its manual (chapter 2.1).",
-    "Rien reçu pour l'instant. Si le lecteur s'allume et bipe à la lecture, son fil TXD n'atteint pas la broche RX, ou il émet par USB : scannez le code de réglage « Serial Output » du manuel (chapitre 2.1)." },  // STR_W_SCANNER_RX0
+    "Nothing received yet. If the scanner lights up and beeps when it reads, its TXD wire does not reach the RX pin, or it sends over USB: scan the setup code “Serial Output” in its manual (chapter 2.1)." },  // STR_W_SCANNER_RX0
   { "Druck fertig",
-    "Print finished",
-    "Terminé" },  // STR_PD_TITLE
+    "Print finished" },  // STR_PD_TITLE
   { "War der Druck erfolgreich?",
-    "Did the print come out well?",
-    "Impression réussie ?" },  // STR_PD_Q_OK
+    "Did the print come out well?" },  // STR_PD_Q_OK
   { "Erfolgreich",
-    "Good",
-    "Réussie" },  // STR_PD_GOOD
+    "Good" },  // STR_PD_GOOD
   { "Fehlgeschlagen",
-    "Failed",
-    "Ratée" },  // STR_PD_BAD
+    "Failed" },  // STR_PD_BAD
   { "Später",
-    "Later",
-    "Après" },  // STR_PD_LATER
+    "Later" },  // STR_PD_LATER
   { "Ist eine Spule leer?",
-    "Is a spool empty?",
-    "Bobine vide ?" },  // STR_PD_Q_SPOOL
+    "Is a spool empty?" },  // STR_PD_Q_SPOOL
   { "Leer: archivieren",
-    "Empty: archive",
-    "Vide : archiver" },  // STR_PD_EMPTY
+    "Empty: archive" },  // STR_PD_EMPTY
   { "Rest nachwiegen",
-    "Weigh the rest",
-    "Peser le reste" },  // STR_PD_REWEIGH
+    "Weigh the rest" },  // STR_PD_REWEIGH
   { "Weiter",
-    "Next",
-    "Suite" },  // STR_PD_NEXT
+    "Next" },  // STR_PD_NEXT
   { "Drucker ausschalten?",
-    "Switch the printer off?",
-    "Éteindre ?" },  // STR_PD_Q_POWER
+    "Switch the printer off?" },  // STR_PD_Q_POWER
   { "Erst wenn Düse und Bett unter %d °C sind.",
-    "Only once nozzle and bed are below %d °C.",
-    "Dès que buse et plateau sont sous %d °C." },  // STR_PD_POWER_HINT
+    "Only once nozzle and bed are below %d °C." },  // STR_PD_POWER_HINT
   { "BamBuddy schaltet selbst ab (Auto Power Off).",
-    "BamBuddy switches it off itself (Auto Power Off).",
-    "BamBuddy l'éteint lui-même (Auto Power Off)." },  // STR_PD_POWER_BB
+    "BamBuddy switches it off itself (Auto Power Off)." },  // STR_PD_POWER_BB
   { "Nach Abkühlen aus",
-    "Off when cool",
-    "Éteindre à froid" },  // STR_PD_OFF_COOL
+    "Off when cool" },  // STR_PD_OFF_COOL
   { "Anlassen",
-    "Leave on",
-    "Laisser" },  // STR_PD_LEAVE_ON
+    "Leave on" },  // STR_PD_LEAVE_ON
   { "Leere Spule auflegen zum Archivieren",
-    "Put the empty spool down to archive",
-    "Posez la bobine vide à archiver" },  // STR_PD_PUT_EMPTY
+    "Put the empty spool down to archive" },  // STR_PD_PUT_EMPTY
   { "Spule auflegen, sie wird gewogen",
-    "Put the spool down to weigh it",
-    "Posez la bobine pour la peser" },  // STR_PD_PUT_WEIGH
+    "Put the spool down to weigh it" },  // STR_PD_PUT_WEIGH
   { "Aus unter %d °C, jetzt %d °C",
-    "Off below %d °C, now %d °C",
-    "Arrêt sous %d °C, %d °C" },  // STR_PD_COOLING
+    "Off below %d °C, now %d °C" },  // STR_PD_COOLING
   { "Drucker ausgeschaltet",
-    "Printer switched off",
-    "Imprimante éteinte" },  // STR_PD_OFF_DONE
+    "Printer switched off" },  // STR_PD_OFF_DONE
   { "Schalten fehlgeschlagen (%d)",
-    "Switching failed (%d)",
-    "Échec commande (%d)" },  // STR_PD_OFF_FAIL
+    "Switching failed (%d)" },  // STR_PD_OFF_FAIL
   { "Bewertung nicht gespeichert (%d)",
-    "Verdict not saved (%d)",
-    "Avis non enregistré (%d)" },  // STR_PD_VERDICT_FAIL
+    "Verdict not saved (%d)" },  // STR_PD_VERDICT_FAIL
   { "Steckdose",
-    "Smart plug",
-    "Prise" },  // STR_PWR_TITLE
+    "Smart plug" },  // STR_PWR_TITLE
   { "Drucker einschalten?",
-    "Switch the printer on?",
-    "Allumer ?" },  // STR_PWR_Q_ON
+    "Switch the printer on?" },  // STR_PWR_Q_ON
   { "Drucker ausschalten?",
-    "Switch the printer off?",
-    "Éteindre ?" },  // STR_PWR_Q_OFF
+    "Switch the printer off?" },  // STR_PWR_Q_OFF
   { "Einschalten",
-    "Switch on",
-    "Allumer" },  // STR_PWR_ON_NOW
+    "Switch on" },  // STR_PWR_ON_NOW
   { "Sofort aus",
-    "Off now",
-    "Éteindre" },  // STR_PWR_OFF_NOW
+    "Off now" },  // STR_PWR_OFF_NOW
   { "An",
-    "On",
     "On" },  // STR_PWR_ON
   { "Aus",
-    "Off",
     "Off" },  // STR_PWR_OFF
   { "kühlt",
-    "cooling",
-    "refroid." },  // STR_PWR_COOLING
+    "cooling" },  // STR_PWR_COOLING
   { "Drucker eingeschaltet",
-    "Printer switched on",
-    "Imprimante allumée" },  // STR_PWR_SWITCHED_ON
+    "Printer switched on" },  // STR_PWR_SWITCHED_ON
   { "Keine Steckdose in BamBuddy",
-    "No smart plug in BamBuddy",
-    "Pas de prise dans BamBuddy" },  // STR_PWR_NO_PLUG
+    "No smart plug in BamBuddy" },  // STR_PWR_NO_PLUG
   { "Nach dem Druck fragen",
-    "Ask after a print",
-    "Avis après impression" },  // STR_BB_PRINTDONE
+    "Ask after a print" },  // STR_BB_PRINTDONE
   { "Erfolg, leere Spule, Ausschalten",
-    "Outcome, empty spool, power",
-    "Résultat, bobine, arrêt" },  // STR_BB_PRINTDONE_SUB
+    "Outcome, empty spool, power" },  // STR_BB_PRINTDONE_SUB
   { "Wenn BamBuddy einen fertigen Druck ohne Bewertung archiviert hat, fragt die Waage nach: War er erfolgreich (wird in BamBuddy gespeichert), ist eine Spule leer (die nächste aufgelegte Spule wird zum Archivieren angeboten) oder soll sie nachgewogen werden, und soll der Drucker aus.\n\nGilt für den Drucker, der in der AMS-Ansicht gewählt ist. Ausschalten wartet, bis Düse und Bett abgekühlt sind, außer BamBuddy hat Auto Power Off für die Steckdose eingestellt.\n\nDer API-Schlüssel braucht dafür zusätzlich \"Manage Archives\" und \"Control Printer\".",
-    "When BamBuddy has archived a finished print that nobody has judged yet, the scale asks: did it come out well (saved in BamBuddy), is a spool empty (the next spool put down is offered for archiving) or does it need weighing, and should the printer go off.\n\nApplies to the printer picked in the AMS view. Switching off waits until nozzle and bed have cooled, unless BamBuddy has Auto Power Off set for the plug.\n\nThe API key also needs \"Manage Archives\" and \"Control Printer\" for this.",
-    "Quand BamBuddy a archivé une impression terminée sans avis, la balance demande : est-elle réussie (enregistré dans BamBuddy), une bobine est-elle vide (la prochaine bobine posée est proposée à l'archivage) ou faut-il la peser, et faut-il éteindre l'imprimante.\n\nConcerne l'imprimante choisie dans la vue AMS. L'arrêt attend que buse et plateau aient refroidi, sauf si BamBuddy a réglé Auto Power Off pour la prise.\n\nLa clé API doit aussi avoir « Manage Archives » et « Control Printer »." },  // STR_BB_PRINTDONE_INFO
+    "When BamBuddy has archived a finished print that nobody has judged yet, the scale asks: did it come out well (saved in BamBuddy), is a spool empty (the next spool put down is offered for archiving) or does it need weighing, and should the printer go off.\n\nApplies to the printer picked in the AMS view. Switching off waits until nozzle and bed have cooled, unless BamBuddy has Auto Power Off set for the plug.\n\nThe API key also needs \"Manage Archives\" and \"Control Printer\" for this." },  // STR_BB_PRINTDONE_INFO
   { "Neue Spulen nur mit BamBuddy",
-    "New spools need BamBuddy",
-    "Nouvelles bobines : BamBuddy" },  // STR_NS_ONLY_BB
+    "New spools need BamBuddy" },  // STR_NS_ONLY_BB
   { "Suche %s ...",
-    "Looking up %s ...",
-    "Recherche %s ..." },  // STR_NS_LOOKING
+    "Looking up %s ..." },  // STR_NS_LOOKING
   { "%s unbekannt, am Handy anlegen",
-    "%s unknown, add it on the phone",
-    "%s inconnu, à créer au tél." },  // STR_NS_NOT_FOUND
+    "%s unknown, add it on the phone" },  // STR_NS_NOT_FOUND
   { "filament_to_bambuddy kennt diesen Code nicht. Amazon-Aufkleber (X00…) stehen in keiner Produktdatenbank: besser den Barcode des Herstellers scannen. Oder die Spule einmal am Handy anlegen. Die App merkt sich den Code, und die Waage erkennt ihn beim nächsten Scan.",
-    "filament_to_bambuddy does not know this code. Amazon stickers (X00…) are in no product database: scan the maker's barcode instead. Or add the spool once on the phone. The app remembers the code, and the scale knows it at the next scan.",
-    "filament_to_bambuddy ne connaît pas ce code. Les étiquettes Amazon (X00…) ne sont dans aucune base : scannez plutôt le code du fabricant. Ou créez la bobine une fois au téléphone. L'appli retient le code, la balance le reconnaît au scan suivant." },  // STR_NS_NOT_FOUND_HELP
+    "filament_to_bambuddy does not know this code. Amazon stickers (X00…) are in no product database: scan the maker's barcode instead. Or add the spool once on the phone. The app remembers the code, and the scale knows it at the next scan." },  // STR_NS_NOT_FOUND_HELP
   { "Mit dem Handy scannen: öffnet die App mit diesem Code",
-    "Scan with the phone: opens the app with this code",
-    "Scanner avec le téléphone : ouvre l'appli avec ce code" },  // STR_STATUS_QR_CAP
+    "Scan with the phone: opens the app with this code" },  // STR_STATUS_QR_CAP
   { "Neue Spule: %s",
-    "New spool: %s",
-    "Nouvelle : %s" },  // STR_NS_TITLE
+    "New spool: %s" },  // STR_NS_TITLE
   { "%d g, Quelle: %s",
-    "%d g, source: %s",
-    "%d g, src : %s" },  // STR_NS_HINT
+    "%d g, source: %s" },  // STR_NS_HINT
   { "Anlegen",
-    "Create",
-    "Créer" },  // STR_NS_CREATE
-  { "Anlegen fehlgeschlagen (%d)",
-    "Creating failed (%d)",
-    "Échec création (%d)" },  // STR_NS_FAILED
+    "Create" },  // STR_NS_CREATE
   { "Spule #%d angelegt",
-    "Spool #%d created",
-    "Bobine #%d créée" },  // STR_NS_CREATED
+    "Spool #%d created" },  // STR_NS_CREATED
   { "Preis ca. %.2f %s pro Rolle",
-    "Price about %.2f %s a spool",
-    "Prix env. %.2f %s la bobine" },  // STR_NS_PRICE
+    "Price about %.2f %s a spool" },  // STR_NS_PRICE
   { "Mit Preis",
-    "With price",
-    "Avec prix" },  // STR_NS_WITH_PRICE
+    "With price" },  // STR_NS_WITH_PRICE
   { "Ohne Preis",
-    "No price",
-    "Sans prix" },  // STR_NS_NO_PRICE
+    "No price" },  // STR_NS_NO_PRICE
   { "filament_to_bambuddy-Adresse",
-    "filament_to_bambuddy address",
-    "Adresse filament_to_bambuddy" },  // STR_W_F2B_URL
+    "filament_to_bambuddy address" },  // STR_W_F2B_URL
   { "Kennt keine Spule den gescannten Code (EAN, Hersteller- oder Amazon-Nummer), fragt die Waage hier nach dem Produkt und bietet an, die Spule anzulegen. Leer lassen schaltet das ab.",
-    "When no spool answers to a scanned code (EAN, maker or Amazon number), the scale asks this app about the product and offers to create the spool. Leave empty to switch this off.",
-    "Si aucune bobine ne correspond au code scanné (EAN, référence fabricant ou Amazon), la balance interroge cette appli et propose de créer la bobine. Vide = désactivé." },  // STR_W_F2B_HINT
+    "When no spool answers to a scanned code (EAN, maker or Amazon number), the scale asks this app about the product and offers to create the spool. Leave empty to switch this off." },  // STR_W_F2B_HINT
   { "Austragen",
-    "Take out",
-    "Retirer" },  // STR_AMSD_UNLOAD
+    "Take out" },  // STR_AMSD_UNLOAD
   { "Sicher?",
-    "Sure?",
-    "Sûr ?" },  // STR_AMSD_UNLOAD_SURE
+    "Sure?" },  // STR_AMSD_UNLOAD_SURE
   { "Zubehör an dieser Spule",
-    "Parts on this spool",
-    "Accessoires bobine" },  // STR_EXTRAS_TITLE
+    "Parts on this spool" },  // STR_EXTRAS_TITLE
   { "Abzug: %.0f g (bis zu 3)",
-    "Taken off: %.0f g (up to 3)",
-    "Déduit : %.0f g (3 max.)" },  // STR_EXTRAS_SUM
+    "Taken off: %.0f g (up to 3)" },  // STR_EXTRAS_SUM
   { "Zubehör an der Spule",
-    "Parts on the spool",
-    "Accessoires de bobine" },  // STR_W_C_EXTRAS
+    "Parts on the spool" },  // STR_W_C_EXTRAS
   { "Filament-Clip, RFID-Halter und Ähnliches: Ihr Gewicht wird zusätzlich zur Leerspule abgezogen. Angekreuzt (bis zu 3) gilt für jede Spule; auf der Waage lässt sich je Spule eine eigene Auswahl treffen, die sie sich merkt.",
-    "Filament clip, RFID holder and the like: their weight comes off on top of the empty spool. Ticked ones (up to 3) apply to every spool; on the scale, each spool can get its own choice, which it remembers.",
-    "Clip à filament, support RFID, etc. : leur poids est déduit en plus de la bobine vide. Les cases cochées (3 max.) valent pour toutes les bobines ; sur la balance, chaque bobine peut avoir son propre choix, mémorisé." },  // STR_W_EXTRAS_HINT
+    "Filament clip, RFID holder and the like: their weight comes off on top of the empty spool. Ticked ones (up to 3) apply to every spool; on the scale, each spool can get its own choice, which it remembers." },  // STR_W_EXTRAS_HINT
   { "Teil",
-    "Part",
-    "Pièce" },  // STR_W_EXTRAS_NAME
+    "Part" },  // STR_W_EXTRAS_NAME
   { "Standard",
-    "Default",
-    "Par défaut" },  // STR_W_EXTRAS_DEFAULT
+    "Default" },  // STR_W_EXTRAS_DEFAULT
   { "BamBuddy-Inventar",
-    "BamBuddy inventory",
-    "Inventaire BamBuddy" },  // STR_W_BB_INV
+    "BamBuddy inventory" },  // STR_W_BB_INV
   { "Automatisch (BamBuddy fragen)",
-    "Automatic (ask BamBuddy)",
-    "Automatique (demander à BamBuddy)" },  // STR_W_BB_INV_AUTO
+    "Automatic (ask BamBuddy)" },  // STR_W_BB_INV_AUTO
   { "Spoolman (über BamBuddy)",
-    "Spoolman (through BamBuddy)",
-    "Spoolman (via BamBuddy)" },  // STR_W_BB_INV_SM
+    "Spoolman (through BamBuddy)" },  // STR_W_BB_INV_SM
   { "BamBuddys eigenes Inventar",
-    "BamBuddy's own inventory",
-    "Inventaire propre de BamBuddy" },  // STR_W_BB_INV_LOCAL
+    "BamBuddy's own inventory" },  // STR_W_BB_INV_LOCAL
   { "BamBuddy verweigert die Abfrage (HTTP %d): dem API-Schlüssel fehlt „Read Status“. Inventar hier fest wählen.",
-    "BamBuddy refused the question (HTTP %d): the API key lacks “Read Status”. Set the inventory here.",
-    "BamBuddy refuse la requête (HTTP %d) : la clé API n’a pas « Read Status ». Choisissez l’inventaire ici." },  // STR_W_BB_INV_DENIED
+    "BamBuddy refused the question (HTTP %d): the API key lacks “Read Status”. Set the inventory here." },  // STR_W_BB_INV_DENIED
   { "BamBuddy nutzt %s, die Waage folgt BamBuddy. Die Wahl hier gilt nur, wenn BamBuddy die Abfrage verweigert.",
-    "BamBuddy uses %s and the scale follows BamBuddy. The choice here only counts while BamBuddy refuses the question.",
-    "BamBuddy utilise %s et la balance suit BamBuddy. Le choix ici ne compte que si BamBuddy refuse la requête." },  // STR_W_BB_INV_OVERRULED
+    "BamBuddy uses %s and the scale follows BamBuddy. The choice here only counts while BamBuddy refuses the question." },  // STR_W_BB_INV_OVERRULED
   { "Spoolman-Adresse für die Waage",
-    "Spoolman address for the scale",
-    "Adresse Spoolman pour la balance" },  // STR_W_BB_SM_URL
+    "Spoolman address for the scale" },  // STR_W_BB_SM_URL
   { "Nur nötig, wenn BamBuddy seinen Spoolman unter einer Adresse kennt, die die Waage nicht erreicht (Docker-Name wie http://spoolman:8000). Leer: BamBuddys Adresse. Damit findet ein Box-Scan vorhandene Spulen.",
-    "Only needed when BamBuddy knows its Spoolman by an address the scale cannot reach (a Docker name like http://spoolman:8000). Empty: BamBuddy's address. A box scan uses it to find spools you have.",
-    "Utile seulement si BamBuddy connaît son Spoolman sous une adresse que la balance n’atteint pas (nom Docker comme http://spoolman:8000). Vide : l’adresse de BamBuddy. Un scan de boîte s’en sert pour trouver les bobines existantes." },  // STR_W_BB_SM_URL_HINT
+    "Only needed when BamBuddy knows its Spoolman by an address the scale cannot reach (a Docker name like http://spoolman:8000). Empty: BamBuddy's address. A box scan uses it to find spools you have." },  // STR_W_BB_SM_URL_HINT
   { "Suche: %s (%d)",
-    "Lookup: %s (%d)",
-    "Scan : %s (%d)" },  // STR_SCAN_FAIL_WHY
+    "Lookup: %s (%d)" },  // STR_SCAN_FAIL_WHY
   { "Anlegen: %s (%d)",
-    "Creating: %s (%d)",
-    "Créer : %s (%d)" },  // STR_NS_FAIL_WHY
+    "Creating: %s (%d)" },  // STR_NS_FAIL_WHY
   { "filament_to_bambuddy nicht erreichbar",
-    "filament_to_bambuddy unreachable",
-    "filament_to_bambuddy injoignable" },  // STR_WHY_F2B_NET
+    "filament_to_bambuddy unreachable" },  // STR_WHY_F2B_NET
   { "filament_to_bambuddy antwortet nicht",
-    "filament_to_bambuddy does not answer",
-    "filament_to_bambuddy ne répond pas" },  // STR_WHY_F2B_SLOW
+    "filament_to_bambuddy does not answer" },  // STR_WHY_F2B_SLOW
   { "Spoolman nicht erreichbar, Adresse prüfen",
-    "Spoolman unreachable, check its address",
-    "Spoolman injoignable, vérifier l'adresse" },  // STR_WHY_SM_NET
+    "Spoolman unreachable, check its address" },  // STR_WHY_SM_NET
   { "BamBuddy nicht erreichbar",
-    "BamBuddy unreachable",
-    "BamBuddy injoignable" },  // STR_WHY_BB_NET
+    "BamBuddy unreachable" },  // STR_WHY_BB_NET
   { "API-Schlüssel: Recht fehlt",
-    "API key lacks a permission",
-    "Clé API : droit manquant" },  // STR_WHY_AUTH
+    "API key lacks a permission" },  // STR_WHY_AUTH
   { "abgelehnt, Inventar-Modus prüfen",
-    "refused, check the inventory mode",
-    "refusé, voir mode d'inventaire" },  // STR_WHY_MODE
+    "refused, check the inventory mode" },  // STR_WHY_MODE
   { "nicht gefunden",
-    "not found",
-    "introuvable" },  // STR_WHY_NOT_FOUND
+    "not found" },  // STR_WHY_NOT_FOUND
   { "Spoolman hinter BamBuddy nicht erreichbar",
-    "Spoolman behind BamBuddy unreachable",
-    "Spoolman derrière BamBuddy injoignable" },  // STR_WHY_SM_DOWN
+    "Spoolman behind BamBuddy unreachable" },  // STR_WHY_SM_DOWN
   { "Serverfehler",
-    "server error",
-    "erreur" },  // STR_WHY_SERVER
+    "server error" },  // STR_WHY_SERVER
   { "Antwort unlesbar",
-    "unreadable answer",
-    "réponse illisible" },  // STR_WHY_ANSWER
+    "unreadable answer" },  // STR_WHY_ANSWER
   { "Neue Spulen aus einem Box-Scan legt filament_to_bambuddy an, wie vom Handy: auf deinem Spoolman-Filament, mit Druckprofilen, Lagerort aus dem Speicher. Etiketten kommen im Layout, das am Handy angeordnet ist. Ist es nicht erreichbar, macht die Waage beides selbst.",
-    "New spools from a box scan are created by filament_to_bambuddy, as from the phone: on your Spoolman filament, with slicer profiles and the remembered location. Labels come in the layout arranged on the phone. When it cannot be reached, the scale does both itself.",
-    "Les nouvelles bobines d'un scan de boîte sont créées par filament_to_bambuddy, comme depuis le téléphone : sur ton filament Spoolman, avec profils de tranchage et emplacement mémorisé. Les étiquettes suivent la mise en page du téléphone. S'il est injoignable, la balance fait les deux elle-même." },  // STR_W_F2B_CREATES
+    "New spools from a box scan are created by filament_to_bambuddy, as from the phone: on your Spoolman filament, with slicer profiles and the remembered location. Labels come in the layout arranged on the phone. When it cannot be reached, the scale does both itself." },  // STR_W_F2B_CREATES
   { "Tara",
-    "Tare",
     "Tare" },  // STR_QP_TARE
   { "AMS",
-    "AMS",
     "AMS" },  // STR_QP_AMS
   { "Info",
-    "Info",
     "Info" },  // STR_QP_INFO
   { "Einstellungen",
-    "Settings",
-    "Réglages" },  // STR_QP_SETTINGS
+    "Settings" },  // STR_QP_SETTINGS
   { "Vom linken Rand wischen: zurück. Nach oben wischen: schließen.",
-    "Swipe from the left edge: back. Swipe up: close.",
-    "Glisser du bord gauche : retour. Vers le haut : fermer." },  // STR_QP_HINT
+    "Swipe from the left edge: back. Swipe up: close." },  // STR_QP_HINT
   { "Waage",
-    "Scale",
-    "Balance" },  // STR_W_NAV_SCALE
+    "Scale" },  // STR_W_NAV_SCALE
   { "Waage live",
-    "Scale live",
-    "Balance en direct" },  // STR_W_C_SCALE_LIVE
+    "Scale live" },  // STR_W_C_SCALE_LIVE
   { "Leicht auf die Schale drücken: Rohwert und Gewicht müssen steigen. Eine Streuung unter 1 g bei leerer Schale ist gut.",
-    "Press lightly on the platform: the raw value and the weight must go up. A spread below 1 g on an empty platform is good.",
-    "Appuyez légèrement sur le plateau : la valeur brute et le poids doivent monter. Une dispersion sous 1 g à vide est bonne." },  // STR_W_SCALE_LIVE_HINT
+    "Press lightly on the platform: the raw value and the weight must go up. A spread below 1 g on an empty platform is good." },  // STR_W_SCALE_LIVE_HINT
   { "Wandler",
-    "Converter",
-    "Convertisseur" },  // STR_W_SCALE_ADC
+    "Converter" },  // STR_W_SCALE_ADC
   { "Rohwert",
-    "Raw value",
-    "Valeur brute" },  // STR_W_SCALE_RAW
+    "Raw value" },  // STR_W_SCALE_RAW
   { "Gewicht",
-    "Weight",
-    "Poids" },  // STR_W_SCALE_WEIGHT
+    "Weight" },  // STR_W_SCALE_WEIGHT
   { "Streuung (Spitze-Spitze)",
-    "Spread (peak to peak)",
-    "Dispersion (crête à crête)" },  // STR_W_SCALE_SPREAD
+    "Spread (peak to peak)" },  // STR_W_SCALE_SPREAD
   { "Drift (letzte Minute)",
-    "Drift (last minute)",
-    "Dérive (dernière minute)" },  // STR_W_SCALE_DRIFT
+    "Drift (last minute)" },  // STR_W_SCALE_DRIFT
   { "Verworfene Messwerte",
-    "Rejected readings",
-    "Mesures rejetées" },  // STR_W_SCALE_REJECTED
+    "Rejected readings" },  // STR_W_SCALE_REJECTED
   { "Kalibrierfaktor",
-    "Calibration factor",
-    "Facteur d'étalonnage" },  // STR_W_SCALE_CAL
+    "Calibration factor" },  // STR_W_SCALE_CAL
   { "Nullpunkt (Rohwert)",
-    "Zero point (raw)",
-    "Zéro (valeur brute)" },  // STR_W_SCALE_ZERO
+    "Zero point (raw)" },  // STR_W_SCALE_ZERO
   { "keiner gefunden",
-    "none found",
-    "aucun trouvé" },  // STR_W_SCALE_NONE
+    "none found" },  // STR_W_SCALE_NONE
   { "Nullpunkt nachführen",
-    "Zero tracking",
-    "Suivi du zéro" },  // STR_W_C_AUTO_ZERO
+    "Zero tracking" },  // STR_W_C_AUTO_ZERO
   { "Nullpunkt automatisch nachführen",
-    "Track the zero point automatically",
-    "Suivre le zéro automatiquement" },  // STR_W_AUTO_ZERO
+    "Track the zero point automatically" },  // STR_W_AUTO_ZERO
   { "Liegt nichts auf der Schale und sie ist ruhig, zieht die Waage kleine Abweichungen (bis 2 g) nach 10 Sekunden auf 0 g zurück. Gespeichert wird höchstens alle 10 Minuten.",
-    "With nothing on the platform and the reading steady, the scale pulls small deviations (up to 2 g) back to 0 g after 10 seconds. It is stored at most every 10 minutes.",
-    "Plateau vide et stable : la balance ramène les petits écarts (jusqu'à 2 g) à 0 g après 10 secondes. Enregistré au plus toutes les 10 minutes." },  // STR_W_AUTO_ZERO_HINT
+    "With nothing on the platform and the reading steady, the scale pulls small deviations (up to 2 g) back to 0 g after 10 seconds. It is stored at most every 10 minutes." },  // STR_W_AUTO_ZERO_HINT
   { "Waagen-Chip",
-    "Scale chip",
-    "Puce de la balance" },  // STR_W_C_SCALE_ADC
+    "Scale chip" },  // STR_W_C_SCALE_ADC
   { "Automatisch erkennen (empfohlen)",
-    "Detect automatically (recommended)",
-    "Détection automatique (recommandé)" },  // STR_W_SCALE_ADC_AUTO
+    "Detect automatically (recommended)" },  // STR_W_SCALE_ADC_AUTO
   { "HX711 fest vorgeben",
-    "Force HX711",
-    "Forcer le HX711" },  // STR_W_SCALE_ADC_HX
+    "Force HX711" },  // STR_W_SCALE_ADC_HX
   { "NAU7802 fest vorgeben",
-    "Force NAU7802",
-    "Forcer le NAU7802" },  // STR_W_SCALE_ADC_NAU
+    "Force NAU7802" },  // STR_W_SCALE_ADC_NAU
   { "Normalerweise erkennt die Waage den Chip selbst. Nur wenn das scheitert, hier den Chip fest vorgeben. Die Einstellung gilt ab dem nächsten Start.",
-    "Normally the scale finds the chip by itself. Only if that fails, name the chip here. The setting applies from the next start.",
-    "En général la balance trouve la puce toute seule. Ne la forcer ici que si cela échoue. Le réglage s'applique au prochain démarrage." },  // STR_W_SCALE_ADC_HINT
+    "Normally the scale finds the chip by itself. Only if that fails, name the chip here. The setting applies from the next start." },  // STR_W_SCALE_ADC_HINT
   { "Wartezeit der HX711-Suche (ms)",
-    "HX711 search wait (ms)",
-    "Attente de la recherche HX711 (ms)" },  // STR_W_SCALE_FIND
+    "HX711 search wait (ms)" },  // STR_W_SCALE_FIND
   { "So lange wartet die Waage beim Start auf die ersten Messwerte des HX711. Standard 1500, erlaubt 500 bis 5000. Länger hilft, wenn der HX711 nach dem Einschalten langsam anläuft.",
-    "How long the scale waits at start for the HX711's first readings. Default 1500, allowed 500 to 5000. Longer helps when the HX711 is slow to start.",
-    "Durée d'attente des premières mesures du HX711 au démarrage. Par défaut 1500, de 500 à 5000. Plus long aide si le HX711 démarre lentement." },  // STR_W_SCALE_FIND_HINT
-  { "Seit dem Start gilt",
-    "In force since start",
-    "En vigueur depuis le démarrage" },  // STR_W_SCALE_ADC_ACTIVE
+    "How long the scale waits at start for the HX711's first readings. Default 1500, allowed 500 to 5000. Longer helps when the HX711 is slow to start." },  // STR_W_SCALE_FIND_HINT
   { "Sichern und wiederherstellen",
-    "Backup and restore",
-    "Sauvegarde et restauration" },  // STR_W_C_BACKUP
+    "Backup and restore" },  // STR_W_C_BACKUP
   { "Alle Einstellungen dieser Waage als eine Datei: Kalibrierung, Backend, Zubehör, Anzeige. Nach einem Neuflashen oder für eine zweite Waage wieder einspielen.",
-    "Every setting of this scale as one file: calibration, backend, accessories, display. Load it back after a reflash or into a second scale.",
-    "Tous les réglages de cette balance dans un fichier : étalonnage, serveur, accessoires, affichage. À recharger après un reflash ou sur une deuxième balance." },  // STR_W_BACKUP_HINT
+    "Every setting of this scale as one file: calibration, backend, accessories, display. Load it back after a reflash or into a second scale." },  // STR_W_BACKUP_HINT
   { "Mit WLAN-Passwort und API-Schlüsseln",
-    "Include Wi-Fi password and API keys",
-    "Avec mot de passe Wi-Fi et clés API" },  // STR_W_BACKUP_SECRETS
+    "Include Wi-Fi password and API keys" },  // STR_W_BACKUP_SECRETS
   { "Einstellungen herunterladen",
-    "Download settings",
-    "Télécharger les réglages" },  // STR_W_BACKUP_SAVE
+    "Download settings" },  // STR_W_BACKUP_SAVE
   { "Sicherung einspielen",
-    "Load a backup",
-    "Charger une sauvegarde" },  // STR_W_BACKUP_LOAD
+    "Load a backup" },  // STR_W_BACKUP_LOAD
   { "Einspielen",
-    "Load",
-    "Charger" },  // STR_W_BACKUP_RESTORE
+    "Load" },  // STR_W_BACKUP_RESTORE
   { "%d Einstellungen übernommen. Sie gelten nach dem Neustart.",
-    "%d settings loaded. They apply after a restart.",
-    "%d réglages chargés. Ils s'appliquent après redémarrage." },  // STR_W_BACKUP_DONE
+    "%d settings loaded. They apply after a restart." },  // STR_W_BACKUP_DONE
   { "Das ist keine Sicherung dieser Waage.",
-    "This is not a backup of this scale.",
-    "Ce n'est pas une sauvegarde de cette balance." },  // STR_W_BACKUP_BAD
+    "This is not a backup of this scale." },  // STR_W_BACKUP_BAD
   // Weight button (app_loop.cpp, automatic weighing): a tag is read but the
   // pad weighs too little for its spool, so nothing is written.
-  { "Spule fehlt", "No spool", "Pas de bobine" },  // STR_WB_NO_SPOOL
+  { "Spule fehlt", "No spool" },  // STR_WB_NO_SPOOL
   // The PM240 through the print bridge (services/print_bridge.h)
   { "(druckt nicht über BLE)",
-    "(does not print over BLE)",
-    "(n'imprime pas en BLE)" },  // STR_PRN_NOTE_BLE_NO_PRINT
+    "(does not print over BLE)" },  // STR_PRN_NOTE_BLE_NO_PRINT
   { "(WLAN-Brücke)",
-    "(Wi-Fi bridge)",
-    "(pont Wi-Fi)" },  // STR_PRN_NOTE_BRIDGE
+    "(Wi-Fi bridge)" },  // STR_PRN_NOTE_BRIDGE
   { "Druckbrücke",
-    "Print bridge",
-    "Pont Wi-Fi" },  // STR_PRN_BRIDGE
+    "Print bridge" },  // STR_PRN_BRIDGE
   { "Adresse im Browser eintragen",
-    "Enter its address in the browser",
-    "Adresse à saisir au navigateur" },  // STR_PRN_BRIDGE_NONE
+    "Enter its address in the browser" },  // STR_PRN_BRIDGE_NONE
   { "Der PM240 druckt nur über klassisches Bluetooth, das die Waage nicht hat. Die Druckbrücke, ein zweiter ESP32 neben dem Drucker, nimmt den Auftrag über das WLAN an und gibt ihn weiter. Ihre Adresse und der API-Schlüssel werden im Browser auf der Seite Drucker eingetragen.",
-    "The PM240 prints over classic Bluetooth only, which the scale does not have. The print bridge, a second ESP32 next to the printer, takes the job over Wi-Fi and hands it on. Its address and API key are entered in the browser, on the Printer page.",
-    "La PM240 n'imprime qu'en Bluetooth classique, que la balance n'a pas. Le pont, un second ESP32 près de l'imprimante, reçoit le travail en Wi-Fi et le transmet. Adresse et clé API se saisissent dans le navigateur, page Imprimante." },  // STR_PRN_BRIDGE_HELP
+    "The PM240 prints over classic Bluetooth only, which the scale does not have. The print bridge, a second ESP32 next to the printer, takes the job over Wi-Fi and hands it on. Its address and API key are entered in the browser, on the Printer page." },  // STR_PRN_BRIDGE_HELP
   { "Verbinde mit der Druckbrücke...",
-    "Connecting to the print bridge...",
-    "Connexion au pont..." },  // STR_PRN_PH_BRIDGE
+    "Connecting to the print bridge..." },  // STR_PRN_PH_BRIDGE
   { "Druckbrücke nicht erreichbar. Ist sie eingeschaltet und im WLAN?",
-    "Print bridge not reachable. Is it on and in the Wi-Fi?",
-    "Pont injoignable. Allumé et sur le Wi-Fi ?" },  // STR_PRN_ERR_BRIDGE_UNREACH
+    "Print bridge not reachable. Is it on and in the Wi-Fi?" },  // STR_PRN_ERR_BRIDGE_UNREACH
   { "Druckbrücke: kein Drucker gewählt.",
-    "Print bridge: no printer chosen.",
-    "Pont : aucune imprimante choisie." },  // STR_PRN_ERR_BRIDGE_NO_PRN
+    "Print bridge: no printer chosen." },  // STR_PRN_ERR_BRIDGE_NO_PRN
   { "Druckbrücke: Drucker nicht erreichbar. Ist er eingeschaltet?",
-    "Print bridge: printer not reachable. Is it on?",
-    "Pont : imprimante injoignable. Allumée ?" },  // STR_PRN_ERR_BRIDGE_PRN
+    "Print bridge: printer not reachable. Is it on?" },  // STR_PRN_ERR_BRIDGE_PRN
   { "Druckbrücke: API-Schlüssel falsch.",
-    "Print bridge: wrong API key.",
-    "Pont : clé API erronée." },  // STR_PRN_ERR_BRIDGE_AUTH
+    "Print bridge: wrong API key." },  // STR_PRN_ERR_BRIDGE_AUTH
   { "Druckbrücke beschäftigt. Gleich noch einmal versuchen.",
-    "Print bridge busy. Try again in a moment.",
-    "Pont occupé. Réessayez dans un instant." },  // STR_PRN_ERR_BRIDGE_BUSY
+    "Print bridge busy. Try again in a moment." },  // STR_PRN_ERR_BRIDGE_BUSY
   { "Die Druckbrücke hat den Auftrag abgelehnt.",
-    "The print bridge refused the job.",
-    "Le pont a refusé le travail." },  // STR_PRN_ERR_BRIDGE_REFUSED
+    "The print bridge refused the job." },  // STR_PRN_ERR_BRIDGE_REFUSED
   { "über die Druckbrücke (WLAN)",
-    "through the print bridge (Wi-Fi)",
-    "par le pont (Wi-Fi)" },  // STR_W_P_VIA_BRIDGE
+    "through the print bridge (Wi-Fi)" },  // STR_W_P_VIA_BRIDGE
   { "Der PM240 druckt nicht über Bluetooth LE, nur über klassisches Bluetooth. Für ihn den Eintrag mit WLAN-Brücke wählen.",
-    "The PM240 does not print over Bluetooth LE, only over classic Bluetooth. Pick the Wi-Fi bridge entry for it.",
-    "La PM240 n'imprime pas en Bluetooth LE, seulement en Bluetooth classique. Choisir l'entrée pont Wi-Fi." },  // STR_W_P_PM240_HINT
+    "The PM240 does not print over Bluetooth LE, only over classic Bluetooth. Pick the Wi-Fi bridge entry for it." },  // STR_W_P_PM240_HINT
   { "Adresse der Druckbrücke",
-    "Print bridge address",
-    "Adresse du pont" },  // STR_W_P_BRIDGE_HOST
+    "Print bridge address" },  // STR_W_P_BRIDGE_HOST
   { "printbridge.local oder eine IP-Adresse, wahlweise mit :Port. Die Brücke selbst wird auf ihrer eigenen Seite eingerichtet.",
-    "printbridge.local or an IP address, optionally with :port. The bridge itself is set up on its own page.",
-    "printbridge.local ou une adresse IP, avec :port au besoin. Le pont se règle sur sa propre page." },  // STR_W_P_BRIDGE_HOST_HINT
+    "printbridge.local or an IP address, optionally with :port. The bridge itself is set up on its own page." },  // STR_W_P_BRIDGE_HOST_HINT
   { "API-Schlüssel der Druckbrücke",
-    "Print bridge API key",
-    "Clé API du pont" },  // STR_W_P_BRIDGE_KEY
+    "Print bridge API key" },  // STR_W_P_BRIDGE_KEY
   { "Nur nötig, wenn auf der Brücke einer gesetzt ist. Leer gelassen bleibt der gespeicherte; geleert und gespeichert wird er entfernt. Geprüft wird er erst beim Drucken.",
-    "Only needed when one is set on the bridge. Left alone, the stored one stays; cleared and saved, it is removed. It is checked when printing.",
-    "Seulement si le pont en a une. Champ intact : la clé gardée reste ; vidé puis enregistré : elle est retirée. Vérifiée à l'impression." },  // STR_W_P_BRIDGE_KEY_HINT
+    "Only needed when one is set on the bridge. Left alone, the stored one stays; cleared and saved, it is removed. It is checked when printing." },  // STR_W_P_BRIDGE_KEY_HINT
   { "Verbindung prüfen",
-    "Check connection",
-    "Tester la connexion" },  // STR_W_P_BRIDGE_CHECK
+    "Check connection" },  // STR_W_P_BRIDGE_CHECK
   { "gespeichert",
-    "stored",
-    "enregistrée" },  // STR_W_P_BRIDGE_KEY_SET
+    "stored" },  // STR_W_P_BRIDGE_KEY_SET
   { "Druckbrücke wird gefragt...",
-    "Asking the print bridge...",
-    "Interrogation du pont..." },  // STR_W_P_BRIDGE_CHECKING
+    "Asking the print bridge..." },  // STR_W_P_BRIDGE_CHECKING
   { "Nur ein Name oder eine IP-Adresse, wahlweise mit :Port.",
-    "Only a name or an IP address, optionally with :port.",
-    "Un nom ou une adresse IP seulement, avec :port au besoin." },  // STR_W_P_BRIDGE_HOST_BAD
+    "Only a name or an IP address, optionally with :port." },  // STR_W_P_BRIDGE_HOST_BAD
   { "Der Schlüssel darf keine Leer- oder Sonderzeichen enthalten.",
-    "The key may not contain spaces or special characters.",
-    "La clé ne doit contenir ni espace ni caractère spécial." },  // STR_W_P_BRIDGE_KEY_BAD
+    "The key may not contain spaces or special characters." },  // STR_W_P_BRIDGE_KEY_BAD
   { "Die Waage ist gerade beschäftigt. Gleich noch einmal versuchen.",
-    "The scale is busy right now. Try again in a moment.",
-    "La balance est occupée. Réessayez dans un instant." },  // STR_W_P_BRIDGE_JOB_BUSY
+    "The scale is busy right now. Try again in a moment." },  // STR_W_P_BRIDGE_JOB_BUSY
   { "Unter dieser Adresse antwortet keine Druckbrücke.",
-    "No print bridge answers at this address.",
-    "Aucun pont ne répond à cette adresse." },  // STR_W_P_BRIDGE_NOT_ONE
+    "No print bridge answers at this address." },  // STR_W_P_BRIDGE_NOT_ONE
   { "Druckbrücke erreichbar",
-    "Print bridge reachable",
-    "Pont joignable" },  // STR_W_P_BRIDGE_REACH
+    "Print bridge reachable" },  // STR_W_P_BRIDGE_REACH
   { "Akku %d %%",
-    "battery %d %%",
-    "batterie %d %%" },  // STR_W_P_BRIDGE_BATTERY
-  { "gespeichert", "saved",
-    "connu" },  // STR_WIFI_KNOWN_WORD
-  { "Gespeicherte Netze", "Saved networks",
-    "Réseaux connus" },  // STR_WIFI_SAVED_TITLE
-  { "%d gespeichert", "%d saved",
-    "%d connu(s)" },  // STR_WIFI_SAVED_COUNT
-  { "Verbunden, bevorzugt", "Connected, preferred",
-    "Connecté, préféré" },  // STR_WIFI_ST_CONN_PREF
-  { "Bevorzugt", "Preferred",
-    "Préféré" },  // STR_WIFI_ST_PREFERRED
-  { "Gespeichert", "Saved",
-    "Connu" },  // STR_WIFI_ST_SAVED
-  { "Jetzt verbinden", "Connect now",
-    "Se connecter" },  // STR_WIFI_CONNECT_NOW
-  { "Vergessen", "Forget",
-    "Oublier" },  // STR_WIFI_FORGET
-  { "Zum Vergessen erst ein anderes Netz wählen.", "To forget it, choose another network first.",
-    "Pour l'oublier, choisissez un autre réseau." },  // STR_WIFI_PREF_KEEP
-  { "Noch kein Netz gespeichert.", "No network saved yet.",
-    "Aucun réseau connu." },  // STR_WIFI_SAVED_NONE
+    "battery %d %%" },  // STR_W_P_BRIDGE_BATTERY
+  { "gespeichert", "saved" },  // STR_WIFI_KNOWN_WORD
+  { "Gespeicherte Netze", "Saved networks" },  // STR_WIFI_SAVED_TITLE
+  { "%d gespeichert", "%d saved" },  // STR_WIFI_SAVED_COUNT
+  { "Verbunden, bevorzugt", "Connected, preferred" },  // STR_WIFI_ST_CONN_PREF
+  { "Bevorzugt", "Preferred" },  // STR_WIFI_ST_PREFERRED
+  { "Gespeichert", "Saved" },  // STR_WIFI_ST_SAVED
+  { "Jetzt verbinden", "Connect now" },  // STR_WIFI_CONNECT_NOW
+  { "Vergessen", "Forget" },  // STR_WIFI_FORGET
+  { "Zum Vergessen erst ein anderes Netz wählen.", "To forget it, choose another network first." },  // STR_WIFI_PREF_KEEP
+  { "Noch kein Netz gespeichert.", "No network saved yet." },  // STR_WIFI_SAVED_NONE
   { "Druckbrücke: andere Rolle eingelegt (%s).",
-    "Print bridge: another roll is loaded (%s).",
-    "Pont : autre rouleau chargé (%s)." },  // STR_PRN_ERR_BRIDGE_MEDIA
+    "Print bridge: another roll is loaded (%s)." },  // STR_PRN_ERR_BRIDGE_MEDIA
   { "Druckbrücke: Schlüssel darf nicht drucken.",
-    "Print bridge: the key may not print.",
-    "Pont : la clé n'a pas le droit d'imprimer." },  // STR_PRN_ERR_BRIDGE_SCOPE
+    "Print bridge: the key may not print." },  // STR_PRN_ERR_BRIDGE_SCOPE
   { "Druckbrücke: Etikett größer als die eingelegte Rolle.",
-    "Print bridge: the label is larger than the loaded roll.",
-    "Pont : étiquette plus grande que le rouleau chargé." },  // STR_PRN_ERR_BRIDGE_LARGE
+    "Print bridge: the label is larger than the loaded roll." },  // STR_PRN_ERR_BRIDGE_LARGE
   { "Druckbrücke: eingelegte Rolle unbekannt. Auf der Brücke eine Rolle wählen.",
-    "Print bridge: loaded roll unknown. Choose a roll on the bridge.",
-    "Pont : rouleau chargé inconnu. Choisir un rouleau sur le pont." },  // STR_PRN_ERR_BRIDGE_NO_ROLL
+    "Print bridge: loaded roll unknown. Choose a roll on the bridge." },  // STR_PRN_ERR_BRIDGE_NO_ROLL
   { "Eingelegte Rolle",
-    "Loaded roll",
-    "Rouleau chargé" },  // STR_PRN_ROLL
+    "Loaded roll" },  // STR_PRN_ROLL
   { "Kassenrolle, Etikett 30 mm",
-    "receipt roll, label 30 mm",
-    "caisse, étiquette 30 mm" },  // STR_PRN_ROLL_RECEIPT
+    "receipt roll, label 30 mm" },  // STR_PRN_ROLL_RECEIPT
   { "Die Druckbrücke weiß, welche Rolle eingelegt ist, und die Waage druckt das Etikett in deren Größe. Gewählt wird die Rolle auf der Seite der Brücke oder im Browser der Waage auf der Seite Drucker. Auf einer Kassenrolle wird das Etikett 30 mm lang.",
-    "The print bridge knows which roll is loaded, and the scale prints the label at its size. The roll is chosen on the bridge's page or in the scale's browser, on the Printer page. On a receipt roll the label is 30 mm long.",
-    "Le pont sait quel rouleau est chargé et la balance imprime l'étiquette à sa taille. Le rouleau se choisit sur la page du pont ou au navigateur de la balance, page Imprimante. Sur un rouleau de caisse, l'étiquette fait 30 mm." },  // STR_PRN_ROLL_HELP
+    "The print bridge knows which roll is loaded, and the scale prints the label at its size. The roll is chosen on the bridge's page or in the scale's browser, on the Printer page. On a receipt roll the label is 30 mm long." },  // STR_PRN_ROLL_HELP
   { "Eingelegte Rolle",
-    "Loaded roll",
-    "Rouleau chargé" },  // STR_W_P_ROLL
+    "Loaded roll" },  // STR_W_P_ROLL
   { "Das Etikett wird in der Größe dieser Rolle gedruckt, die Brücke dreht es passend. Die Rolle wechseln braucht einen Schlüssel mit Admin-Recht; eigene Rollen werden auf der Seite der Brücke angelegt.",
-    "The label is printed at this roll's size; the bridge turns it to fit. Changing the roll needs a key with the admin scope; custom rolls are created on the bridge's page.",
-    "L'étiquette s'imprime à la taille de ce rouleau ; le pont la tourne. Changer de rouleau demande une clé admin ; les rouleaux perso se créent sur la page du pont." },  // STR_W_P_ROLL_HINT
+    "The label is printed at this roll's size; the bridge turns it to fit. Changing the roll needs a key with the admin scope; custom rolls are created on the bridge's page." },  // STR_W_P_ROLL_HINT
   { "Eingelegt: %s",
-    "Loaded: %s",
-    "Chargé : %s" },  // STR_W_P_ROLL_LOADED
+    "Loaded: %s" },  // STR_W_P_ROLL_LOADED
   { "Etikett {w} x {h} mm",
-    "label {w} x {h} mm",
-    "étiquette {w} x {h} mm" },  // STR_W_P_ROLL_SIZE
+    "label {w} x {h} mm" },  // STR_W_P_ROLL_SIZE
   { "Druckbrücke: Schlüssel darf keine Rolle wählen. Dafür einen Schlüssel mit Admin-Recht eintragen.",
-    "Print bridge: the key may not choose a roll. Enter a key with the admin scope for that.",
-    "Pont : la clé ne peut pas choisir de rouleau. Saisir pour cela une clé admin." },  // STR_W_P_ROLL_ADMIN
+    "Print bridge: the key may not choose a roll. Enter a key with the admin scope for that." },  // STR_W_P_ROLL_ADMIN
   { "Diese Druckbrücke kennt keine Rollen (v0.1): gedruckt wird 50 x 30 mm wie bisher.",
-    "This print bridge knows no rolls (v0.1): it prints 50 x 30 mm as before.",
-    "Ce pont ne connaît pas les rouleaux (v0.1) : impression 50 x 30 mm comme avant." },  // STR_W_P_ROLL_LEGACY
-  { "Düse",      "Nozzle",      "Buse" },  // STR_LBL_L_NOZZLE
-  { "Bett",      "Bed",         "Lit" },  // STR_LBL_L_BED
-  { "Netto",     "Net",         "Net" },  // STR_LBL_L_NET
-  { "Leerspule", "Empty spool", "Bobine vide" },  // STR_LBL_L_EMPTY
+    "This print bridge knows no rolls (v0.1): it prints 50 x 30 mm as before." },  // STR_W_P_ROLL_LEGACY
+  { "Düse",      "Nozzle" },  // STR_LBL_L_NOZZLE
+  { "Bett",      "Bed" },  // STR_LBL_L_BED
+  { "Netto",     "Net" },  // STR_LBL_L_NET
+  { "Leerspule", "Empty spool" },  // STR_LBL_L_EMPTY
 
   // Remembered WiFi networks: the connected one becomes the preferred one
   { "Bevorzugen",
-    "Make preferred",
-    "Préférer" },  // STR_WIFI_PREFER
+    "Make preferred" },  // STR_WIFI_PREFER
 
   // Second tag: a Bambu chip of another spool
   { "Dieser Bambu-Tag gehört zu einer anderen Spule und wird nicht verknüpft.",
-    "This Bambu tag belongs to another spool and is not linked.",
-    "Ce tag Bambu appartient à une autre bobine, il ne sera pas lié." },  // STR_TAG2_OTHER_SPOOL
+    "This Bambu tag belongs to another spool and is not linked." },  // STR_TAG2_OTHER_SPOOL
 
   // Self diagnosis: a stored zero that held a load
   { "Nullpunkt passt nicht",
-    "Zero point is off",
-    "Point zéro décalé" },  // STR_DIAG_ZERO_BANNER
+    "Zero point is off" },  // STR_DIAG_ZERO_BANNER
   { "Nullpunkt passt nicht",
-    "Zero point is off",
-    "Point zéro décalé" },  // STR_DIAG_ZERO_TITLE
+    "Zero point is off" },  // STR_DIAG_ZERO_TITLE
   { "Beim Start zeigte die Waage deutlich unter 0 g. Meist lag beim gespeicherten Nullpunkt etwas auf, zum Beispiel eine Spule.\n\nNimm alles von der Waage und drücke TARE.\n\nSinkt die Zahl danach beim Auflegen, statt zu steigen, sind am Verstärker (NAU7802 oder HX711) A+ und A- vertauscht.",
-    "At start the scale read well below 0 g. Usually something lay on the pad as the stored zero was set, a spool for example.\n\nTake everything off the pad and press TARE.\n\nIf the number then goes down instead of up when you load the pad, A+ and A- are swapped on the amplifier (NAU7802 or HX711).",
-    "Au démarrage, la balance affichait bien moins de 0 g. Souvent, le zéro a été fait avec une bobine sur le plateau.\n\nRetirez tout du plateau et appuyez sur TARE.\n\nSi ensuite le nombre baisse en chargeant le plateau, A+ et A- sont inversés sur l'amplificateur (NAU7802 ou HX711)." },  // STR_DIAG_ZERO_TEXT
+    "At start the scale read well below 0 g. Usually something lay on the pad as the stored zero was set, a spool for example.\n\nTake everything off the pad and press TARE.\n\nIf the number then goes down instead of up when you load the pad, A+ and A- are swapped on the amplifier (NAU7802 or HX711)." },  // STR_DIAG_ZERO_TEXT
 
   // Room climate (SHT4x): header chip, climate screen, drying tile
   { "Raumklima",
-    "Room climate",
-    "Climat ambiant" },  // STR_W_C_CLIMATE
+    "Room climate" },  // STR_W_C_CLIMATE
   { "Luftfeuchte",
-    "Humidity",
-    "Humidité" },  // STR_W_R_HUMIDITY
+    "Humidity" },  // STR_W_R_HUMIDITY
   { "jetzt",
-    "now",
-    "maintenant" },  // STR_W_CLIMATE_NOW
+    "now" },  // STR_W_CLIMATE_NOW
   { "Verlauf %s",
-    "History %s",
-    "Historique %s" },  // STR_CLIMATE_SPAN_FMT
+    "History %s" },  // STR_CLIMATE_SPAN_FMT
   { "%d bis %d %%",
-    "%d to %d %%",
-    "%d à %d %%" },  // STR_CLIMATE_RH_RANGE_FMT
+    "%d to %d %%" },  // STR_CLIMATE_RH_RANGE_FMT
   { "%.1f bis %.1f %s",
-    "%.1f to %.1f %s",
-    "%.1f à %.1f %s" },  // STR_CLIMATE_T_RANGE_FMT
+    "%.1f to %.1f %s" },  // STR_CLIMATE_T_RANGE_FMT
   { "Der Sensor misst einmal pro Minute Temperatur und Luftfeuchte. Angezeigt wird ein Mittel über etwa 5 Minuten, damit kurzer Luftzug den Wert nicht springen lässt.\n\nDer Verlauf reicht 24 Stunden zurück: die letzten 10 Minuten Messung für Messung, davor ein Mittelwert je 10 Minuten. Er übersteht Neustart und Standby, aber keinen Stromausfall. Dazu hält die Waage für jeden Tag Mittel- und Höchstwerte fest, über zwei Jahre lang, als Grundlage für die Trocknungserinnerung.\n\nWozu: Der Verlauf zeigt, wie trocken das Filament lagert. Je feuchter die Luft, desto schneller nimmt Filament Wasser auf und desto früher lohnt sich Trocknen. Gemessen wird an der Waage: Ihre Abwärme kann die Temperatur etwas höher und die Luftfeuchte etwas niedriger zeigen.\n\nDen Verlauf und alle gespeicherten Tage zeigt die Seite Trocknung im Browser. Der Knopf mit °C oben wechselt die Raumtemperatur zu °F und zurück.",
-    "The sensor measures temperature and humidity once a minute. The value shown is an average over about 5 minutes, so a short draught does not make it jump.\n\nThe history reaches back 24 hours: the last 10 minutes reading by reading, before that one mean per 10 minutes. It survives a restart and the standby, but not a power cut. The scale also keeps the mean and highest values of every day for over two years, as the basis for the drying reminder.\n\nWhat for: the history shows how dry the filament is stored. The more humid the air, the faster filament takes up water and the sooner drying pays off. It is measured at the scale: its own heat can make the temperature read a little high and the humidity a little low.\n\nThe Drying page in the browser shows the history and every kept day. The °C button above switches the room temperature to °F and back.",
-    "Le capteur mesure la température et l'humidité une fois par minute. La valeur affichée est une moyenne sur environ 5 minutes, pour qu'un courant d'air ne la fasse pas sauter.\n\nL'historique remonte sur 24 heures : les 10 dernières minutes mesure par mesure, avant cela une moyenne par tranche de 10 minutes. Il survit à un redémarrage et à la veille, mais pas à une coupure de courant. La balance garde aussi, pour chaque jour et pendant plus de deux ans, les valeurs moyennes et maximales, base du rappel de séchage.\n\nÀ quoi bon : l'historique montre à quel point le filament est stocké au sec. Plus l'air est humide, plus le filament absorbe vite l'eau et plus tôt un séchage s'impose. La mesure se fait sur la balance : sa propre chaleur peut afficher une température un peu plus haute et une humidité un peu plus basse.\n\nLa page Séchage du navigateur affiche l'historique et tous les jours enregistrés. Le bouton °C en haut passe la température ambiante en °F et inversement." },  // STR_CLIMATE_HELP
+    "The sensor measures temperature and humidity once a minute. The value shown is an average over about 5 minutes, so a short draught does not make it jump.\n\nThe history reaches back 24 hours: the last 10 minutes reading by reading, before that one mean per 10 minutes. It survives a restart and the standby, but not a power cut. The scale also keeps the mean and highest values of every day for over two years, as the basis for the drying reminder.\n\nWhat for: the history shows how dry the filament is stored. The more humid the air, the faster filament takes up water and the sooner drying pays off. It is measured at the scale: its own heat can make the temperature read a little high and the humidity a little low.\n\nThe Drying page in the browser shows the history and every kept day. The °C button above switches the room temperature to °F and back." },  // STR_CLIMATE_HELP
 
   // Room climate on the web drying page: the last 24 hours and every kept day
   { "Letzte 24 Stunden",
-    "Last 24 hours",
-    "Dernières 24 heures" },  // STR_W_CLIMATE_24H
+    "Last 24 hours" },  // STR_W_CLIMATE_24H
   { "Alle Tage",
-    "All days",
-    "Tous les jours" },  // STR_W_CLIMATE_ALL_DAYS
+    "All days" },  // STR_W_CLIMATE_ALL_DAYS
   { "Der erste Tag wird um Mitternacht gespeichert, danach erscheint hier jeder Tag.",
-    "The first day is kept at midnight; from then on every day shows up here.",
-    "Le premier jour est enregistré à minuit ; ensuite, chaque jour apparaît ici." },  // STR_W_CLIMATE_DAYS_EMPTY
+    "The first day is kept at midnight; from then on every day shows up here." },  // STR_W_CLIMATE_DAYS_EMPTY
   { "Tagesmittel",
-    "daily mean",
-    "moyenne du jour" },  // STR_W_CLIMATE_KEY_MEAN
+    "daily mean" },  // STR_W_CLIMATE_KEY_MEAN
   { "bis zum Tageshöchstwert",
-    "up to the daily high",
-    "jusqu'au maximum du jour" },  // STR_W_CLIMATE_KEY_RH
+    "up to the daily high" },  // STR_W_CLIMATE_KEY_RH
   { "Tagestief bis -hoch",
-    "daily low to high",
-    "du minimum au maximum du jour" },  // STR_W_CLIMATE_KEY_T
+    "daily low to high" },  // STR_W_CLIMATE_KEY_T
   { "Gemessen an der Waage einmal pro Minute, geglättet über 5 Minuten. Die letzten 24 Stunden überstehen Neustart und Standby. Jeder Tag wird um Mitternacht mit Mittel, Tief und Hoch gespeichert, über zwei Jahre lang, auch über Updates hinweg.",
-    "Measured at the scale once a minute, smoothed over 5 minutes. The last 24 hours survive a restart and the standby. Every day is kept at midnight with its mean, low and high, for over two years, also through updates.",
-    "Mesuré sur la balance une fois par minute, lissé sur 5 minutes. Les dernières 24 heures survivent à un redémarrage et à la veille. Chaque jour est enregistré à minuit avec sa moyenne, son minimum et son maximum, pendant plus de deux ans, même après une mise à jour." },  // STR_W_CLIMATE_NOTE
+    "Measured at the scale once a minute, smoothed over 5 minutes. The last 24 hours survive a restart and the standby. Every day is kept at midnight with its mean, low and high, for over two years, also through updates." },  // STR_W_CLIMATE_NOTE
   { "Heute bisher",
-    "Today so far",
-    "Aujourd'hui jusqu'ici" },  // STR_W_CLIMATE_SO_FAR
+    "Today so far" },  // STR_W_CLIMATE_SO_FAR
   { "Tief {lo} um {lt} · Hoch {hi} um {ht} · Mittel {m}",
-    "low {lo} at {lt} · high {hi} at {ht} · mean {m}",
-    "min. {lo} à {lt} · max. {hi} à {ht} · moyenne {m}" },  // STR_W_CLIMATE_STATS_FMT
+    "low {lo} at {lt} · high {hi} at {ht} · mean {m}" },  // STR_W_CLIMATE_STATS_FMT
   { "1 Tag ({d}) · Mittel {m} % · Hoch {x} %",
-    "1 day ({d}) · mean {m} % · high {x} %",
-    "1 jour ({d}) · moyenne {m} % · max. {x} %" },  // STR_W_CLIMATE_SUM1_FMT
+    "1 day ({d}) · mean {m} % · high {x} %" },  // STR_W_CLIMATE_SUM1_FMT
   { "{n} Tage seit {d} · Mittel {m} % · feuchtester Tag {x} % ({w})",
-    "{n} days since {d} · mean {m} % · most humid {x} % ({w})",
-    "{n} jours depuis le {d} · moyenne {m} % · jour le plus humide {x} % ({w})" },  // STR_W_CLIMATE_SUM_FMT
+    "{n} days since {d} · mean {m} % · most humid {x} % ({w})" },  // STR_W_CLIMATE_SUM_FMT
   { "{d}: Mittel {m} %, Hoch {x} % · gemessen {t}",
-    "{d}: mean {m} %, high {x} % · measured {t}",
-    "{d} : moyenne {m} %, max. {x} % · mesuré {t}" },  // STR_W_CLIMATE_TIP_RH_FMT
+    "{d}: mean {m} %, high {x} % · measured {t}" },  // STR_W_CLIMATE_TIP_RH_FMT
   { "{d}: Mittel {m}, Tief {l}, Hoch {h} {u}",
-    "{d}: mean {m}, low {l}, high {h} {u}",
-    "{d} : moyenne {m}, min. {l}, max. {h} {u}" },  // STR_W_CLIMATE_TIP_T_FMT
+    "{d}: mean {m}, low {l}, high {h} {u}" },  // STR_W_CLIMATE_TIP_T_FMT
   { "heute",
-    "today",
-    "aujourd'hui" },  // STR_W_CLIMATE_TODAY
+    "today" },  // STR_W_CLIMATE_TODAY
   { "Heute bisher: Mittel {m} %, Hoch {x} %, {t}.",
-    "Today so far: mean {m} %, high {x} %, {t}.",
-    "Aujourd'hui jusqu'ici : moyenne {m} %, max. {x} %, {t}." },  // STR_W_CLIMATE_TODAY_FMT
+    "Today so far: mean {m} %, high {x} %, {t}." },  // STR_W_CLIMATE_TODAY_FMT
 
   // Room climate in the drying reminder
   { "Raumklima einrechnen",
-    "Count room climate",
-    "Climat ambiant compris" },  // STR_DRY_CLIMATE_SWITCH
+    "Count room climate" },  // STR_DRY_CLIMATE_SWITCH
   { "Raumklima in der Erinnerung einrechnen",
-    "Count the room climate in the reminder",
-    "Prendre en compte le climat ambiant dans le rappel" },  // STR_W_DRY_CLIMATE_SWITCH
+    "Count the room climate in the reminder" },  // STR_W_DRY_CLIMATE_SWITCH
   { "Feuchte Tage zählen mehr, trockene weniger: das Tagesmittel der Luftfeuchte durch 50 %, zwischen einem halben und zwei Tagen. Nur für Filament in der Raumluft: im Modus Material nicht für Materialien, die als luftdicht gelagert markiert sind. Tage ohne Messung zählen einfach. Das Filament sollte im selben Raum wie die Waage lagern.",
-    "Humid days count more, dry ones less: the day's mean humidity divided by 50 %, between half a day and two days. Only for filament in the room air: in the material mode not for materials marked as stored airtight. Days without a measurement count as one. The filament should be kept in the same room as the scale.",
-    "Les jours humides comptent davantage, les jours secs moins : l'humidité moyenne du jour divisée par 50 %, entre une demi-journée et deux jours. Uniquement pour le filament à l'air ambiant : en mode matériau, pas pour les matériaux marqués comme stockés hermétiquement. Les jours sans mesure comptent pour un. Le filament doit être stocké dans la même pièce que la balance." },  // STR_W_DRY_CLIMATE_NOTE
+    "Humid days count more, dry ones less: the day's mean humidity divided by 50 %, between half a day and two days. Only for filament in the room air: in the material mode not for materials marked as stored airtight. Days without a measurement count as one. The filament should be kept in the same room as the scale." },  // STR_W_DRY_CLIMATE_NOTE
   { "Letzte 30 Tage: %d %% im Mittel, ein Tag zählt wie %.2f",
-    "Last 30 days: %d %% on average, a day counts as %.2f",
-    "30 derniers jours : %d %% en moyenne, un jour compte pour %.2f" },  // STR_W_DRY_CLIMATE_RECENT_FMT
+    "Last 30 days: %d %% on average, a day counts as %.2f" },  // STR_W_DRY_CLIMATE_RECENT_FMT
   { "Noch kein gemessener Tag, bis dahin zählt jeder Tag einfach.",
-    "No measured day yet; until then every day counts as one.",
-    "Aucun jour mesuré pour l'instant ; d'ici là, chaque jour compte pour un." },  // STR_W_DRY_CLIMATE_NO_DAYS
+    "No measured day yet; until then every day counts as one." },  // STR_W_DRY_CLIMATE_NO_DAYS
   { "Die Trocknungserinnerung färbt bei jeder Spule das Trocknungsdatum: grün, gelb ab der ersten Schwelle, rot ab der zweiten. Gezählt werden die Tage seit dem letzten Trocknen.\n\nMaterial: Jedes Material hat eigene Schwellen, einstellbar im Browser. Lagert ein Material luftdicht, werden seine Schwellen mit dem Faktor für luftdichte Lagerung multipliziert.\n\nManuell: Zwei Schwellen für alle Spulen, hier zum Antippen.",
-    "The drying reminder colours the drying date of every spool: green, amber from the first threshold, red from the second. It counts the days since the last drying.\n\nMaterial: every material has its own thresholds, set in the browser. A material stored airtight has its thresholds multiplied by the factor for airtight storage.\n\nManual: two thresholds for every spool, set here with a tap.",
-    "Le rappel de séchage colore la date de séchage de chaque bobine : vert, jaune dès le premier seuil, rouge dès le second. Il compte les jours depuis le dernier séchage.\n\nMatériau : chaque matériau a ses propres seuils, réglables dans le navigateur. Pour un matériau stocké sous vide, ses seuils sont multipliés par le facteur de stockage sous vide.\n\nManuel : deux seuils pour toutes les bobines, réglables ici d'un appui." },  // STR_DRY_HELP
+    "The drying reminder colours the drying date of every spool: green, amber from the first threshold, red from the second. It counts the days since the last drying.\n\nMaterial: every material has its own thresholds, set in the browser. A material stored airtight has its thresholds multiplied by the factor for airtight storage.\n\nManual: two thresholds for every spool, set here with a tap." },  // STR_DRY_HELP
   { "Die Trocknungserinnerung färbt bei jeder Spule das Trocknungsdatum: grün, gelb ab der ersten Schwelle, rot ab der zweiten. Gezählt werden die Tage seit dem letzten Trocknen.\n\nMaterial: Jedes Material hat eigene Schwellen, einstellbar im Browser. Lagert ein Material luftdicht, werden seine Schwellen mit dem Faktor für luftdichte Lagerung multipliziert.\n\nManuell: Zwei Schwellen für alle Spulen, hier zum Antippen.\n\nRaumklima einrechnen: Mit dem Klimasensor zählt jeder Tag nach seiner mittleren Luftfeuchte. 50 % zählt als ein Tag. Bei 60 % zählen 5 Tage wie 6, bei 40 % wie 4. Höchstens zählt ein Tag doppelt, mindestens halb. Tage ohne Messung zählen als ein Tag, daher wirkt das Klima erst nach und nach. Im Modus Material gilt es nur für Materialien, die nicht luftdicht lagern, im Modus Manuell für alle Spulen. Das Filament sollte im selben Raum wie die Waage lagern.",
-    "The drying reminder colours the drying date of every spool: green, amber from the first threshold, red from the second. It counts the days since the last drying.\n\nMaterial: every material has its own thresholds, set in the browser. A material stored airtight has its thresholds multiplied by the factor for airtight storage.\n\nManual: two thresholds for every spool, set here with a tap.\n\nCount room climate: with the climate sensor, every day counts by its mean humidity. At 50 % a day counts as one. At 60 %, 5 days count as 6; at 40 %, as 4. A day counts at most double and at least half. Days without a measurement count as one day, so the climate shows its effect only over time. In the material mode it applies only to materials not stored airtight, in the manual mode to every spool. The filament should be kept in the same room as the scale.",
-    "Le rappel de séchage colore la date de séchage de chaque bobine : vert, jaune dès le premier seuil, rouge dès le second. Il compte les jours depuis le dernier séchage.\n\nMatériau : chaque matériau a ses propres seuils, réglables dans le navigateur. Pour un matériau stocké sous vide, ses seuils sont multipliés par le facteur de stockage sous vide.\n\nManuel : deux seuils pour toutes les bobines, réglables ici d'un appui.\n\nClimat ambiant compris : avec le capteur, chaque jour compte selon son humidité moyenne. À 50 %, un jour compte pour un. À 60 %, 5 jours comptent pour 6 ; à 40 %, pour 4. Un jour compte au plus double et au moins pour moitié. Les jours sans mesure comptent pour un jour, l'effet du climat n'apparaît donc que peu à peu. En mode matériau, cela ne concerne que les matériaux non stockés sous vide ; en mode manuel, toutes les bobines. Le filament doit être stocké dans la même pièce que la balance." },  // STR_DRY_HELP_CLIMATE
+    "The drying reminder colours the drying date of every spool: green, amber from the first threshold, red from the second. It counts the days since the last drying.\n\nMaterial: every material has its own thresholds, set in the browser. A material stored airtight has its thresholds multiplied by the factor for airtight storage.\n\nManual: two thresholds for every spool, set here with a tap.\n\nCount room climate: with the climate sensor, every day counts by its mean humidity. At 50 % a day counts as one. At 60 %, 5 days count as 6; at 40 %, as 4. A day counts at most double and at least half. Days without a measurement count as one day, so the climate shows its effect only over time. In the material mode it applies only to materials not stored airtight, in the manual mode to every spool. The filament should be kept in the same room as the scale." },  // STR_DRY_HELP_CLIMATE
 };
 
 StringID tagWriteResultString(uint8_t code) {

@@ -22,13 +22,12 @@
 // The choice, held across rebuilds of the screen: picking a language restyles
 // the buttons, and coming back from the time zone picker rebuilds it whole.
 // -1 means "not worked out yet".
-static int  wel_lang_sel   = -1;   // 0 = DE, 1 = EN, 2 = FR, same values as the "lang" key
+static int  wel_lang_sel   = -1;   // 0 = DE, 1 = EN, same values as the "lang" key
 static int  wel_tz_sel     = -1;   // index into TZ_LIST
 static bool wel_tz_touched = false;
 
 static lv_obj_t *wel_btn_en = nullptr, *wel_lbl_en = nullptr;
 static lv_obj_t *wel_btn_de = nullptr, *wel_lbl_de = nullptr;
-static lv_obj_t *wel_btn_fr = nullptr, *wel_lbl_fr = nullptr;
 static lv_obj_t *wel_lbl_tz = nullptr;
 
 static void welStyleLangBtn(lv_obj_t *btn, lv_obj_t *lbl, bool active) {
@@ -43,7 +42,6 @@ static void welStyleLangBtn(lv_obj_t *btn, lv_obj_t *lbl, bool active) {
 static void welRefresh() {
   welStyleLangBtn(wel_btn_en, wel_lbl_en, wel_lang_sel == 1);
   welStyleLangBtn(wel_btn_de, wel_lbl_de, wel_lang_sel == 0);
-  welStyleLangBtn(wel_btn_fr, wel_lbl_fr, wel_lang_sel == 2);
   if (wel_lbl_tz && wel_tz_sel >= 0 && (size_t)wel_tz_sel < TZ_COUNT) {
     char buf[48];
     strncpy(buf, TZ_LIST[wel_tz_sel].name, sizeof(buf) - 1);
@@ -118,12 +116,9 @@ void buildWelcomeScreen() {
   }
 
   // ---- language, a choice now rather than an action ------------------
-  // Three buttons on one row: 8 px margins, two 10 px gaps, so
-  // (480 - 16 - 20) / 3 = 148. Nothing else on this screen moves. The labels
-  // drop their "EN " / "DE " prefix to make room - "Deutsch" is 76 px at this
-  // font and "Français" 76, well inside 148.
-  const int LB_W = 148, LB_H = 52, LB_Y = 76;
-  const int LB_X_EN = 8, LB_X_DE = 166, LB_X_FR = 324;
+  // Two buttons on one row, 8 px margins.
+  const int LB_W = 218, LB_H = 52, LB_Y = 76;
+  const int LB_X_EN = 8, LB_X_DE = 254;
 
   wel_btn_en = lv_btn_create(scr_welcome);
   lv_obj_set_size(wel_btn_en, LB_W, LB_H);
@@ -159,27 +154,6 @@ void buildWelcomeScreen() {
   lv_obj_add_event_cb(wel_btn_de, [](lv_event_t *e){
     wel_lang_sel = 0;
     if (!wel_tz_touched) wel_tz_sel = timeZoneDefaultIndexForLang(0);
-    welRefresh();
-  }, LV_EVENT_CLICKED, NULL);
-
-  // The cedilla comes from the Latin-1 supplement reached through the font's
-  // fallback, so this label needs src/fonts/lv_font_fr_supp_18.c to be present.
-  // This is the first screen a French owner sees, so a missing glyph would show
-  // as a hollow rectangle before anything else could be trusted.
-  wel_btn_fr = lv_btn_create(scr_welcome);
-  lv_obj_set_size(wel_btn_fr, LB_W, LB_H);
-  lv_obj_set_pos(wel_btn_fr, LB_X_FR, LB_Y);
-  lv_obj_set_style_bg_color(wel_btn_fr, lv_color_hex(UI_COL_PRESS_FILL), LV_STATE_PRESSED);
-  lv_obj_set_style_radius(wel_btn_fr, 10, 0);
-  lv_obj_set_style_shadow_width(wel_btn_fr, 0, 0);
-  lv_obj_set_style_border_width(wel_btn_fr, 2, 0);
-  wel_lbl_fr = lv_label_create(wel_btn_fr);
-  lv_label_set_text(wel_lbl_fr, "Français");
-  lv_obj_set_style_text_font(wel_lbl_fr, &lv_font_montserrat_ext_18, 0);
-  lv_obj_center(wel_lbl_fr);
-  lv_obj_add_event_cb(wel_btn_fr, [](lv_event_t *e){
-    wel_lang_sel = 2;
-    if (!wel_tz_touched) wel_tz_sel = timeZoneDefaultIndexForLang(2);
     welRefresh();
   }, LV_EVENT_CLICKED, NULL);
 
@@ -258,7 +232,7 @@ void buildWelcomeScreen() {
     // Clamped anyway, and sized by its initializer: a language added to the
     // enum without a tag here stops the build instead of handing logSDf a null
     // pointer.
-    static const char *const LANG_TAG[] = { "DE", "EN", "FR" };
+    static const char *const LANG_TAG[] = { "DE", "EN" };
     static_assert(sizeof(LANG_TAG) / sizeof(LANG_TAG[0]) == LANG_COUNT,
                   "LANG_TAG is out of step with enum Lang");
     const uint8_t lang = (wel_lang_sel >= 0 && wel_lang_sel < LANG_COUNT)

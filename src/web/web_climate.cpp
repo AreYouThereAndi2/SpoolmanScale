@@ -148,7 +148,7 @@ static String cardScript() {
   // Dates and clock times in the scale's language, not the browser's: the
   // words around them are the scale's too.
   String h = F("<script>const CLS={loc:\"");
-  h += (g_lang == LANG_DE) ? "de" : (g_lang == LANG_FR) ? "fr" : "en";
+  h += (g_lang == LANG_DE) ? "de" : "en";
   h += F("\",now:");
   h += jsStr(T(STR_W_CLIMATE_NOW));
   h += F(",stats:");    h += jsStr(T(STR_W_CLIMATE_STATS_FMT));

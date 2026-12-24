@@ -62,7 +62,8 @@ struct CatRec {
   uint8_t  pad;
   char     article[8];  // "12601"
   uint32_t rgba[CAT_COLOURS];   // 0xRRGGBBAA, the first colour first
-  uint16_t product, en, de, fr;         // offsets into the pool
+  uint16_t product, en, de;             // offsets into the pool
+  uint16_t unused;                      // was a third language; keeps stored copies readable
 };
 static_assert(sizeof(CatRec) == 44, "a record is 44 bytes on the device and the host");
 
@@ -202,7 +203,7 @@ bool bambuCatalogFind(const char* material_id, const char* variant_id,
 
   snprintf(out->article, sizeof(out->article), "%s", hit->article);
   snprintf(out->product, sizeof(out->product), "%s", poolStr(hit->product));
-  const uint16_t local = g_lang == LANG_DE ? hit->de : g_lang == LANG_FR ? hit->fr : hit->en;
+  const uint16_t local = g_lang == LANG_DE ? hit->de : hit->en;
   const char* name = poolStr(local);
   snprintf(out->color_name, sizeof(out->color_name), "%s", name[0] ? name : poolStr(hit->en));
   return true;
@@ -287,8 +288,7 @@ bool bambuCatalogStore(JsonArrayConst entries, uint32_t stamp, const char* etag,
     JsonObjectConst names = e["fila_color_name"];
     if (!poolAdd(pool, BAMBU_CATALOG_BYTES, &used, e["fila_type"] | "", &r.product) ||
         !poolAdd(pool, BAMBU_CATALOG_BYTES, &used, names["en"] | "", &r.en) ||
-        !poolAdd(pool, BAMBU_CATALOG_BYTES, &used, names["de"] | "", &r.de) ||
-        !poolAdd(pool, BAMBU_CATALOG_BYTES, &used, names["fr"] | "", &r.fr)) {
+        !poolAdd(pool, BAMBU_CATALOG_BYTES, &used, names["de"] | "", &r.de)) {
       full = true;
       break;
     }
@@ -451,7 +451,6 @@ BambuCatalogOutcome bambuCatalogDownload(bool conditional, char* err, size_t err
   f["fila_color"] = true;
   f["fila_color_name"]["en"] = true;
   f["fila_color_name"]["de"] = true;
-  f["fila_color_name"]["fr"] = true;
 
   SpiRamAllocator psram;
   JsonDocument doc(&psram);

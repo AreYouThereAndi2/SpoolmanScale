@@ -45,9 +45,8 @@ fi
 
 # 6. Every string has a German and an English text. The row count itself is a
 #    static_assert in lang.cpp; this catches an empty cell, which compiles.
-#    Whether every row has French is rule 10's coverage, which reads the
-#    working file: the cell here holds the English for a row nobody has
-#    translated, so it cannot tell. The table is
+#    printf conversions must match too: a format with other arguments in one
+#    language crashes only there. The table is
 #    tokenized rather than matched by a regex, which skipped every row that
 #    starts with an LV_SYMBOL macro or spans several literals and still said
 #    "ok". The rows found are counted against the enum, so a parser that has
@@ -82,21 +81,27 @@ def blank(c):
 for sid, r in zip(ids, rows):
     if len(r) < 2 or blank(r[0]) or blank(r[1]):
         print(f"{sid}: a German or English cell is empty")
-no_fr = sum(1 for r in rows if len(r) < 3 or blank(r[2]))
+
+CONV = re.compile(r"%(?:%|[-+ #0]*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|z)?[diouxXcsfeEgGp])")
+def conv(c):
+    text = "".join(t[1:-1] for t in c if t.startswith('"'))
+    return [re.sub(r"[-+ #0-9.]", "", x) for x in CONV.findall(text) if x != "%%"]
+for sid, r in zip(ids, rows):
+    if len(r) >= 2 and conv(r[0]) != conv(r[1]):
+        print(f"{sid}: German {conv(r[0])} and English {conv(r[1])} take different arguments")
 
 hdr = open("src/lang.h", encoding="utf-8").read()
 enum = hdr[hdr.index("enum StringID"):]
 enum = re.sub(r"//[^\n]*", "", enum[enum.index("{") + 1:enum.index("STR_COUNT")])
 print(f"#rows={len(rows)}")
 print(f"#enum={len(re.findall(r'STR_[A-Za-z0-9_]+', enum))}")
-print(f"#nofr={no_fr}")
 PY
 )
-rows=$(echo "$hits" | sed -n 's/^#rows=//p'); enum=$(echo "$hits" | sed -n 's/^#enum=//p'); nofr=$(echo "$hits" | sed -n 's/^#nofr=//p')
+rows=$(echo "$hits" | sed -n 's/^#rows=//p'); enum=$(echo "$hits" | sed -n 's/^#enum=//p')
 empties=$(echo "$hits" | grep -v '^#' || true)
 if [ -z "$rows" ] || [ "$rows" -eq 0 ] || [ "$rows" != "$enum" ]; then bad "lang.cpp: parsed ${rows:-0} rows but the enum has ${enum:-?} - this check is out of step with the table";
-elif [ -n "$empties" ]; then bad "lang.cpp has empty cells:"; echo "$empties" | sed 's/^/        /';
-else ok "lang.cpp: $rows rows match the enum, no empty German or English cell, $nofr without French"; fi
+elif [ -n "$empties" ]; then bad "lang.cpp has faulty rows:"; echo "$empties" | sed 's/^/        /';
+else ok "lang.cpp: $rows rows match the enum, German and English filled, same arguments"; fi
 
 # 7. Every fetch in a page has a catch: a closed gate answers 403 as text,
 #    r.json() throws, and an uncaught rejection leaves an empty card.
@@ -118,37 +123,7 @@ else
   bad "node not found - needed to check the web page scripts"
 fi
 
-# 10. The French column: printf conversions in the same order as German,
-#     browser placeholders, buffer sizes in bytes, glyphs the fonts carry, and
-#     the hard width budgets. Both tools measure icons from LVGL's symbol
-#     header, which only exists once the firmware has been built, so without
-#     it this is skipped with a warning rather than failed. Rule 6 cannot say
-#     how much is translated: an untranslated row is written with its English
-#     text in the French cell, and only tools/lang_fr.jsonl knows the difference.
-LVGL_SYMBOLS=.pio/libdeps/wt32-sc01-plus/lvgl/src/font/lv_symbol_def.h
-# Coverage first and always: it needs no fonts. A new text comes with a French
-# draft (lang_fr.py apply --draft); left out, the gap grew to 71 rows between
-# two reviews without anyone noticing. Drafts ship and are counted, not failed.
-if [ -f tools/lang_fr.py ]; then
-  out=$(python3 tools/lang_fr.py coverage 2>&1); rc=$?
-  sum=$(echo "$out" | grep -E '^[[:space:]]*[0-9]+ rows, ' | tail -1 | sed 's/^[[:space:]]*//')
-  if [ "$rc" -ne 0 ]; then bad "French coverage: ${sum:-failed} - add drafts with tools/lang_fr.py apply --draft"; echo "$out" | grep -E '^[[:space:]]+E ' | head -20 | sed 's/^/      /';
-  else ok "French coverage: ${sum:-checked}"; fi
-fi
-if [ ! -f tools/lang_fr.py ]; then
-  ok "no French tooling in this tree - nothing to check"
-elif [ ! -f "$LVGL_SYMBOLS" ]; then
-  warnf "French checks skipped: $LVGL_SYMBOLS is missing, build the firmware once"
-else
-  out=$(python3 tools/lang_fr.py check 2>&1); rc=$?
-  sum=$(echo "$out" | grep -E '^[[:space:]]*[0-9]+ rows, ' | tail -1 | sed 's/^[[:space:]]*//')
-  if [ "$rc" -ne 0 ]; then bad "tools/lang_fr.py check: ${sum:-failed}"; echo "$out" | grep -E '^[[:space:]]+E ' | sed 's/^/      /';
-  else ok "French column: ${sum:-checked}"; fi
-  out=$(python3 tools/fit_check.py --gate 2>&1); rc=$?
-  sum=$(echo "$out" | grep -E 'budget\(s\) measured' | tail -1 | sed 's/^[[:space:]]*//')
-  if [ "$rc" -ne 0 ]; then bad "tools/fit_check.py --gate: ${sum:-failed}"; echo "$out" | tail -12 | sed 's/^/        /';
-  else ok "French widths: ${sum:-checked}"; fi
-fi
+# 10. (was the French column, removed with the language)
 
 # 11. The countable conventions, held against a committed baseline: what an
 #     LVGL handler does, colours written as numbers, captions past the string

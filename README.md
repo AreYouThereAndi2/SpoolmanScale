@@ -37,7 +37,6 @@ And it writes tags, too. Link a spool to a blank NTAG and the scale puts the spo
 - ⚡ **Much faster** – linking a new spool takes under a second instead of 2 to 7 s, the inventory loads in the background while the screen keeps working, and touch is read 100 times a second
 - 🧵 **Spoolman 0.27 native tags** – tags belong to the spool, several per spool, and existing scales move over by themselves
 - 🔧 **New foundation** – Arduino core 3.3, twice the room for firmware, 72 KB more free memory
-- 🇫🇷 **French**, contributed by nanostra
 
 Everything else is in the [release notes](https://github.com/Niko11111/SpoolmanScale/releases/tag/v0.8.0).
 
@@ -89,7 +88,7 @@ Over 200 people are running a SpoolmanScale, and it is tested daily against a Sp
 - 🏷️ **Label printing (beta)** – print a label for a spool on a Bluetooth label printer (Phomemo M220, M110 or M100), with a QR code that opens the spool in your backend. A first version that will grow
 - 🔄 **Firmware updates (OTA)** – check and flash directly on the device or from the browser. No PC, no cables. Or upload a firmware file yourself
 - ⚡ **Web Flasher** – first-time flash via browser over USB. All you need is a browser and a USB cable: [niko11111.github.io/SpoolmanScale](https://niko11111.github.io/SpoolmanScale)
-- 🌍 **DE / EN / FR language support** – chosen on first boot, switchable in settings, and it applies to the web interface as well
+- 🌍 **German and English** – chosen on first boot, switchable in settings, and it applies to the web interface as well
 - 🌙 **Power management** – display dimming, deep sleep, and the display wakes on its own when you put something on the pad
 - 🧾 **Works without a load cell, too** – switch off *Scale fitted* and the device becomes a pure tag terminal: read, link and write tags and set locations, without weights on the screen
 - 🪵 **Logging, with or without SD card** – the scale logs what it does, to a microSD card or to its internal memory. Read it in the browser, live if you want, no disassembly needed
@@ -231,7 +230,7 @@ SpoolmanScale is licensed under the [GNU General Public License v3.0 or later](L
 
 **[@Simon-CR](https://github.com/Simon-CR)** contributed large parts of SpoolmanScale: the web interface rebuilt as separate pages with access gates, writing NFC tags from the browser, both halves of FilaMan's device tag protocol, the firmware page that checks GitHub for updates, and in 0.8.0 the live tag page with raw data and the Snapmaker tag decoding. Plenty of ideas for what comes next, too - thank you.
 
-**[@nanostra](https://github.com/nanostra)** (Frédéric Dubus) translated the scale and the web interface into French.
+**[@nanostra](https://github.com/nanostra)** (Frédéric Dubus) translated the original project into French and made the accented letters the display fonts still use here.
 
 **[@akira69](https://github.com/akira69)** built label printer support in his fork, which was the groundwork and proof of concept for label printing.
 

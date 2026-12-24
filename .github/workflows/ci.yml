@@ -138,15 +138,6 @@ jobs:
             echo "::error::firmware.bin is $SIZE bytes, more than the 6 MB app slot of partitions.csv"
             exit 1
           fi
-      # Here rather than in the house-rules job: both tools measure icons from
-      # LVGL's symbol header, and that only exists once the build has unpacked
-      # the library.
-      - name: French column and width budgets
-        run: |
-          if [ -f tools/lang_fr.py ]; then
-            python3 tools/lang_fr.py check
-            python3 tools/fit_check.py --gate
-          fi
       - name: Upload firmware.bin
         uses: actions/upload-artifact@v4
         with:
