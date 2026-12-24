@@ -23,7 +23,7 @@ static lv_obj_t *scr_language = nullptr;
 // cancelling the restart left a half translated screen and the new language
 // on the next boot anyway. Each button clears the other's pick: a cancelled
 // choice must not ride along with the next one.
-static int s_pick_lang = -1;   // 0 DE, 1 EN, 2 FR, -1 untouched
+static int s_pick_lang = -1;   // 0 DE, 1 EN, -1 untouched
 static int s_pick_date = -1;   // 0 DD.MM.YYYY, 1 YYYY-MM-DD, -1 untouched
 
 static void commitLanguageChoice() {
@@ -119,13 +119,9 @@ void showLanguageScreen() {
   lv_obj_set_width(hint, 440);
   lv_obj_align(hint, LV_ALIGN_TOP_MID, 0, 52);
 
-  // Three buttons on the one row this screen has: 8 px margins as before, two
-  // 10 px gaps, so (480 - 16 - 20) / 3 = 148. Nothing below y = 90 moves,
-  // which matters - the time zone row already ends at 302 of 320. The labels
-  // lose their "DE " / "EN " prefix to make room; "Deutsch" measures 69 px at
-  // this font, "Français" 68, so 148 is comfortable.
-  const int LB_W = 148, LB_H = 52, LB_Y0 = 90;
-  const int LB_X_DE = 8, LB_X_EN = 166, LB_X_FR = 324;
+  // Two buttons, in the two columns of the date format row below.
+  const int LB_W = 218, LB_H = 52, LB_Y0 = 90;
+  const int LB_X_DE = 8, LB_X_EN = 254;
 
   lv_obj_t *btn_de = lv_btn_create(scr);
   lv_obj_set_size(btn_de, LB_W, LB_H);
@@ -164,28 +160,6 @@ void showLanguageScreen() {
   lv_obj_add_event_cb(btn_en, [](lv_event_t *e){
     s_pick_lang = 1; s_pick_date = -1;
     Serial.println("Language: English -> Reboot");
-    showRebootPopup(commitLanguageChoice);
-  }, LV_EVENT_CLICKED, NULL);
-
-  // The cedilla comes from the Latin-1 supplement reached through the font's
-  // fallback, so this label needs src/fonts/lv_font_fr_supp_16.c to be present.
-  lv_obj_t *btn_fr = lv_btn_create(scr);
-  lv_obj_set_size(btn_fr, LB_W, LB_H);
-  lv_obj_set_pos(btn_fr, LB_X_FR, LB_Y0);
-  bool fr_active = (g_lang == LANG_FR);
-  lv_obj_set_style_bg_color(btn_fr, lv_color_hex(fr_active ? UI_COL_CHOICE_BG : UI_COL_SURFACE), 0);
-  lv_obj_set_style_radius(btn_fr, 10, 0);
-  lv_obj_set_style_shadow_width(btn_fr, 0, 0);
-  lv_obj_set_style_border_width(btn_fr, 2, 0);
-  lv_obj_set_style_border_color(btn_fr, lv_color_hex(fr_active ? UI_COL_ACCENT : UI_COL_LINE), 0);
-  lv_obj_t *lbl_fr = lv_label_create(btn_fr);
-  lv_label_set_text(lbl_fr, "Français");
-  lv_obj_set_style_text_color(lbl_fr, lv_color_hex(fr_active ? UI_COL_ACCENT : UI_COL_CAPTION), 0);
-  lv_obj_set_style_text_font(lbl_fr, &lv_font_montserrat_ext_16, 0);
-  lv_obj_center(lbl_fr);
-  lv_obj_add_event_cb(btn_fr, [](lv_event_t *e){
-    s_pick_lang = 2; s_pick_date = -1;
-    Serial.println("Language: French -> Reboot");
     showRebootPopup(commitLanguageChoice);
   }, LV_EVENT_CLICKED, NULL);
 
