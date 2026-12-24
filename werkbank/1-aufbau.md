@@ -66,6 +66,10 @@ Alles hängt an **einer Buchse**: dem **I/O-Stecker** auf der Rückseite des WT3
 
 Die Buchse hat **nur 5 V**, keine 3,3 V. Was 3,3 V braucht (HX711, GM861), hängt an einem kleinen **3,3-V-Regler**, den du an Pin 1 und 2 anschließt.
 
+Das fertige Bild mit allen Optionen, auch mit der [Druckbrücke im Gehäuse (Stufe 7)](#stufe-7-druckbrücke-im-gehäuse-mit-statuslicht-und-dht11-optional-ab-v01018). Wer die Druckbrücke nicht einbaut, braucht nur den oberen Teil:
+
+![Verkabelung der Waage mit Druckbrücke, Statuslicht und DHT11](../images/verkabelung-druckbruecke.svg)
+
 ### Der 3,3-V-Regler
 
 Ein kleines Modul mit **festen 3,3 V**, z. B. das AMS1117-3.3-Modul von Fasizi („4,75–12 V auf 3,3 V, 800 mA“, 10 Stück). Ein Regler versorgt HX711 und Scanner zusammen.
@@ -352,6 +356,8 @@ Steht der Sensor nicht in der I2C-Zeile: SDA und SCL vertauscht, keine 3,3 V am 
 Die [Druckbrücke](../bridge/README.md) (ab 0.3.0) kann mit ins Gehäuse. Drei Drähte verbinden sie mit der Waage; Etiketten der Waage gehen dann über das Kabel statt über das WLAN. Ihr eigenes WLAN behält die Druckbrücke: für filament_to_bambuddy, ihre Weboberfläche und Updates.
 
 Die Drähte kommen an die **Debug-Buchse** (7-polig, siehe Stufe 4). Sie muss frei sein: Hängt dort der Scanner, bleibt es beim WLAN.
+
+Als Bild: [Verkabelung](../images/verkabelung-druckbruecke.svg), unterer Teil.
 
 | ESP32 der Druckbrücke | geht an |
 |---|---|
