@@ -9,13 +9,15 @@ Dieser Fork erweitert die SpoolmanScale um:
 
 Ausgelegt ist er auf **BamBuddy mit Spoolman dahinter**. Der Scanner funktioniert auch mit Spoolman direkt.
 
-Die Anleitung hat drei Teile:
+Die Anleitung hat diese Teile:
 
 | Teil | Inhalt |
 |---|---|
 | [**1 Aufbau**](werkbank/1-aufbau.md) | Vorbereitung, Teile, Pin-Plan, Aufbau in Stufen mit Test, Firmware, Ersteinrichtung, Funktionstest |
 | [**2 Bedienung**](werkbank/2-bedienung.md) | Gesten und Schnellmenü, Weboberfläche (Waage, Nullpunkt, Sicherung), Inventar, Zubehör, Etikettendrucker |
 | [**3 Wartung**](werkbank/3-wartung.md) | Updates, Fehlersuche, Release machen, offene Punkte |
+| [**4 Lochbord**](werkbank/4-lochbord.md) | Bestückungsplan, Drahtliste und Prüfung für das Board mit Druckbrücke, Regler und Steckern |
+| [**Einkaufsliste**](werkbank/einkaufsliste.md) | Alle Teile für Waage, Druckbrücke und Lochbord mit Links |
 
 **Neu hier?** Mit [Bevor du anfängst](werkbank/1-aufbau.md#bevor-du-anfängst) beginnen.
 
