@@ -15,6 +15,7 @@ Links zu Amazon, gesucht am 24.12.2026. **Preis, Bestand, Prime und Lieferumfang
 | Barcode-Scanner GM861 | 1 | [GM861 im Stahlgehäuse](https://www.amazon.de/dp/B0FPQ3ZK3M) |
 | USB-C-Einbaukabel | 1 | [FINEANDENG](https://www.amazon.de/dp/B0H6TSRVQW) |
 | Netzteil USB-C, 5 V, mindestens 2 A | 1 | [Aukru 5 V 3 A](https://www.amazon.de/dp/B07RLG6THK) |
+| Lautsprecher 8 Ω, 2 W, geschlossen, 20 × 30 mm, Stecker 1,25 mm 2-polig (optional, ab v0.10.19) | 1 | [Waveshare 2030 Typ B](https://www.amazon.de/dp/B0D9B7LQHK) |
 | NFC-Aufkleber NTAG215, 25 mm | je Spule 1 | |
 | Schrauben | | siehe [BUILDING.md](../BUILDING.md#additional-materials) |
 

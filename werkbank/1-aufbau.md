@@ -351,6 +351,16 @@ Ein SHT40, SHT41 oder SHT45 misst Temperatur und Luftfeuchte am Platz der Waage.
 
 Steht der Sensor nicht in der I2C-Zeile: SDA und SCL vertauscht, keine 3,3 V am Sensor, oder ein Kabel ist zu lang. In der Weboberfläche unter Status kann der Bus neu abgesucht werden.
 
+### Lautsprecher (optional, ab v0.10.19)
+
+Das Display hat einen eigenen Verstärker mit einer 2-poligen Buchse **SPK** auf der Rückseite (Raster 1,25 mm). Mehr braucht es nicht, am Lochbord ändert sich nichts.
+
+1. USB abziehen, Lautsprecher (4 bis 8 Ω, 1 bis 3 W) an **SPK** stecken. Plus und Minus sind bei einem einzelnen Lautsprecher egal.
+2. Am besten eine **geschlossene Bauform** nehmen. Ein offener Lautsprecher mit blankem Metall darf keine Platine berühren.
+3. USB anstecken. Weboberfläche → Waage → **Töne**: Lautstärke umstellen, es kommt ein Probeton.
+
+Passt der Stecker nicht, nicht drücken: Es gibt Kabel mit 2,0 mm und mit 1,25 mm Raster.
+
 ### Stufe 7: Druckbrücke im Gehäuse, mit Statuslicht und DHT11 (optional, ab v0.10.18)
 
 Die [Druckbrücke](../bridge/README.md) (ab 0.3.0) kann mit ins Gehäuse. Drei Drähte verbinden sie mit der Waage; Etiketten der Waage gehen dann über das Kabel statt über das WLAN. Ihr eigenes WLAN behält die Druckbrücke: für filament_to_bambuddy, ihre Weboberfläche und Updates.

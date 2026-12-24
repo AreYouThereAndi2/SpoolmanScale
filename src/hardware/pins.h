@@ -61,6 +61,11 @@ constexpr int8_t LCD_BACKLIGHT = 45;
 // Resets the ST7796 panel and, on this board, the FT6336U touch chip as well.
 constexpr int8_t LCD_RESET = 4;
 
+// The amplifier behind the board's speaker connector.
+constexpr int8_t SPK_LRCK = 35;
+constexpr int8_t SPK_BCLK = 36;
+constexpr int8_t SPK_DOUT = 37;
+
 constexpr int8_t SD_CS = 41;
 constexpr int8_t SD_SCK = 39;
 constexpr int8_t SD_MOSI = 40;

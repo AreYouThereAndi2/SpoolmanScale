@@ -3,8 +3,8 @@
 // soldering, when the question is "does it react at all, and the right way
 // round", and for the day the numbers look wrong.
 //
-// Also the switch for zero tracking, which belongs to the weighing rather
-// than to any other settings card.
+// Also the switch for zero tracking and the volume of the sounds, which belong
+// to the weighing rather than to any other settings card.
 #include "web/web_pages.h"
 
 #include <Arduino.h>
@@ -14,6 +14,7 @@
 #include "app_config.h"
 #include "hardware/scale.h"
 #include "hardware/sd_logger.h"
+#include "hardware/speaker.h"
 #include "services/auto_zero.h"
 #include "services/user_options.h"
 #include "web/web_access.h"
@@ -68,7 +69,22 @@ static String body() {
   h += T(STR_W_AUTO_ZERO);
   h += F("</label><span class='hint'>");
   h += T(STR_W_AUTO_ZERO_HINT);
-  h += F("</span><span class='msg' id='az-s'></span></div></div>");
+  h += F("</span><span class='msg' id='az-s'></span></div></div>"
+         "<div class='card wide'><h2>");
+  h += T(STR_W_C_SOUND);
+  h += F("</h2><div class='field'><label for='vol'>");
+  h += T(STR_W_SOUND);
+  h += F("</label><select id='vol'>");
+  for (int i = 0; i < VOLUME_COUNT; i++) {
+    h += F("<option value='");
+    h += String(i);
+    h += i == speakerVolume() ? F("' selected>") : F("'>");
+    h += T(STR_W_SOUND_OFF + i);
+    h += F("</option>");
+  }
+  h += F("</select><span class='hint'>");
+  h += T(STR_W_SOUND_HINT);
+  h += F("</span><span class='msg' id='vol-s'></span></div></div>");
 
   // Which chip the scale looks for, and how long it waits for an HX711. The
   // automatic mode is the normal case; the rest is for a build where the
@@ -165,6 +181,9 @@ static String body() {
          "post('/api/scale/autozero',want?'1':'0').then(r=>{"
          "if(!r.ok)$('az').checked=!want;"
          "flash('az-s',r.ok?WS.ok:WS.err,!r.ok,4000);});});"
+         "$('vol').addEventListener('change',()=>{"
+         "post('/api/scale/sound',$('vol').value).then(r=>{"
+         "flash('vol-s',r.ok?WS.ok:WS.err,!r.ok,4000);});});"
          "</script>");
   return h;
 }
@@ -217,6 +236,17 @@ static void routes(WebServer &srv) {
     logSDf("Web: scale chip -> %s, HX711 search wait %u ms (from next start)",
            choice == 1 ? "HX711" : choice == 2 ? "NAU7802" : "auto", (unsigned)scaleHxFindMs());
     srv.send(200, "application/json", "{\"ok\":true,\"ms\":" + String((int)scaleHxFindMs()) + "}");
+  });
+
+  srv.on("/api/scale/sound", HTTP_POST, [&srv]() {
+    if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_SCALE))) return;
+    const String v = srv.arg("plain");
+    const bool ok = v.length() == 1 && v[0] >= '0' && v[0] < '0' + VOLUME_COUNT;
+    if (ok) {
+      speakerSetVolume((SoundVolume)(v[0] - '0'));
+      speakerPlay(SOUND_GOOD);
+    }
+    srv.send(200, "application/json", ok ? "{\"ok\":true}" : "{\"ok\":false}");
   });
 
   srv.on("/api/scale/autozero", HTTP_POST, [&srv]() {

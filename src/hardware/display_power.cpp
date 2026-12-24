@@ -9,6 +9,7 @@
 #include "app_config.h"
 #include "display.h"
 #include "sd_logger.h"
+#include "speaker.h"
 
 
 static unsigned long last_activity_ms = 0;
@@ -89,6 +90,7 @@ void handlePowerManagement() {
     Serial.println("Deep sleep...");
     logSD("Deep sleep: entering");
     displayPrepareDeepSleep();
+    speakerPrepareDeepSleep();
     delay(100);
     esp_deep_sleep_start();
   }

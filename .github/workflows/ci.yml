@@ -34,6 +34,8 @@ jobs:
         run: python3 test/test_ble_discovery.py
       - name: Test the cable to the print bridge
         run: python3 test/test_bridge_wire.py
+      - name: Test the sounds
+        run: python3 test/test_tone_render.py
       - name: Test auto weighing on an empty pad
         run: python3 test/test_auto_weight_pad.py
       - name: Test AMS grid redraw

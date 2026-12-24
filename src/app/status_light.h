@@ -9,13 +9,16 @@
 //   green  saved          red  something failed
 //   violet a print runs (the bridge shows that by itself)
 // Dark otherwise, and once the display has dimmed.
+//
+// The same events make a sound on the board's speaker (hardware/speaker.h),
+// with or without a bridge.
 
 enum StatusLightLevel : uint8_t { LIGHT_LEVEL_OFF = 0, LIGHT_LEVEL_DIM, LIGHT_LEVEL_BRIGHT, LIGHT_LEVEL_COUNT };
 
 StatusLightLevel statusLightLevel();                 // NVS "light", default dim
 void statusLightSetLevel(StatusLightLevel level);
-// A few seconds of green, amber or red for a message on the status line, by
-// the colour of its text.
+// A few seconds of green, amber or red, and its sound, for a message on the
+// status line, by the colour of its text.
 void statusLightMessage(uint32_t text_color);
 // From the loop, every pass.
 void statusLightLoop();
