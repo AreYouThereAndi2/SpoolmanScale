@@ -246,6 +246,9 @@ extern bool g_tag2_ask;
 // bay, so an "always" would have nothing to do.
 extern bool g_ams_pick_ask;
 
+// Ask to archive a spool that is empty after weighing. NVS "empty_ask".
+extern bool g_empty_spool_ask;
+
 // Whether the device may use Bluetooth Low Energy at all. Off by default, and
 // off means the BLE stack is never started: no radio time shared with WiFi,
 // no internal RAM taken. On means the features that need it (a device scan,

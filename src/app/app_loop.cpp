@@ -23,6 +23,7 @@
 #include "services/printer_watch.h"
 #include "ui/gestures.h"
 #include "ui/printer_popups.h"
+#include "ui/empty_spool_popup.h"
 #include "hardware/lvgl_mem.h"
 #include "services/partition_layout.h"
 #include "ui/partition_popup.h"
@@ -218,7 +219,7 @@ static void autoWeightNoSpool(float gross, int &shown_s) {
   static int logged_id = 0;
   if (logged_id != sm_id) {
     logSDf("Auto-Weight: %.0f g is too light for spool %d (under %.0f g) - not on the pad, nothing written",
-           gross, sm_id, AUTO_WEIGHT_EMPTY_PAD_G);
+           gross, sm_id, autoWeightPadBar((float)sm_spool_weight));
     logged_id = sm_id;
   }
   if (shown_s == AW_SHOWN_NO_SPOOL || !lbl_weight_main_lbl) return;
@@ -476,6 +477,14 @@ static unsigned long last_scale_ms = 0;
 static int  loc_popup_pending_id = -1;              // debounced popup: sm_id scheduled, fires after 1500ms
 static int  ams_popup_pending_id = -1;              // same, for the AMS question; answered first when both are due
 static int  pick_popup_pending_id = -1;             // same, for the AMS bay picker; only one of the three is ever set per backend
+
+void appDropRemovalQuestions(int spool_id) {
+  if (loc_popup_pending_id == spool_id)  loc_popup_pending_id = -1;
+  if (ams_popup_pending_id == spool_id)  ams_popup_pending_id = -1;
+  if (pick_popup_pending_id == spool_id) pick_popup_pending_id = -1;
+  if (amsPendingSpoolId() == spool_id)     amsDropPending();
+  if (amsPickPendingSpoolId() == spool_id) amsPickDropPending();
+}
 
 // The AMS button on a device without a load cell, one pass after the tap.
 // Asked again rather than trusted: a spool can have left the screen between
@@ -1121,6 +1130,7 @@ void appLoop() {
   perfSection("ams");
   amsDetailBatchTick();
   amsPickTick();
+  emptySpoolTick();
   amsPresenceTick();
   // Watches the reader for the tag on the other flange while its question
   // stands. It has to run every pass, not only when something happened: the
@@ -1139,7 +1149,7 @@ void appLoop() {
   // questions wait for that dialog like for any other modal.
   if ((loc_popup_pending_id > 0 || ams_popup_pending_id > 0 ||
        pick_popup_pending_id > 0) && !tag_present &&
-      !isTareEntryOpen() && !isSpoolWeightScopeOpen()) {
+      !isTareEntryOpen() && !isSpoolWeightScopeOpen() && !isEmptySpoolPopupOpen()) {
     const unsigned long since = millis() - last_tag_seen_ms;
     const bool weight_says_gone = weightSaysSpoolGone();
     const bool weight_says_stay = weightSaysSpoolStayed();
@@ -1583,7 +1593,7 @@ void appLoop() {
         auto_weight_last_val = cur;
         auto_weight_stable_ms = millis();
         aw_last_shown_s = -1;
-      } else if (autoWeightPadTooLight(cur)) {
+      } else if (autoWeightPadTooLight(cur, (float)sm_spool_weight)) {
         // A tag held to the reader without its spool - a loose sticker, a
         // spool tilted off the pad - reads as present over an empty pad, and
         // used to file the spool as 0 g (upstream ee77f0e). No countdown,
@@ -1625,6 +1635,7 @@ void appLoop() {
         // value that did not go out is sent by that yes.
         if (amsAskActive()) amsNoteMeasurement(sm_id, netto, cur, backendWriteOk(code));
         if (amsPickActive()) amsPickNote(sm_id, sm_filament_name);
+        if (backendWriteOk(code)) emptySpoolConsider(cur - spoolExtrasNow() - (float)sm_spool_weight, cur);
       } else if (auto_weight_stable_ms == 0) {
         auto_weight_last_val = cur;
         auto_weight_stable_ms = millis();

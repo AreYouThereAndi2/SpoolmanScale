@@ -11,6 +11,7 @@
 #include "hardware/sd_logger.h"
 #include "services/ams_weights.h"
 #include "services/backend.h"
+#include "services/ams_pick.h"
 #include "services/backend_api.h"
 #include "services/http_progress.h"
 #include "services/server_reach.h"
@@ -1323,7 +1324,15 @@ void handleAmsViewDeferredActions() {
   if (amsDetailTakeUnloaded() && s_scr) s_fetch_pending = true;
   if (show_ams_view_pending) {
     show_ams_view_pending = false;
-    requestAmsView(AMS_VIEW_BROWSE);
+    // With a known spool on the reader the tap asks for its bay; the page has
+    // a button for looking only. Not while FilaMan's window is running, which
+    // backendCanAssignAmsSlot() leaves out by itself.
+    if (tag_present && sm_found && !sm_archived && sm_id > 0 && wifi_ok &&
+        backendCanAssignAmsSlot()) {
+      amsPickOpenFor(sm_id, sm_filament_name);
+    } else {
+      requestAmsView(AMS_VIEW_BROWSE);
+    }
   }
   if (show_ams_view_scale_pending) {
     show_ams_view_scale_pending = false;

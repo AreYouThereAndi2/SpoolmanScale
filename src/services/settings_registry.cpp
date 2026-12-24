@@ -43,6 +43,9 @@ static bool appliesSecondTag() { return tagFieldHoldsSeveral(); }
 // extra.tag itself the tray uuid is the binding and always written.
 static bool appliesOsmTag() { return tagFieldIsNative(); }
 
+// Nothing is weighed without a load cell.
+static bool appliesScale() { return g_scale_fitted; }
+
 // The two fields the scale needs, named rather than described: the field names
 // are what the user sees on the Spoolman side and are not translated. The tag
 // field is whichever one is selected, so the row says which without being
@@ -177,6 +180,14 @@ const SettingDesc SETTINGS[] = {
     STR_AMS_TITLE, STR_AMS_SUB, STR_AMS_INFO, LV_SYMBOL_LOOP,
     AMS_OFF, AMS_MODE_COUNT, OPT_AMS_MODE,
     nullptr, nullptr, nullptr, OPEN_AMS_ASSIGN, nullptr, true },
+
+  // ---- Every backend -----------------------------------------------------
+
+  // The question after weighing an empty spool: archive it, free its tag.
+  { "empty_ask", SET_BOOL, SC_ALL, &g_empty_spool_ask,
+    STR_EMPTY_ASK, STR_EMPTY_ASK_SUB, STR_EMPTY_ASK_INFO, LV_SYMBOL_TRASH,
+    1, 0, nullptr,
+    appliesScale, nullptr, nullptr, OPEN_NONE, nullptr, false },
 
   // ---- BamBuddy ----------------------------------------------------------
 

@@ -27,6 +27,10 @@ struct Pending {
 
 Pending s_pending;
 
+bool          s_by_tap      = false;  // the open picker came from a tap
+int           s_answered_id = 0;      // the spool such a tap put into a bay
+unsigned long s_answered_ms = 0;
+
 }  // namespace
 
 bool amsPickActive() {
@@ -35,6 +39,12 @@ bool amsPickActive() {
 
 void amsPickNote(int spool_id, const char* spool_name) {
   if (spool_id <= 0) return;
+  // A tap just put this spool into a bay: lifting it is the way into the
+  // printer, not another question.
+  if (s_answered_id == spool_id && millis() - s_answered_ms <= AMS_PICK_MAX_MS) {
+    logSDf("AMSPICK: spool %d was just put into a bay by a tap, not asked again", spool_id);
+    return;
+  }
   s_pending.active   = true;
   s_pending.spool_id = spool_id;
   s_pending.noted_ms = millis();
@@ -64,6 +74,8 @@ static void offerLocationAfterPick(int spool_id) {
   // Without a load cell nothing is asked on its own: the location has its
   // own button there, and the picker was opened by a tap, not by a removal.
   if (!g_scale_fitted) return;
+  // Opened by a tap with the spool still on the pad: lifting it asks.
+  if (tag_present) return;
   if (!g_auto_loc_popup || !wifi_ok) return;
   if (!sm_found || sm_archived || sm_id != spool_id) {
     logSDf("LOC: not offered after the picker, id=%d sm_id=%d found=%d archived=%d",
@@ -129,6 +141,10 @@ static void onPicked(int ams_id, int tray_id) {
     // A spool going into the printer does not also need the storage location
     // question on top of it.
     g_loc_popup_shown_for_id = spool_id;
+    if (s_by_tap) {
+      s_answered_id = spool_id;
+      s_answered_ms = millis();
+    }
   } else {
     // The code goes to the log, not into the popup: showInfoPopup takes
     // string ids so the handler can still read them after the caller's
@@ -156,13 +172,16 @@ void amsPickShow() {
     return;
   }
 
+  s_by_tap = false;
   openPicker();
 }
 
 void amsPickOpenFor(int spool_id, const char* spool_name) {
   if (spool_id <= 0 || !backendCanAssignAmsSlot()) return;
+  s_answered_id = 0;   // tapped again: another bay
   amsPickNote(spool_id, spool_name);
   logSDf("AMSPICK: picker opened by the AMS button for id=%d", spool_id);
+  s_by_tap = true;
   openPicker();
 }
 
