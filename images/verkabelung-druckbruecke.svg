@@ -262,7 +262,7 @@
 <circle cx="1140" cy="1180" r="6" fill="#fff" stroke="#33414e" stroke-width="2.5"/>
 <text x="1152" y="1186" font-size="15" fill="#1f2933" text-anchor="start" font-weight="700">DIN</text>
 <text x="1185" y="1236" font-size="17" fill="#1f2933" text-anchor="middle" font-weight="700">LED 3</text>
-<text x="860" y="1052" font-size="17" fill="#1f2933" text-anchor="start" font-weight="700">Statuslicht: 3 × WS2812B</text>
+<text x="860" y="1052" font-size="17" fill="#1f2933" text-anchor="start" font-weight="700">Statuslicht: 4 × WS2812B</text>
 <text x="860" y="1264" font-size="16" fill="#55626e" text-anchor="start" font-weight="400">Immer DOUT an das nächste DIN</text>
 <path d="M720 1424 L900 1424" fill="none" stroke="#fff" stroke-width="11"/>
 <path d="M720 1424 L900 1424" fill="none" stroke="#ef7d00" stroke-width="5.5" stroke-linejoin="round" />

@@ -30,9 +30,9 @@ bool bridgeWireUp();
 // Its firmware version, "" when it is not there.
 const char* bridgeWireVersion();
 
-// What the light shows, sent on the next pass (a WireLight and the
-// brightness of a channel).
-void bridgeWireLight(uint8_t state, uint8_t level);
+// What the light shows, sent on the next pass (a WireLight, the brightness of
+// a channel, and how far a 3D print is).
+void bridgeWireLight(uint8_t state, uint8_t level, uint8_t percent);
 
 // Nothing of the request reached the bridge: it may go another way.
 #define BRIDGE_WIRE_NOT_SENT  -2

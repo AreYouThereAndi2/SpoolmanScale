@@ -12,7 +12,8 @@
 //  Bridge -> scale, unasked, every WIRE_HELLO_MS:
 //    H  hello: protocol, room climate, firmware version
 //  Scale -> bridge, on every change and every WIRE_HELLO_MS:
-//    L  status light: state, brightness
+//    L  status light: state, brightness, percent of a print
+//       (bridges before 0.4.0 read the first two only)
 //  One request at a time, scale first; every frame of it is
 //  answered with A (taken) or N (damaged, send it again) before
 //  the next one goes, which is the flow control: the bridge says A
@@ -49,7 +50,20 @@ enum WireLight : uint8_t {
   LIGHT_UNKNOWN,   // amber: a tag nobody knows, or a warning
   LIGHT_GOOD,      // green: saved
   LIGHT_BAD,       // red: something failed
+  LIGHT_JOB,       // turquoise bar: how far the 3D print is
+  LIGHT_JOB_HELD,  // the same in amber: paused
 };
+
+#define LIGHT_LEDS 4
+
+// The bar: full for every quarter that is done, faint for the one the print
+// is in, dark after it.
+inline uint8_t lightBarLevel(int led, uint8_t percent, uint8_t level) {
+  if (level == 0 || percent >= (led + 1) * (100 / LIGHT_LEDS)) return level;
+  if (percent < led * (100 / LIGHT_LEDS)) return 0;
+  const uint8_t faint = level / 5;
+  return faint < 4 ? 4 : faint;
+}
 
 struct WireHello {
   uint8_t protocol;

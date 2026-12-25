@@ -35,17 +35,18 @@ static volatile uint32_t s_heard_ms = 0;
 static WireHello s_hello{};
 static volatile bool s_hello_new = false;
 
-static uint8_t s_light[2] = { LIGHT_OFF, 0 };
+static uint8_t s_light[3] = { LIGHT_OFF, 0, 0 };
 static bool s_light_new = true;
 static uint32_t s_light_ms = 0;
 
 bool bridgeWireUp() { return s_up; }
 const char* bridgeWireVersion() { return s_up ? s_hello.version : ""; }
 
-void bridgeWireLight(uint8_t state, uint8_t level) {
-  if (s_light[0] == state && s_light[1] == level) return;
+void bridgeWireLight(uint8_t state, uint8_t level, uint8_t percent) {
+  if (s_light[0] == state && s_light[1] == level && s_light[2] == percent) return;
   s_light[0] = state;
   s_light[1] = level;
+  s_light[2] = percent;
   s_light_new = true;
 }
 

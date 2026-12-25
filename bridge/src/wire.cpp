@@ -276,7 +276,8 @@ void wireLoop() {
       s_heard = true;
       logLine("Cable: the scale is there");
     }
-    if (s_in.type == WIRE_LIGHT && s_in.len >= 2) lightSet(s_in.payload[0], s_in.payload[1]);
+    if (s_in.type == WIRE_LIGHT && s_in.len >= 2)
+      lightSet(s_in.payload[0], s_in.payload[1], s_in.len >= 3 ? s_in.payload[2] : 0);
     else if (s_in.type == WIRE_REQUEST) handleRequest();
   }
   if (s_heard && millis() - s_heardAt > WIRE_QUIET_MS) {

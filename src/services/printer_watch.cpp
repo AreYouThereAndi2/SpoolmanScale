@@ -35,6 +35,14 @@ static int           s_cool_target   = PW_COOL_DEFAULT_C;
 static int           s_cool_printer  = 0;
 static int           s_cool_plug     = 0;
 
+static bool          s_live_want    = false;
+static unsigned long s_live_next_ms = 0;
+static int           s_live_printer = 0;
+static int           s_progress     = -1;
+static bool          s_paused       = false;
+static uint8_t       s_live_misses  = 0;
+static unsigned long s_done_ms      = 0;     // when the print was seen finished, 0 not
+
 static bool watchActive() {
   return backendIsBamBuddy() && wifi_ok;
 }
@@ -189,8 +197,57 @@ static void coolTick() {
   }
 }
 
+static void liveForget() {
+  s_progress = -1;
+  s_paused = false;
+  s_live_misses = 0;
+  s_done_ms = 0;
+}
+
+void printerWatchWantProgress(bool want) {
+  if (s_live_want && !want) liveForget();
+  s_live_want = want;
+}
+int  printerWatchProgress() { return s_progress; }
+bool printerWatchPaused()   { return s_paused; }
+
+static void liveTick() {
+  if (!s_live_want) return;
+  const unsigned long now = millis();
+  if (s_done_ms && now - s_done_ms > PW_DONE_SHOW_MS) liveForget();
+  if (!s_live_next_ms) s_live_next_ms = now + PW_FIRST_POLL_MS;
+  if ((long)(now - s_live_next_ms) < 0) return;
+  s_live_next_ms = now + PW_LIVE_POLL_MS;
+
+  const int printer = resolvePrinter();
+  if (printer != s_live_printer) {
+    s_live_printer = printer;
+    liveForget();
+  }
+  if (printer <= 0) return;
+  BbPrinterLive live;
+  if (bbGetPrinterLive(backendBaseUrl(), bambuddyApiKey(), printer, live, 3000) != 200 ||
+      !live.connected) {
+    if (s_progress >= 0 && ++s_live_misses >= PW_LIVE_MISSES) liveForget();
+    return;
+  }
+  s_live_misses = 0;
+  if (printActive(live.state)) {
+    s_progress = constrain(live.progress, 0, 100);
+    s_paused = strncasecmp(live.state, "PAUSE", 5) == 0;
+    s_done_ms = 0;
+  } else if (s_progress >= 0 && strcasecmp(live.state, "FINISH") == 0) {
+    if (!s_done_ms) s_done_ms = millis() | 1;
+    s_progress = 100;
+    s_paused = false;
+  } else {
+    liveForget();
+  }
+}
+
 void printerWatchTick() {
   if (!watchActive()) return;
+  liveTick();
   if (s_cooling) {
     coolTick();
     return;
