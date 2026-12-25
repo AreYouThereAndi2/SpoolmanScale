@@ -24,7 +24,7 @@ Links zu Amazon, gesucht am 24.12.2026. **Preis, Bestand, Prime und Lieferumfang
 | Teil | Gebraucht | Link |
 |---|---|---|
 | ESP32, 30 Pins, USB-C | 1 | [ELEGOO, 3 Stück](https://www.amazon.de/dp/B0D8T5XD3P) |
-| LED WS2812B | 3 | [Kuman, 100 Stück](https://www.amazon.de/dp/B07B7GVFRG) |
+| LED WS2812B | 4 | [Kuman, 100 Stück](https://www.amazon.de/dp/B07B7GVFRG) |
 | DHT11 | 1 | |
 
 Ein anderer ESP32 passt nur, wenn er **30 Pins in derselben Reihenfolge** hat. Kein S3, C3 oder C6, die können kein Bluetooth Classic.

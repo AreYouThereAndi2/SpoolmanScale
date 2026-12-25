@@ -7,6 +7,7 @@
 #include "hardware/speaker.h"
 #include "services/bridge_wire.h"
 #include "services/prefs_store.h"
+#include "services/printer_watch.h"
 #include "ui/spoolman_lookup.h"
 #include "ui/theme.h"
 #include "wire_frame.h"
@@ -15,7 +16,7 @@
 // A tag that drops out for less than this was not lifted off.
 #define TAG_GONE_MS      3000UL
 
-// Of 255 per channel. Three LEDs at "bright" take about 15 mA in one colour.
+// Of 255 per channel. Four LEDs at "bright" take about 20 mA in one colour.
 static const uint8_t LEVELS[LIGHT_LEVEL_COUNT] = { 0, 24, 90 };
 
 static int8_t s_level = -1;
@@ -65,7 +66,14 @@ void statusLightLoop() {
   uint8_t state = s_message;
   if (state == LIGHT_OFF && tag_present && !lookupPending() && !displayIdleFor(0))
     state = sm_found ? LIGHT_TAG : LIGHT_UNKNOWN;
-  bridgeWireLight(state, LEVELS[statusLightLevel()]);
+  // The bar stays on with the display dimmed: that is when it is looked at.
+  printerWatchWantProgress(bridgeWireUp() && statusLightLevel() != LIGHT_LEVEL_OFF);
+  uint8_t percent = 0;
+  if (state == LIGHT_OFF && printerWatchProgress() >= 0) {
+    state = printerWatchPaused() ? LIGHT_JOB_HELD : LIGHT_JOB;
+    percent = (uint8_t)printerWatchProgress();
+  }
+  bridgeWireLight(state, LEVELS[statusLightLevel()], percent);
   tagSound();
   speakerLoop();
 }

@@ -382,7 +382,7 @@ Sauberer als fliegende Drähte: alles auf einem [Lochbord mit 50 × 70 mm](4-loc
 - **Netzteil mit 5 V und mindestens 2 A**, es versorgt jetzt zwei Boards.
 - Die Diode verhindert, dass der USB-Anschluss der Druckbrücke beim Flashen die ganze Waage mitversorgt. **Trotzdem beim Flashen am Kabel das Netzteil der Waage abziehen**: Nicht jedes Board schützt den Computer vor Fremdspannung.
 
-**Statuslicht:** bis zu drei WS2812B hintereinander.
+**Statuslicht:** bis zu vier WS2812B hintereinander. Mit vier zeigen sie auch den [Druckfortschritt](2-bedienung.md#statuslicht-druckbrücke-am-kabel) (Druckbrücke ab 0.4.0, Waage ab v0.10.20). Die erste in der Kette steht für die ersten 25 %.
 
 | LED | geht an |
 |---|---|
@@ -390,6 +390,8 @@ Sauberer als fliegende Drähte: alles auf einem [Lochbord mit 50 × 70 mm](4-loc
 | GND | GND |
 | DIN der ersten | **D18** der Druckbrücke, möglichst über einen Widerstand (330 Ω) |
 | DOUT | DIN der nächsten |
+
+Bei den runden Einzelplatinen steht alles auf der Rückseite, die Pfeile zeigen von Din nach Dout: links hinein (+, Din, −), rechts hinaus (+, Dout, −). Von Platine zu Platine also drei kurze Drähte: + an +, Dout an Din, − an −. An der letzten bleibt die rechte Seite frei.
 
 Der Anschluss hinter der Diode ist Absicht: Mit vollen 5 V erwarten die LEDs ein höheres Datensignal, als der ESP32 mit 3,3 V sicher liefert.
 

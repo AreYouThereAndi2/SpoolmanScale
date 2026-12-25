@@ -34,6 +34,9 @@
 
 #define PW_FIRST_POLL_MS     25000UL     // after boot
 #define PW_POLL_MS           60000UL     // archive check
+#define PW_LIVE_POLL_MS      60000UL     // progress, while the status light wants it
+#define PW_LIVE_MISSES       5           // unanswered looks until it is forgotten
+#define PW_DONE_SHOW_MS      (10UL * 60UL * 1000UL)
 #define PW_COOL_POLL_MS      15000UL     // temperatures while cooling down
 #define PW_COOL_TIMEOUT_MS   (60UL * 60UL * 1000UL)
 #define PW_COOL_DEFAULT_C    50
@@ -42,6 +45,13 @@ extern bool g_print_watch;        // NVS "bb_printdone", default on
 
 // From appLoop(). Does nothing on most passes.
 void printerWatchTick();
+
+// How far the 3D print on the watched printer is, for the status light: 0 to
+// 100, and -1 without one. A print that was seen running stays at 100 for ten
+// minutes after it finished. Read only while somebody wants it.
+void printerWatchWantProgress(bool want);
+int  printerWatchProgress();
+bool printerWatchPaused();
 
 // A finished job waiting for its question, or nullptr. The popup takes it
 // with printerWatchTakeJob() so it is asked once.

@@ -51,8 +51,12 @@ Hängen LEDs an einer Druckbrücke im Gehäuse (Aufbau: [Stufe 7](1-aufbau.md#st
 | Grün | gespeichert |
 | Rot | Fehler, Text in der Statuszeile |
 | Violett | Etikett wird gedruckt |
+| Türkis, als Balken | 3D-Druck läuft: jede helle LED ist ein fertiges Viertel, die schwache das laufende |
+| Gelb, als Balken | 3D-Druck ist pausiert |
 
-Mit dem gedimmten Display geht auch das Licht aus. Aus, gedimmt oder hell: Weboberfläche → Drucker → **Statuslicht**.
+Der Balken braucht BamBuddy, Druckbrücke 0.4.0 und Waage v0.10.20. Er gilt für den Drucker, der in der AMS-Ansicht gewählt ist, und wird einmal pro Minute aufgefrischt. Alles andere in der Tabelle geht vor. Nach einem fertigen Druck leuchten alle vier noch bis zu zehn Minuten.
+
+Mit dem gedimmten Display gehen die übrigen Farben aus, der Balken bleibt an. Schläft die Waage ganz, ist auch er aus. Aus, gedimmt oder hell: Weboberfläche → Drucker → **Statuslicht**.
 
 ## Töne (Lautsprecher, ab v0.10.19)
 

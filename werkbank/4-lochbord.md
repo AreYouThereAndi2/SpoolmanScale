@@ -9,6 +9,7 @@ Statt fliegender Drähte sitzen Druckbrücke, Regler, Diode und Widerstand auf *
 ## Das Lochbord prüfen
 
 - **18 × 24 Löcher**, Abstand 2,54 mm. Hat deins eine andere Lochzahl, passen die Koordinaten nicht: erst abzählen, dann löten.
+- **Aufdruck 01 bis 18 und A bis X:** Board so legen, dass 01 links und X oben ist. Dann ist die Zahl die Spalte, X ist Reihe 1 und A ist Reihe 24. Beim Umdrehen zum Löten ist links und rechts vertauscht, deshalb Reihe 1 / Spalte 1 auf beiden Seiten mit einem Stift markieren.
 - **50 × 70 mm, 1,6 mm dick.** Die Eckbohrungen werden nicht gebraucht, zwei gedruckte Klemmen halten das Board.
 - **Einzelne Lötpunkte**, keine durchgehenden Kupferstreifen. Streifen würden Nachbarn verbinden.
 
