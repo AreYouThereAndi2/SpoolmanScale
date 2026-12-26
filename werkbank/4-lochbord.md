@@ -19,7 +19,7 @@ Statt fliegender Drähte sitzen Druckbrücke, Regler, Diode und Widerstand auf *
 |---|---|---|
 | Buchsenleiste, 15-polig, 2,54 mm | 2 | Reihe 3 und Reihe 13, Spalten 4 bis 18 |
 | ESP32 mit 30 Pins (Druckbrücke) | 1 | steckt in den Buchsenleisten, USB-C nach links |
-| Regler-Modul AMS1117-3.3 | 1 | Reihen 15 bis 19, Spalten 2 bis 11, aufgeklebt |
+| Regler-Modul AMS1117-3.3 | 1 | Reihen 15 bis 19, Spalten 2 bis 11, aufgeklebt. Ein kleines Modul (etwa 9 × 12 mm) füllt nur einen Teil davon |
 | Schottky-Diode 1N5819 | 1 | 6/1 bis 10/1, **Strich bei Spalte 10** |
 | Widerstand 330 Ω | 1 | 13/16 bis 17/16 |
 | JST-XH-Buchse, 2-polig | 1 | J1 |
@@ -87,7 +87,7 @@ Es gibt fünf getrennte Versorgungen. **Nie miteinander verbinden**, nur GND ist
 2. **Diode und Widerstand** flach einlöten. Der Strich der Diode zeigt zu Spalte 10.
 3. **JST-XH-Buchsen** einlöten. Alle gleich herum, die Pinfolge steht in der Tabelle unten.
 4. **GND zuerst** verdrahten (Nr. 4 bis 13), dann die 5 V und VIN (1 bis 3, 14, 15), dann die 3,3 V (16, 17, 25), zuletzt die Datenleitungen.
-5. **Regler:** mit doppelseitigem Klebeband aufkleben, sodass keine Lötstelle das Board berührt. Drei kurze Drähte: OUT nach 2/20, GND nach 3/20, IN nach 10/20. Die Beschriftung auf dem Modul gilt, nicht die Lage im Bild.
+5. **Regler:** mit doppelseitigem Klebeband aufkleben, sodass keine Lötstelle das Board berührt. Drei kurze Drähte: OUT nach 2/20, GND nach 3/20, IN nach 10/20. Die Beschriftung auf dem Modul gilt, nicht die Lage im Bild. Module, die als Platte zusammenhängen, vorher auseinanderbrechen. An einem kleinen Modul mit drei Stiften (VIN, OUT, GND) kommen die Drähte an die Stifte. **VIN ist hier IN.**
 6. **I/O-Kabel des Displays (J2):** die sieben Adern direkt einlöten und das Kabel mit einem Kabelbinder am Board sichern. Der Stecker am Display bleibt steckbar.
 7. Der DHT11 **ohne eigene Platine** braucht noch 10 kΩ zwischen J8 DATA und J8 3V3, unten angelötet.
 
@@ -119,6 +119,10 @@ Pin 1 ist von oben gesehen links.
 | J6 | 3,3 V | GND | TXD | | Scanner GM861 |
 | J7 | VIN | GND | D18 | | erste LED: 5V, GND, DIN |
 | J8 | 3V3 | DATA | GND | | DHT11 |
+
+**Licht des Scanners über die Waage steuern (optional):** Dafür fehlt an J6 eine Leitung. Einen einzelnen Draht vom RXD des Scanners **direkt an Pin 8** der Erweiterungsbuchse am Display legen (GPIO 21), am Lochbord vorbei. In der Weboberfläche unter **Barcode-Scanner** RX 13 und TX 21 einstellen. Ohne diesen Draht TX auf „kein Pin“ (−1) stellen, das Scannen selbst geht trotzdem. An Pin 8 passt nur eins von beiden: dieser Draht oder der Reset-Draht des PN532.
+
+**Umbau von einem Aufbau mit dem Scanner an der Debug-Buchse:** Diese Buchse braucht jetzt die Druckbrücke (J3). Der Scanner zieht deshalb an J6 um, und RX 44/TX 43 werden in der Weboberfläche zu RX 13/TX 21 (oder −1).
 
 **J3, J6, J7 und J8 passen mechanisch auch vertauscht.** Beide Hälften beschriften, sonst landen VIN oder 5 V am falschen Modul.
 
