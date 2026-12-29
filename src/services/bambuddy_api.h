@@ -263,6 +263,11 @@ int  bbCreateSpool(const char* base_url, const char* api_key,
 int  bbGetAmsState(const char* base_url, const char* api_key, int printer_id,
        AmsSlotState& out, uint32_t timeout_ms = 8000);
 
+// Only which bays hold a spool. Bays without the printer's own word on it
+// (an old BamBuddy) are left out.
+int  bbGetAmsPresence(const char* base_url, const char* api_key, int printer_id,
+       AmsBayPresence& out, uint32_t timeout_ms = 4000);
+
 // Every configured printer. The response schema of this endpoint is empty in
 // BamBuddy's own OpenAPI, so the shape is not guessed: a bare array, and an
 // object carrying "printers" or "items", are all accepted and the form that

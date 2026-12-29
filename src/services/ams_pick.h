@@ -29,6 +29,9 @@
 // the user has asked for it.
 bool amsPickActive();
 
+// True when the question is also answered by putting the spool into a bay.
+bool amsPickAutoActive();
+
 // Remembers the spool that was just weighed, so lifting it can offer the
 // picker. The name is copied for the header line, not looked up again: the
 // spool globals survive a removal by a minute and would still be readable,

@@ -5,6 +5,7 @@
 
 #include "app/app_state.h"
 #include "hardware/sd_logger.h"
+#include "services/ams_autobay.h"
 #include "services/auto_weight_state.h"
 #include "services/backend_api.h"
 #include "services/server_reach.h"
@@ -31,10 +32,17 @@ bool          s_by_tap      = false;  // the open picker came from a tap
 int           s_answered_id = 0;      // the spool such a tap put into a bay
 unsigned long s_answered_ms = 0;
 
+bool       s_auto = false;   // the answer on its way was found, not tapped
+AutoBayHit s_auto_hit;
+
 }  // namespace
 
 bool amsPickActive() {
   return g_ams_pick_ask && backendCanAssignAmsSlot();
+}
+
+bool amsPickAutoActive() {
+  return g_ams_pick_auto && amsPickActive();
 }
 
 void amsPickNote(int spool_id, const char* spool_name) {
@@ -88,8 +96,21 @@ static void offerLocationAfterPick(int spool_id) {
   requestLocationPicker(true);
 }
 
+// Nobody chose this bay, so the result names it: a wrong one has to be seen.
+static void showFoundBay() {
+  char bay[48], where[80], fmt[64], text[144];
+  amsViewBayLabel(s_auto_hit.ams_id, s_auto_hit.tray_id, bay, sizeof(bay));
+  snprintf(where, sizeof(where), "%s%s%s", s_auto_hit.printer,
+           s_auto_hit.printer[0] ? ", " : "", bay);
+  copyT(fmt, sizeof(fmt), STR_AMSV_AUTO_DONE);
+  snprintf(text, sizeof(text), fmt, where);
+  showInfoPopupText(STR_AMSV_TITLE, text, INFO_DONE);
+}
+
 // Runs one pass after the picker closed, never from the tap itself.
 static void onPicked(int ams_id, int tray_id) {
+  const bool found = s_auto;
+  s_auto = false;
   // The page went away without a tap: back, a backend switch, a navigation
   // that tore it down. The bay question was seen and not answered, so it is
   // not asked again for this spool - the location question still is, because
@@ -116,7 +137,8 @@ static void onPicked(int ams_id, int tray_id) {
     return;
   }
 
-  const int printer_id = amsViewPrinterId();
+  // A bay found by itself can sit in another printer than the page shows.
+  const int printer_id = found ? s_auto_hit.printer_id : amsViewPrinterId();
   if (printer_id <= 0) {
     logSD("AMSPICK: no printer to assign to");
     amsPickDropPending();
@@ -136,8 +158,9 @@ static void onPicked(int ams_id, int tray_id) {
     const bool moved = (was_ams >= 0 && (was_ams != ams_id || was_tray != tray_id));
     logSDf("AMSPICK: spool %d -> printer %d bay %d/%d (%s)",
            spool_id, printer_id, ams_id, tray_id, moved ? "moved" : "new");
-    showInfoPopup(STR_AMSV_TITLE, moved ? STR_AMSV_MOVED : STR_AMSV_ASSIGNED,
-                  INFO_DONE);
+    if (found) showFoundBay();
+    else showInfoPopup(STR_AMSV_TITLE, moved ? STR_AMSV_MOVED : STR_AMSV_ASSIGNED,
+                       INFO_DONE);
     // A spool going into the printer does not also need the storage location
     // question on top of it.
     g_loc_popup_shown_for_id = spool_id;
@@ -156,8 +179,9 @@ static void onPicked(int ams_id, int tray_id) {
 
 // The page itself, headed with the remembered spool's name.
 static void openPicker() {
+  s_auto = false;
   char fmt[48], head[80];
-  copyT(fmt, sizeof(fmt), STR_AMSV_PICK_HEAD);
+  copyT(fmt, sizeof(fmt), amsPickAutoActive() ? STR_AMSV_PICK_HEAD_AUTO : STR_AMSV_PICK_HEAD);
   snprintf(head, sizeof(head), fmt,
            s_pending.name[0] ? s_pending.name : "");
   requestAmsView(AMS_VIEW_PICK, onPicked, head);
@@ -185,7 +209,26 @@ void amsPickOpenFor(int spool_id, const char* spool_name) {
   openPicker();
 }
 
+// Watches from the weighing on, so the bays are known before the spool gets
+// there. What it finds counts only with the question on screen and the spool
+// off the reader.
+static void autoTick() {
+  const bool want = s_pending.active && wifi_ok && amsPickAutoActive();
+  autoBayTick(want, isAmsViewOpen() && !tag_present);
+  if (!want || tag_present) return;
+  if (!isAmsViewOpen()) return;
+  AutoBayHit hit;
+  if (!autoBayTake(hit)) return;
+  if (!amsViewAnswer(hit.ams_id, hit.tray_id)) {
+    logSD("AMSPICK: bay found, but the question was answered already");
+    return;
+  }
+  s_auto_hit = hit;
+  s_auto     = true;
+}
+
 void amsPickTick() {
+  autoTick();
   if (!s_pending.active) return;
   if (isAmsViewOpen()) return;          // the question is on screen, let it stand
   if (amsPickPendingAgeMs() <= AMS_PICK_MAX_MS) return;

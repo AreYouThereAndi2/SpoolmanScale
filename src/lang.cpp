@@ -525,6 +525,10 @@ const char* const STRINGS[][2] = {
     "%d/%d" },  // STR_AMSV_PRN_OF
   { "%s -> in welches Fach?",
     "%s -> into which bay?" },  // STR_AMSV_PICK_HEAD
+  { "%s: einlegen oder Fach antippen",
+    "%s: put it in or tap a bay" },  // STR_AMSV_PICK_HEAD_AUTO
+  { "%s erkannt. Die Spule ist zugeordnet.",
+    "%s was filled. The spool is assigned." },  // STR_AMSV_AUTO_DONE
   { "Spule ist zugeordnet",
     "The spool is assigned" },  // STR_AMSV_ASSIGNED
   { "Spule umgezogen",
@@ -537,6 +541,12 @@ const char* const STRINGS[][2] = {
     "Ask for the bay on removal" },  // STR_BBAMS_ASK_SUB
   { "An: nach dem Wiegen einer bekannten Spule fragt die Waage beim Abheben, in welches AMS-Fach sie geht, und trägt das in BamBuddy ein.\n\nBamBuddy konfiguriert das Fach dabei über MQTT am Drucker mit - Material, Farbe und Temperaturen. Das ist gewollt, aber es wirkt auf den Drucker, nicht nur auf die Datenbank.",
     "On: after a known spool has been weighed, the scale asks on removal which AMS bay it goes into and records that in BamBuddy.\n\nBamBuddy also configures the bay on the printer over MQTT while doing so - material, colour and temperatures. That is intended, but it acts on the printer, not only on the database." },  // STR_BBAMS_ASK_INFO
+  { "Fach selbst erkennen",
+    "Find the bay by itself" },  // STR_BBAMS_AUTO
+  { "Spule einlegen genügt",
+    "Putting the spool in is enough" },  // STR_BBAMS_AUTO_SUB
+  { "Solange die Waage nach dem Fach fragt, beobachtet sie alle Drucker. Wird ein leeres Fach gefüllt, ordnet sie die gewogene Spule diesem Fach zu und zeigt, welches es war.\n\nWerden mehrere Fächer gleichzeitig gefüllt, entscheidet sie nicht selbst: Dann das Fach antippen. Das geht auch sonst jederzeit.\n\nBraucht den Schalter \"Nach dem Wiegen ins AMS\".",
+    "While the scale asks for the bay it watches every printer. When an empty bay is filled, it assigns the weighed spool to it and says which one it was.\n\nWhen several bays are filled at once it does not decide: tap the bay then. That works at any time.\n\nNeeds the switch \"Into the AMS after weighing\"." },  // STR_BBAMS_AUTO_INFO
   { "Werkseinstellungen",         "Factory Reset" },  // STR_BTN_FACTORY_RESET
   { "Alle Einstellungen löschen", "Erase all settings" },  // STR_BTN_FACTORY_RESET_SUB
   { "Werkseinstellungen?",        "Factory Reset?" },  // STR_FACTORY_RESET_TITLE

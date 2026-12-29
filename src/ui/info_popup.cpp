@@ -49,13 +49,12 @@ static char s_text_buf[INFO_TEXT_BUF];
 // The text by id into s_text_buf. Says so rather than drop the end in silence:
 // a truncated explanation still looks like a finished one on screen, so
 // nothing would ever point at it.
-static const char *infoText(int text_id) {
+static void loadInfoText(int text_id) {
   const size_t len = strlen(T(text_id));
   if (len >= sizeof(s_text_buf))
     logSDf("InfoPopup: text %d is %u bytes, buffer holds %u - truncated",
            text_id, (unsigned)len, (unsigned)(sizeof(s_text_buf) - 1));
   copyT(s_text_buf, sizeof(s_text_buf), text_id);
-  return s_text_buf;
 }
 
 // Closes the popup that `obj` sits in, whatever depth it sits at. Only when it
@@ -79,7 +78,7 @@ static void closeInfoPopupOf(lv_obj_t *obj) {
 // takes the place of what came before without moving. The glyph says which of
 // the two happened before a word is read. A success counts down in its OK
 // button and closes itself; a warning waits for the OK.
-static void buildResultCard(lv_obj_t *pop, int title_id, int text_id, uint8_t tone) {
+static void buildResultCard(lv_obj_t *pop, int title_id, uint8_t tone) {
   const bool done = (tone == INFO_DONE);
 
   lv_obj_t *box = lv_obj_create(pop);
@@ -123,7 +122,7 @@ static void buildResultCard(lv_obj_t *pop, int title_id, int text_id, uint8_t to
   lv_obj_clear_flag(scroll, LV_OBJ_FLAG_SCROLL_ELASTIC);
 
   lv_obj_t *info = lv_label_create(scroll);
-  lv_label_set_text(info, infoText(text_id));
+  lv_label_set_text(info, s_text_buf);
   lv_obj_set_style_text_color(info, lv_color_hex(UI_COL_INK_2), 0);
   lv_obj_set_style_text_font(info, UI_FONT_BODY, 0);
   lv_obj_set_style_text_align(info, LV_TEXT_ALIGN_CENTER, 0);
@@ -182,10 +181,8 @@ static void buildResultCard(lv_obj_t *pop, int title_id, int text_id, uint8_t to
   lv_obj_center(l);
 }
 
-void showInfoPopup(int title_id, int text_id, uint8_t tone) {
-  if (title_id < 0 || title_id >= STR_COUNT) return;
-  if (text_id  < 0 || text_id  >= STR_COUNT) return;
-
+// Shows what stands in s_text_buf.
+static void openInfoPopup(int title_id, uint8_t tone) {
   lv_obj_t *pop = lv_obj_create(lv_scr_act());
   // One at a time. A second one over the first would leave the pointer below
   // naming the newer and the older standing there forever.
@@ -201,7 +198,7 @@ void showInfoPopup(int title_id, int text_id, uint8_t tone) {
   lv_obj_clear_flag(pop, LV_OBJ_FLAG_SCROLLABLE);
 
   if (tone != INFO_PLAIN) {
-    buildResultCard(pop, title_id, text_id, tone);
+    buildResultCard(pop, title_id, tone);
     return;
   }
 
@@ -243,7 +240,7 @@ void showInfoPopup(int title_id, int text_id, uint8_t tone) {
   lv_obj_clear_flag(scroll, LV_OBJ_FLAG_SCROLL_ELASTIC);
 
   lv_obj_t *info = lv_label_create(scroll);
-  lv_label_set_text(info, infoText(text_id));
+  lv_label_set_text(info, s_text_buf);
   lv_obj_set_style_text_color(info, lv_color_hex(UI_COL_INK_2), 0);
   lv_obj_set_style_text_font(info, &lv_font_montserrat_ext_16, 0);
   lv_obj_set_style_text_align(info, LV_TEXT_ALIGN_CENTER, 0);
@@ -287,6 +284,19 @@ void showInfoPopup(int title_id, int text_id, uint8_t tone) {
   lv_obj_set_style_text_font(l, &lv_font_montserrat_ext_16, 0);
   lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
   lv_obj_align(l, LV_ALIGN_CENTER, 0, 0);
+}
+
+void showInfoPopup(int title_id, int text_id, uint8_t tone) {
+  if (title_id < 0 || title_id >= STR_COUNT) return;
+  if (text_id  < 0 || text_id  >= STR_COUNT) return;
+  loadInfoText(text_id);
+  openInfoPopup(title_id, tone);
+}
+
+void showInfoPopupText(int title_id, const char *text, uint8_t tone) {
+  if (title_id < 0 || title_id >= STR_COUNT || !text) return;
+  snprintf(s_text_buf, sizeof(s_text_buf), "%s", text);
+  openInfoPopup(title_id, tone);
 }
 
 void infoPopupEventCb(lv_event_t *e) {

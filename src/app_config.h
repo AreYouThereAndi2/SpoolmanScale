@@ -1,6 +1,6 @@
 #pragma once
 
-#define FW_VERSION  "v0.10.20"
+#define FW_VERSION  "v0.10.21"
 #define DONATION_URL "ko-fi.com/formfollowsfunction"
 
 // Backlight PWM duty on GPIO45, 8 bit, straight through to LovyanGFX. Not a
@@ -178,6 +178,11 @@
 // Cancel was pressed. The same 30 s as the second tag question. Its Cancel
 // drains over that time, so the close never comes as a surprise.
 #define PICK_COUNTDOWN_MS  30000
+
+// The same for the bay choice while the scale watches the printers for the
+// bay to be filled (services/ams_autobay.h): time to walk over, take the old
+// spool out and put the new one in.
+#define PICK_COUNTDOWN_AUTO_MS  90000
 
 // ============================================================
 //  Hardware self diagnosis

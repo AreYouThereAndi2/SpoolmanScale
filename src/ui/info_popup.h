@@ -25,6 +25,10 @@ enum InfoPopupTone : uint8_t {
 
 void showInfoPopup(int title_id, int text_id, uint8_t tone = INFO_PLAIN);
 
+// The same with a finished text instead of an id, for a result that names
+// something. Copied before it returns.
+void showInfoPopupText(int title_id, const char* text, uint8_t tone);
+
 // True while one is on screen. It carries a button, so it is waiting for the
 // user exactly like the questions are - see uiModalWaiting(). A success that
 // counts down still counts: it is read during those seconds.

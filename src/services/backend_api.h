@@ -385,6 +385,11 @@ int  backendListPrinters(AmsPrinterList& out, uint32_t timeout_ms = 8000);
 int  backendGetAmsState(int printer_id, AmsSlotState& out,
        uint32_t timeout_ms = 8000);
 
+// Only which bays hold a spool, for a watcher that asks every other second.
+// BamBuddy only, like the assignment it serves.
+int  backendGetAmsPresence(int printer_id, AmsBayPresence& out,
+       uint32_t timeout_ms = 4000);
+
 // Pins a spool to a bay. BamBuddy only - see backendCanAssignAmsSlot() for
 // why FilaMan says no despite having an AMS assignment of its own.
 int  backendAssignAmsSlot(int spool_id, int printer_id, int ams_id, int tray_id,
