@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stddef.h>
 #include <stdint.h>
 
 #include "services/ams_slots.h"
@@ -56,6 +57,13 @@ bool isAmsViewOpen();
 // The printer the page last read, or 0. The pick callback needs it: the bay
 // is only half an address, and the view is what resolved the other half.
 int amsViewPrinterId();
+
+// A bay's name from its two numbers, "AMS 1 - bay 2", without a page.
+void amsViewBayLabel(int ams_id, int tray_id, char* out, size_t n);
+
+// Answers an open PICK page as if this bay had been tapped. False when there
+// is no such question, or a tap already answered it.
+bool amsViewAnswer(int ams_id, int tray_id);
 
 // Hides the page without freeing it, for hideAllOverlays(). Every other
 // overlay is treated the same way there: hidden on the way past, freed in

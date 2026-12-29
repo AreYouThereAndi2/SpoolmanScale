@@ -207,6 +207,13 @@ const SettingDesc SETTINGS[] = {
     0, 0, nullptr,
     nullptr, nullptr, nullptr, OPEN_NONE, nullptr, false },
 
+  // The same question answered by putting the spool in. On unless switched
+  // off, and without effect while the question itself is off.
+  { "bb_ams_auto", SET_BOOL, SC_BAMBUDDY, &g_ams_pick_auto,
+    STR_BBAMS_AUTO, STR_BBAMS_AUTO_SUB, STR_BBAMS_AUTO_INFO, LV_SYMBOL_EYE_OPEN,
+    1, 0, nullptr,
+    nullptr, nullptr, nullptr, OPEN_NONE, nullptr, false },
+
   // The question after a print: verdict, empty spool, power. Read off the
   // archive of the printer picked in the AMS view.
   { "bb_printdone", SET_BOOL, SC_BAMBUDDY, &g_print_watch,

@@ -1247,6 +1247,16 @@ int backendGetAmsState(int printer_id, AmsSlotState& out, uint32_t timeout_ms) {
   }
 }
 
+int backendGetAmsPresence(int printer_id, AmsBayPresence& out, uint32_t timeout_ms) {
+  HttpStallTime stall(__func__);   // the loop stands still for this call
+  if (backendMode() != BACKEND_BAMBUDDY) {
+    out = AmsBayPresence{};
+    return notSupported("GetAmsPresence");
+  }
+  return bbGetAmsPresence(backendBaseUrl(), bambuddyApiKey(), printer_id, out,
+                          timeout_ms);
+}
+
 int backendAssignAmsSlot(int spool_id, int printer_id, int ams_id, int tray_id,
                          uint32_t timeout_ms) {
   HttpStallTime stall(__func__);   // the loop stands still for this call

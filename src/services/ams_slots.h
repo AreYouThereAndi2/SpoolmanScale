@@ -272,3 +272,16 @@ struct AmsPrinterList {
   AmsPrinter p[AMS_MAX_PRINTERS];
   uint8_t    count;
 };
+
+// Which bays hold a spool, and nothing else: what a watcher asks every other
+// second. Without the external holder, no spool is pinned to that.
+struct AmsBayPresence {
+  struct Bay {
+    uint8_t ams_id;
+    uint8_t tray_id;
+    bool    exists;
+  };
+  Bay     bay[AMS_MAX_UNITS * AMS_MAX_TRAYS];
+  uint8_t count;
+  bool    connected;   // only true when the backend says so
+};

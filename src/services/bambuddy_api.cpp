@@ -1353,6 +1353,42 @@ int bbGetAmsState(const char* base_url, const char* api_key, int printer_id,
   return 200;
 }
 
+int bbGetAmsPresence(const char* base_url, const char* api_key, int printer_id,
+                     AmsBayPresence& out, uint32_t timeout_ms) {
+  out = AmsBayPresence{};
+  if (!hasBaseUrl(base_url) || printer_id <= 0) return -1;
+
+  char url[192];
+  snprintf(url, sizeof(url), "%s/api/v1/printers/%d/status", base_url, printer_id);
+
+  JsonDocument filter;
+  filter["connected"] = true;
+  JsonObject fu = filter["ams"].to<JsonArray>().add<JsonObject>();
+  fu["id"] = true;
+  JsonObject ft = fu["tray"].to<JsonArray>().add<JsonObject>();
+  ft["id"]     = true;
+  ft["exists"] = true;
+
+  JsonDocument doc;
+  const int code = getJson(url, api_key, doc, timeout_ms, nullptr, &filter);
+  if (code != 200) return code;
+
+  out.connected = doc["connected"] | false;
+  for (JsonObjectConst u : doc["ams"].as<JsonArrayConst>()) {
+    for (JsonObjectConst t : u["tray"].as<JsonArrayConst>()) {
+      if (out.count >= AMS_MAX_UNITS * AMS_MAX_TRAYS) return 200;
+      // The printer's own bit or nothing. fillTray() falls back to the
+      // material, which an unknown spool does not have.
+      if (!t["exists"].is<bool>() || !t["id"].is<int>() || !u["id"].is<int>()) continue;
+      AmsBayPresence::Bay& b = out.bay[out.count++];
+      b.ams_id  = (uint8_t)u["id"].as<int>();
+      b.tray_id = (uint8_t)t["id"].as<int>();
+      b.exists  = t["exists"].as<bool>();
+    }
+  }
+  return 200;
+}
+
 int bbListPrinters(const char* base_url, const char* api_key,
                    AmsPrinterList& out, uint32_t timeout_ms) {
   out = AmsPrinterList{};

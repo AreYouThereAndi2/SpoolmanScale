@@ -154,7 +154,7 @@ static int  s_detail_tray    = -1;
 static bool s_info_mode      = false;
 static lv_obj_t* s_info_btn  = nullptr;
 static lv_obj_t* s_headline_lbl = nullptr;
-// PICK only: the footer's Cancel drains over PICK_COUNTDOWN_MS and the page
+// PICK only: the footer's Cancel drains over s_pick_total and the page
 // closes as if it was pressed. The clock restarts on every tap on the page
 // and stands still while a detail card is open, so it only runs out on a
 // question nobody is looking at. Measured like the AMS question's, minus the
@@ -163,6 +163,9 @@ static lv_obj_t*     s_cancel_fill   = nullptr;
 static lv_coord_t    s_cancel_fill_w = -1;
 static unsigned long s_pick_start_ms = 0;
 static uint32_t      s_pick_stall    = 0;
+// PICK_COUNTDOWN_MS, or longer while the scale waits for a bay to be filled:
+// walking to the printer and loading a spool takes more than thirty seconds.
+static uint32_t      s_pick_total    = PICK_COUNTDOWN_MS;
 // Where the page goes back to. Opened from the scale menu it returns there;
 // from the header chip, the zone-4 button or the picker it lands on the main
 // screen, which is where those were pressed.
@@ -719,14 +722,15 @@ static void applyInfoMode() {
 static void restartPickCountdown() {
   s_pick_start_ms = millis();
   s_pick_stall    = httpStallTotalMs();
+  s_pick_total    = amsPickAutoActive() ? PICK_COUNTDOWN_AUTO_MS : PICK_COUNTDOWN_MS;
 }
 
 static unsigned long pickRemainingMs() {
   unsigned long elapsed = millis() - s_pick_start_ms;
   const uint32_t stalled = httpStallTotalMs() - s_pick_stall;
   elapsed = (stalled >= elapsed) ? 0 : (elapsed - stalled);
-  if (elapsed >= PICK_COUNTDOWN_MS) return 0;
-  return PICK_COUNTDOWN_MS - elapsed;
+  if (elapsed >= s_pick_total) return 0;
+  return s_pick_total - elapsed;
 }
 
 // Inside the button's 1 px border, behind its label, not clickable.
@@ -758,14 +762,14 @@ static bool tickPickCountdown() {
     restartPickCountdown();
   }
   const unsigned long rem = pickRemainingMs();
-  const lv_coord_t w = (lv_coord_t)((uint64_t)AMSV_FILL_W * rem / PICK_COUNTDOWN_MS);
+  const lv_coord_t w = (lv_coord_t)((uint64_t)AMSV_FILL_W * rem / s_pick_total);
   if (w != s_cancel_fill_w) {
     s_cancel_fill_w = w;
     lv_obj_set_width(s_cancel_fill, w);
   }
   if (rem > 0) return false;
   logSDf("AMSV: no bay chosen in %lus, closed as Cancel",
-         (unsigned long)(PICK_COUNTDOWN_MS / 1000));
+         (unsigned long)(s_pick_total / 1000));
   s_close_pending = true;
   return true;
 }
@@ -977,6 +981,8 @@ static PrinterActivity printerActivity(const char* st) {
 // drawn first and pumped, and the screen is checked again afterwards: the
 // user can have tapped back during those milliseconds.
 static bool startWeights();   // defined behind applyWeights()
+static void bayName(const AmsSlotUnit& unit, const AmsSlotTray& tray,
+                    char* out, size_t n);
 
 static void fetchAndDraw() {
   // Every switch and every reload comes through here, so a start owed for the
@@ -1186,6 +1192,26 @@ static void unitName(const AmsSlotUnit& unit, char* out, size_t n) {
     const int shown = unit.is_ht ? (unit.ams_id - 127) : (unit.ams_id + 1);
     snprintf(out, n, fmt, shown > 0 ? shown : 1);
   }
+}
+
+bool amsViewAnswer(int ams_id, int tray_id) {
+  if (!s_scr || s_mode != AMS_VIEW_PICK || !s_cb || s_pick_pending || s_close_pending) {
+    return false;
+  }
+  s_pick_ams      = ams_id;
+  s_pick_tray     = tray_id;
+  s_pick_pending  = true;
+  s_close_pending = true;
+  return true;
+}
+
+void amsViewBayLabel(int ams_id, int tray_id, char* out, size_t n) {
+  AmsSlotUnit unit{};
+  unit.ams_id = (uint8_t)ams_id;
+  unit.is_ht  = ams_id >= 128;
+  AmsSlotTray tray{};
+  tray.tray_id = (uint8_t)tray_id;
+  bayName(unit, tray, out, n);
 }
 
 // The bay's own name: the unit's, and the bay counted from one.

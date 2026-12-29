@@ -58,6 +58,24 @@ Der Balken braucht BamBuddy, Druckbrücke 0.4.0 und Waage v0.10.20. Er gilt für
 
 Mit dem gedimmten Display gehen die übrigen Farben aus, der Balken bleibt an. Schläft die Waage ganz, ist auch er aus. Aus, gedimmt oder hell: Weboberfläche → Drucker → **Statuslicht**.
 
+## Spule ins AMS (ab v0.10.21 ohne Antippen)
+
+Das AMS liest nur die Chips von Bambu. Bei allen anderen Spulen muss BamBuddy erfahren, welche Spule in welchem Fach steckt. Das erledigt die Waage:
+
+1. Spule auflegen, wiegen lassen, abheben. Die Waage fragt nach dem Fach.
+2. Spule in ein **leeres** Fach einlegen. Nach etwa 4 bis 6 Sekunden zeigt die Waage zum Beispiel „AMS 1 - Fach 3 erkannt. Die Spule ist zugeordnet.“
+
+BamBuddy stellt danach Material, Farbe und Temperaturen am Drucker ein. Die Waage beobachtet dabei **alle Drucker**, nicht nur den angezeigten.
+
+- **Antippen geht weiterhin**, auch bevor die Spule im Fach ist.
+- **Zeit:** 90 Sekunden. Der Balken im Knopf „Abbrechen“ zeigt, wie viel noch bleibt.
+- **Spule austauschen:** Die alte erst herausnehmen, etwa 10 Sekunden warten, dann die neue einlegen. Geht es schneller, erkennt die Waage den Wechsel nicht, dann das Fach antippen.
+- **Mehrere Fächer gleichzeitig gefüllt:** Die Waage rät nicht, das Fach antippen.
+- **Kommt die Spule ins Regal**, auf „Abbrechen“ tippen. Dann fragt die Waage wie gewohnt nach dem Lagerort.
+- **Falsches Fach erkannt?** AMS-Ansicht → Fach antippen → „Austragen“, dann die Spule neu auflegen.
+
+Zwei Schalter unter Einstellungen → BamBuddy-Optionen: **„Nach dem Wiegen ins AMS“** muss an sein (ab Werk aus). **„Fach selbst erkennen“** ist ab Werk an.
+
 ## Töne (Lautsprecher, ab v0.10.19)
 
 Mit einem [Lautsprecher am Display](1-aufbau.md#lautsprecher-optional-ab-v01019) hörst du, was gerade passiert:

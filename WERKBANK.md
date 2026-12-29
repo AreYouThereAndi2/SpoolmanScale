@@ -29,6 +29,7 @@ Die Anleitung hat diese Teile:
 | Spoolman-QR scannen → Spule laden, wiegen, danach AMS-Slot wählen | automatisch | alle; AMS-Slot nur BamBuddy |
 | Unbekannten Tag per QR-Scan verknüpfen | Scan, während der Tag aufliegt | alle |
 | EAN / Hersteller- / Amazon-Nummer → neue Spule anlegen, mit oder ohne Durchschnittspreis | Scan; Adresse von filament_to_bambuddy eintragen | BamBuddy |
+| Gewogene Spule einlegen, die Waage erkennt das Fach selbst | automatisch; Schalter „Nach dem Wiegen ins AMS“ und „Fach selbst erkennen“ in den BamBuddy-Optionen | BamBuddy |
 | Power-Button pro Drucker | AMS-Ansicht, links neben dem Titel | BamBuddy |
 | Abfrage nach dem Druck: erfolgreich? Spule leer? ausschalten? | automatisch; Schalter „Nach dem Druck fragen“ in den BamBuddy-Optionen | BamBuddy |
 | Spule aus AMS-Slot austragen | AMS-Ansicht → Slot antippen → „Austragen“ (zweimal tippen) | BamBuddy |

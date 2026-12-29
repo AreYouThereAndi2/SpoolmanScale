@@ -246,6 +246,10 @@ extern bool g_tag2_ask;
 // bay, so an "always" would have nothing to do.
 extern bool g_ams_pick_ask;
 
+// While that question stands, the scale also watches which bay is filled and
+// answers it itself. On by default: it does nothing without the switch above.
+extern bool g_ams_pick_auto;
+
 // Ask to archive a spool that is empty after weighing. NVS "empty_ask".
 extern bool g_empty_spool_ask;
 
