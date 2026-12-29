@@ -460,7 +460,7 @@ Details stehen in [BUILDING.md](../BUILDING.md).
 4. **Steckdose in BamBuddy** dem Drucker zuordnen (Settings → Smart Plugs).
    - Ist dort „Auto Power Off“ an, schaltet BamBuddy selbst ab, und die Waage sagt das nur.
    - Sonst wartet die Waage, bis Düse und Bett abgekühlt sind (Standard 50 °C).
-5. **BamBuddy-Optionen** an der Waage: „Nach dem Wiegen ins AMS“ und „Nach dem Druck fragen“ einschalten. Mehr dazu: [Spule ins AMS](2-bedienung.md#spule-ins-ams-ab-v01021-ohne-antippen).
+5. **BamBuddy-Optionen** an der Waage: „Nach dem Wiegen ins AMS“ und „Nach dem Druck fragen“ einschalten. Mehr dazu: [Spule ins AMS](2-bedienung.md#spule-ins-ams-ab-v01022-ohne-antippen).
 6. **filament_to_bambuddy-Adresse** (Weboberfläche → Einstellungen → Barcode-Scanner), z. B. `http://zimaboard:8088`. Wird nur vom Scanner gebraucht und kann auch später eingetragen werden.
 
 ## Funktionstest nach dem Aufbau

@@ -58,7 +58,7 @@ Der Balken braucht BamBuddy, Druckbrücke 0.4.0 und Waage v0.10.20. Er gilt für
 
 Mit dem gedimmten Display gehen die übrigen Farben aus, der Balken bleibt an. Schläft die Waage ganz, ist auch er aus. Aus, gedimmt oder hell: Weboberfläche → Drucker → **Statuslicht**.
 
-## Spule ins AMS (ab v0.10.21 ohne Antippen)
+## Spule ins AMS (ab v0.10.22 ohne Antippen)
 
 Das AMS liest nur die Chips von Bambu. Bei allen anderen Spulen muss BamBuddy erfahren, welche Spule in welchem Fach steckt. Das erledigt die Waage:
 
