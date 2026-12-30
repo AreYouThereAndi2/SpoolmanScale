@@ -8,6 +8,7 @@
 #include "services/backend.h"
 #include "services/backend_api.h"
 #include "services/prefs_store.h"
+#include "services/print_end_rules.h"
 
 bool g_print_watch = true;
 
@@ -22,18 +23,24 @@ static BbJob         s_job;
 static BbPlug        s_plug;
 static int           s_plug_printer = 0;   // which printer s_plug belongs to
 
-static bool          s_cooling       = false;
-static unsigned long s_cool_since_ms = 0;
-static unsigned long s_cool_next_ms  = 0;
-static int           s_cool_temp     = -1;
-static int           s_cool_target   = PW_COOL_DEFAULT_C;
-// The printer and the plug a running cooldown is for, taken when the wait
-// starts. The AMS view may step to another printer meanwhile, and its chip
-// reads that printer's plug into s_plug: the wait used to follow, and switched
-// the other printer off as soon as that one read cold, a paused print on it
-// included, while the printer that had been asked about stayed on.
-static int           s_cool_printer  = 0;
-static int           s_cool_plug     = 0;
+// A planned switch-off, one per plug. Each keeps the printer and the plug it
+// was asked for: the AMS view may step to another printer meanwhile, and its
+// chip reads that printer's plug into s_plug. The wait used to follow, and
+// switched the other printer off as soon as that one read cold, a paused
+// print on it included, while the printer that had been asked about stayed on.
+// In RAM only: after a restart the printer stays on.
+struct OffWait {
+  int           plug;         // 0: free
+  int           printer;
+  int           target;       // C
+  int           temp;         // the last look while cooling, -1 unknown
+  bool          after;        // the print has to end first, then it cools down
+  PrintEndWait  end;
+  unsigned long since_ms;
+  unsigned long next_ms;
+};
+static OffWait       s_off[PW_OFF_MAX] = {};
+static bool          s_after_failed    = false;
 
 static bool          s_live_want    = false;
 static unsigned long s_live_next_ms = 0;
@@ -86,6 +93,23 @@ int printerWatchRefreshPlug() {
   return code;
 }
 
+static OffWait* offFind(int plug_id) {
+  if (plug_id <= 0) return nullptr;
+  for (OffWait& w : s_off)
+    if (w.plug == plug_id) return &w;
+  return nullptr;
+}
+
+static void offDrop(int plug_id) {
+  if (OffWait* w = offFind(plug_id)) *w = OffWait{};
+}
+
+static const OffWait* offCooling() {
+  for (const OffWait& w : s_off)
+    if (w.plug && !w.after) return &w;
+  return nullptr;
+}
+
 static int switchPlug(int plug_id, bool on) {
   const int code = bbSwitchPlug(backendBaseUrl(), bambuddyApiKey(), plug_id, on);
   logSDf("PrinterWatch: plug %d -> %s, HTTP %d", plug_id, on ? "ON" : "OFF", code);
@@ -94,8 +118,8 @@ static int switchPlug(int plug_id, bool on) {
       s_plug.state_known = true;
       s_plug.on = on;
     }
-    // A switch of the plug a cooldown waits for ends that wait, either way.
-    if (s_cooling && plug_id == s_cool_plug) s_cooling = false;
+    // Switched, either way: nothing left to wait for on that plug.
+    offDrop(plug_id);
   }
   return code;
 }
@@ -103,17 +127,6 @@ static int switchPlug(int plug_id, bool on) {
 int printerWatchSwitch(bool on) {
   if (!s_plug.found || !s_plug.controllable) return -1;
   return switchPlug(s_plug.id, on);
-}
-
-// A print on the printer, running, being prepared or paused. A paused one (a
-// runout, a jam) cools down like a finished one, and power cut then loses it.
-// The spellings the AMS view reads as well.
-static bool printActive(const char* st) {
-  static const char* const ACTIVE[] = { "RUNNING", "PRINTING", "PREPARE", "PREPARING",
-                                        "SLICING", "PAUSE", "PAUSED" };
-  for (const char* a : ACTIVE)
-    if (strcasecmp(st, a) == 0) return true;
-  return false;
 }
 
 static bool jobAskable(const BbJob& j) {
@@ -140,60 +153,123 @@ static void pollJob() {
   logSDf("PrinterWatch: job %d \"%s\" ended (%s), asking", j.id, j.name, j.status);
 }
 
-PwOffPlan printerWatchPowerOffWhenCool() {
+static void startCooling(OffWait& w) {
+  w.after    = false;
+  w.temp     = -1;
+  w.since_ms = millis();
+  w.next_ms  = 0;
+  logSDf("PrinterWatch: switching plug %d off below %d C", w.plug, w.target);
+}
+
+static PwOffPlan planOff(bool after) {
   if (s_plug_printer != s_printer_id) printerWatchRefreshPlug();
   if (!s_plug.found || !s_plug.controllable) return PW_OFF_NONE;
   if (s_plug.auto_off) {
     logSD("PrinterWatch: BamBuddy's Auto Power Off is set, leaving it to BamBuddy");
     return PW_OFF_BAMBUDDY;
   }
-  s_cool_target = (s_plug.off_by_temp && s_plug.off_temp_c > 0) ? s_plug.off_temp_c
-                                                                 : PW_COOL_DEFAULT_C;
-  s_cooling       = true;
-  s_cool_printer  = s_printer_id;
-  s_cool_plug     = s_plug.id;
-  s_cool_since_ms = millis();
-  s_cool_next_ms  = 0;
-  s_cool_temp     = -1;
-  logSDf("PrinterWatch: switching off below %d C", s_cool_target);
+  OffWait* w = offFind(s_plug.id);
+  for (OffWait& f : s_off)
+    if (!w && !f.plug) w = &f;
+  if (!w) return PW_OFF_NONE;
+  *w = OffWait{};
+  w->plug    = s_plug.id;
+  w->printer = s_plug_printer;
+  w->target  = (s_plug.off_by_temp && s_plug.off_temp_c > 0) ? s_plug.off_temp_c
+                                                             : PW_COOL_DEFAULT_C;
+  w->after   = after;
+  if (after) {
+    s_after_failed = false;
+    logSDf("PrinterWatch: plug %d goes off after the print on printer %d", w->plug, w->printer);
+    return PW_OFF_WAITING;
+  }
+  startCooling(*w);
   printerWatchTick();
-  return s_cooling ? PW_OFF_WAITING : PW_OFF_NOW;
+  return offFind(s_plug.id) ? PW_OFF_WAITING : PW_OFF_NOW;
 }
 
-bool printerWatchCooling() { return s_cooling; }
-int  printerWatchCoolingTemp()   { return s_cool_temp; }
-int  printerWatchCoolingTarget() { return s_cool_target; }
+PwOffPlan printerWatchPowerOffWhenCool()   { return planOff(false); }
+PwOffPlan printerWatchPowerOffAfterPrint() { return planOff(true); }
 
-static void coolTick() {
-  const unsigned long now = millis();
-  if (s_cool_next_ms && (long)(now - s_cool_next_ms) < 0) return;
-  s_cool_next_ms = now + PW_COOL_POLL_MS;
-  if (now - s_cool_since_ms > PW_COOL_TIMEOUT_MS) {
-    logSD("PrinterWatch: printer did not cool down within an hour, plug left on");
-    s_cooling = false;
-    return;
-  }
+bool printerWatchTakeAfterFailed() {
+  const bool failed = s_after_failed;
+  s_after_failed = false;
+  return failed;
+}
+
+void printerWatchKeepOn() { offDrop(s_plug.id); }
+
+PwOffPlanned printerWatchPlanned() {
+  const OffWait* w = s_plug.found ? offFind(s_plug.id) : nullptr;
+  return !w ? PW_PLANNED_NONE : w->after ? PW_PLANNED_AFTER : PW_PLANNED_COOLING;
+}
+
+bool printerWatchPrintingNow() {
+  if (!watchActive() || s_plug_printer <= 0) return false;
   BbPrinterLive live;
-  if (bbGetPrinterLive(backendBaseUrl(), bambuddyApiKey(), s_cool_printer, live) != 200) return;
+  return bbGetPrinterLive(backendBaseUrl(), bambuddyApiKey(), s_plug_printer, live, 3000) == 200 &&
+         live.connected && printStateActive(live.state);
+}
+
+bool printerWatchCooling() { return offCooling() != nullptr; }
+int  printerWatchCoolingTemp()   { const OffWait* w = offCooling(); return w ? w->temp : -1; }
+int  printerWatchCoolingTarget() { const OffWait* w = offCooling(); return w ? w->target : PW_COOL_DEFAULT_C; }
+
+static void afterLook(OffWait& w, const BbPrinterLive& live) {
+  switch (printEndLook(w.end, live.connected, live.state)) {
+    case PE_DONE:
+      logSDf("PrinterWatch: print on printer %d finished", w.printer);
+      startCooling(w);
+      break;
+    case PE_FAILED:
+      logSDf("PrinterWatch: print on printer %d failed, plug left on", w.printer);
+      w = OffWait{};
+      s_after_failed = true;
+      break;
+    default:
+      break;
+  }
+}
+
+static void coolLook(OffWait& w, const BbPrinterLive& live) {
   // A new print took over, or one is paused: leave the power alone.
-  if (printActive(live.state)) {
-    logSDf("PrinterWatch: printer %d is %s, cooldown switch-off dropped", s_cool_printer,
-           live.state);
-    s_cooling = false;
+  if (printStateActive(live.state)) {
+    logSDf("PrinterWatch: printer %d is %s, cooldown switch-off dropped", w.printer, live.state);
+    w = OffWait{};
     return;
   }
   // Only numbers BamBuddy has from the printer itself, the nozzle among them.
   // A bed reading alone switched a printer off whose nozzle nobody had read,
-  // and a disconnected printer's are not current. The hour above still ends
-  // the wait, with the plug left on.
+  // and a disconnected printer's are not current. The hour in offTick() still
+  // ends the wait, with the plug left on.
   if (!live.connected || live.nozzle_c < 0) return;
   const float hot = live.nozzle_c > live.bed_c ? live.nozzle_c : live.bed_c;
-  s_cool_temp = (int)(hot + 0.5f);
-  if (hot < (float)s_cool_target) {
-    logSDf("PrinterWatch: printer %d at %d C, below %d C, switching off", s_cool_printer,
-           s_cool_temp, s_cool_target);
-    switchPlug(s_cool_plug, false);
-    s_cooling = false;
+  w.temp = (int)(hot + 0.5f);
+  if (hot < (float)w.target) {
+    logSDf("PrinterWatch: printer %d at %d C, below %d C, switching off", w.printer, w.temp,
+           w.target);
+    const int plug = w.plug;
+    switchPlug(plug, false);
+    offDrop(plug);
+  }
+}
+
+// At most one printer per pass: every look blocks for a request.
+static void offTick() {
+  const unsigned long now = millis();
+  for (OffWait& w : s_off) {
+    if (!w.plug || (w.next_ms && (long)(now - w.next_ms) < 0)) continue;
+    if (!w.after && now - w.since_ms > PW_COOL_TIMEOUT_MS) {
+      logSD("PrinterWatch: printer did not cool down within an hour, plug left on");
+      w = OffWait{};
+      continue;
+    }
+    w.next_ms = (now + (w.after ? PW_AFTER_POLL_MS : PW_COOL_POLL_MS)) | 1;
+    BbPrinterLive live;
+    if (bbGetPrinterLive(backendBaseUrl(), bambuddyApiKey(), w.printer, live, 3000) != 200) return;
+    if (w.after) afterLook(w, live);
+    else         coolLook(w, live);
+    return;
   }
 }
 
@@ -232,7 +308,7 @@ static void liveTick() {
     return;
   }
   s_live_misses = 0;
-  if (printActive(live.state)) {
+  if (printStateActive(live.state)) {
     s_progress = constrain(live.progress, 0, 100);
     s_paused = strncasecmp(live.state, "PAUSE", 5) == 0;
     s_done_ms = 0;
@@ -248,10 +324,8 @@ static void liveTick() {
 void printerWatchTick() {
   if (!watchActive()) return;
   liveTick();
-  if (s_cooling) {
-    coolTick();
-    return;
-  }
+  offTick();
+  if (offCooling()) return;
   if (!g_print_watch) return;
   const unsigned long now = millis();
   // The first look waits for the network and the backend to settle, like

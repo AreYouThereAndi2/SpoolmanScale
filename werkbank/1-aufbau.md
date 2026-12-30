@@ -471,7 +471,7 @@ Die Hardware-Tests stehen bei den [Stufen](#aufbau-in-stufen). Danach die Funkti
 - [ ] Unbekannten Tag auflegen: Die Waage bietet Verknüpfen oder Anlegen an.
 - [ ] AMS-Ansicht: Drucker wählen, die Slots stimmen mit BamBuddy überein.
 - [ ] Spule wiegen, abheben und in ein leeres Fach legen: Die Waage nennt das richtige Fach, und in BamBuddy steckt die Spule dort.
-- [ ] Power-Button: Die Steckdose schaltet ein. Beim Ausschalten zeigt die Waage das Abkühlen bzw. den Hinweis auf Auto Power Off.
+- [ ] Power-Button: Die Steckdose schaltet ein. Beim Ausschalten zeigt die Waage das Abkühlen bzw. den Hinweis auf Auto Power Off. **„Nach Druckende“** wartet, bis der Druck fertig und der Drucker abgekühlt ist. Bei einem Fehldruck bleibt er an. Startet die Waage zwischendurch neu, ist der Plan weg und der Drucker bleibt an.
 - [ ] Slot antippen → „Austragen“ → zweimal tippen: Die Zuordnung ist in BamBuddy weg.
 - [ ] Nach einem Druck: Die Abfrage erscheint, die Bewertung steht danach im BamBuddy-Archiv.
 - [ ] Der Info-Bildschirm zeigt die aktuelle Version.

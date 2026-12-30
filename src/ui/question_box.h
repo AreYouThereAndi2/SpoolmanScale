@@ -16,10 +16,14 @@
 //  inside the event.
 // ============================================================
 
-enum QbAnswer : uint8_t { QB_NONE = 0, QB_LEFT, QB_MID, QB_RIGHT };
+enum QbAnswer : uint8_t { QB_NONE = 0, QB_LEFT, QB_MID, QB_RIGHT, QB_CLOSE };
 
-// Table strings for the buttons; 0 leaves that slot empty. hint may be null.
+// No button in that place. Not 0: that is a table string, STR_CANCEL.
+#define QB_NO_BUTTON  (-1)
+
+// Table strings for the buttons, or QB_NO_BUTTON. hint may be null. close adds
+// a small cross in the corner that answers QB_CLOSE.
 // The returned object is the full-screen scrim; free it with releaseScreen().
 lv_obj_t* questionBoxCreate(const char* title, const char* question, const char* hint,
                             int left_str, int mid_str, int right_str,
-                            volatile uint8_t* answer_out);
+                            volatile uint8_t* answer_out, bool close = false);

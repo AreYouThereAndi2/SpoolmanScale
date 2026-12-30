@@ -2546,6 +2546,22 @@ const char* const STRINGS[][2] = {
     "Printer switched on" },  // STR_PWR_SWITCHED_ON
   { "Keine Steckdose in BamBuddy",
     "No smart plug in BamBuddy" },  // STR_PWR_NO_PLUG
+  { "Nach Druckende",
+    "After the print" },  // STR_PWR_AFTER
+  { "Geht nach dem Druck aus, wenn er abgekühlt ist",
+    "Switches off after the print, once cool" },  // STR_PWR_AFTER_SET
+  { "Druck nicht fertig geworden, Drucker bleibt an",
+    "Print did not finish, printer stays on" },  // STR_PWR_AFTER_FAILED
+  { "später",
+    "later" },  // STR_PWR_AFTER_CHIP
+  { "Es wird gedruckt. Sofort aus bricht den Druck ab.",
+    "A print is running. \"Off now\" ends it." },  // STR_PWR_HINT_PRINTING
+  { "Ausschalten ist geplant.",
+    "Switching off is planned." },  // STR_PWR_Q_PLANNED
+  { "Doch anlassen",
+    "Keep it on" },  // STR_PWR_KEEP_ON
+  { "Drucker bleibt an",
+    "Printer stays on" },  // STR_PWR_KEPT_ON
   { "Nach dem Druck fragen",
     "Ask after a print" },  // STR_BB_PRINTDONE
   { "Erfolg, leere Spule, Ausschalten",

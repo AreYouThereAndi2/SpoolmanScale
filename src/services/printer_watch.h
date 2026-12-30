@@ -37,6 +37,8 @@
 #define PW_LIVE_POLL_MS      60000UL     // progress, while the status light wants it
 #define PW_LIVE_MISSES       5           // unanswered looks until it is forgotten
 #define PW_DONE_SHOW_MS      (10UL * 60UL * 1000UL)
+#define PW_OFF_MAX           4           // plugs with a planned switch-off
+#define PW_AFTER_POLL_MS     20000UL     // while waiting for a print to end
 #define PW_COOL_POLL_MS      15000UL     // temperatures while cooling down
 #define PW_COOL_TIMEOUT_MS   (60UL * 60UL * 1000UL)
 #define PW_COOL_DEFAULT_C    50
@@ -74,6 +76,21 @@ enum PwOffPlan : uint8_t {
   PW_OFF_NOW             // already cool: switched right away
 };
 PwOffPlan printerWatchPowerOffWhenCool();
+// The same once the print has ended: the one running, or else the next one.
+// The scale does the waiting, because BamBuddy lets no API key change its own
+// Auto Power Off. Never PW_OFF_NOW. A print that failed drops it, and
+// printerWatchTakeAfterFailed() then says so once.
+PwOffPlan printerWatchPowerOffAfterPrint();
+bool printerWatchTakeAfterFailed();
+// What is waiting for the plug last read. Every plug has a wait of its own.
+enum PwOffPlanned : uint8_t { PW_PLANNED_NONE = 0, PW_PLANNED_AFTER, PW_PLANNED_COOLING };
+PwOffPlanned printerWatchPlanned();
+// Drops that wait: the printer stays on.
+void printerWatchKeepOn();
+// Asks BamBuddy whether the printer of the plug last read is at a print.
+// Blocks for one request.
+bool printerWatchPrintingNow();
+// Any printer cooling down before its switch-off.
 bool printerWatchCooling();
 // Highest of nozzle and bed at the last look while cooling, -1 unknown.
 int  printerWatchCoolingTemp();
