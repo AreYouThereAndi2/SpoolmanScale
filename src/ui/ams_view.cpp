@@ -316,6 +316,17 @@ static void setStatus(const char* text) {
   lv_obj_clear_flag(s_status, LV_OBJ_FLAG_HIDDEN);
 }
 
+// A word about the grid that is on screen. The printer chip stays beside it:
+// which printer the bays belong to has to be readable all the time.
+static void setNote(const char* text) {
+  if (!s_status) return;
+  if (!s_printer_btn || lv_obj_has_flag(s_printer_btn, LV_OBJ_FLAG_HIDDEN)) {
+    setStatus(text);
+    return;
+  }
+  lv_label_set_text(s_status, text ? text : "");
+}
+
 static void setStatusFmt(int str_id, int value) {
   if (!s_status) return;
   statusRowPlain();
@@ -389,7 +400,7 @@ static void tileClicked(lv_event_t* e) {
   // refuses it. It used to be built unclickable, which left a tap on it
   // silent; now it says why.
   if (unitIsExt(ams)) {
-    setStatus(T(STR_AMSV_EXT_NO_PICK));
+    setNote(T(STR_AMSV_EXT_NO_PICK));
     return;
   }
   // Nothing but remembering. The callback sends the assignment, and an HTTP
@@ -407,8 +418,6 @@ static void tileClicked(lv_event_t* e) {
 // largest free block after a few minutes of navigating.
 static lv_obj_t* buildTile(lv_obj_t* parent, const AmsSlotUnit& unit,
                            const AmsSlotTray& tray, int x, int y) {
-  if (!lvPoolHasRoomForRow()) return nullptr;
-
   lv_obj_t* tile = lv_obj_create(parent);
   if (!tile) return nullptr;
   lv_obj_set_size(tile, AMSV_TILE_W, AMSV_TILE_H);
@@ -600,6 +609,11 @@ static void layoutGrid(const AmsSlotState& st) {
   logLvMem("amsview/pre", 0);
   int tiles = 0;
   int y = 0;
+  // Past the internal reserve the tiles go to PSRAM like the rows of a list.
+  // Refused there instead, a worker running beside the page (the bay watch
+  // holds 16 kB of stack) left the whole grid empty.
+  LvListRows rows;
+  lvListRowsBegin(&rows, "AMSVIEW");
 
   for (uint8_t u = 0; u < st.unit_count; u++) {
     const AmsSlotUnit& unit = st.unit[u];
@@ -607,12 +621,14 @@ static void layoutGrid(const AmsSlotState& st) {
 
     int x = AMSV_MARGIN;
     for (uint8_t t = 0; t < unit.tray_count; t++) {
-      lv_obj_t* tile = buildTile(s_body, unit, unit.tray[t], x,
-                                 y + AMSV_UNIT_HDR_H);
+      lv_obj_t* tile = nullptr;
+      if (lvListRowFits(&rows, tiles)) {
+        tile = buildTile(s_body, unit, unit.tray[t], x, y + AMSV_UNIT_HDR_H);
+      }
       if (!tile) {
         // Out of pool. Says so instead of leaving a short grid that looks
         // like the printer reported fewer bays than it has.
-        setStatus(T(STR_AMSV_ERR_FULL));
+        setNote(T(STR_AMSV_ERR_FULL));
         logSDf("AMSVIEW: pool exhausted after %d tiles", tiles);
         logLvMem("amsview/post", tiles);
         return;
