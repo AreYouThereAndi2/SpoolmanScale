@@ -174,7 +174,8 @@ static void offerNewSpool(const char* code, int filament_id = 0) {
     s_ns_scr = questionBoxCreate(title, q, hint, STR_NS_WITH_PRICE, STR_NS_NO_PRICE, STR_CANCEL,
                                  &s_ns_answer);
   } else {
-    s_ns_scr = questionBoxCreate(title, q, hint, STR_NS_CREATE, 0, STR_CANCEL, &s_ns_answer);
+    s_ns_scr = questionBoxCreate(title, q, hint, STR_NS_CREATE, QB_NO_BUTTON, STR_CANCEL,
+                                 &s_ns_answer);
   }
 }
 

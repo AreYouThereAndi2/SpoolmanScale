@@ -20,19 +20,19 @@ static void answerCb(lv_event_t* e) {
 }
 
 static void addLabel(lv_obj_t* box, const char* text, uint32_t color,
-                     const lv_font_t* font, lv_coord_t y, bool wrap) {
+                     const lv_font_t* font, lv_coord_t y, bool wrap, lv_coord_t w = 360) {
   lv_obj_t* l = lv_label_create(box);
   lv_label_set_text(l, text);
   lv_obj_set_style_text_color(l, lv_color_hex(color), 0);
   lv_obj_set_style_text_font(l, font, 0);
-  lv_obj_set_width(l, 360);
+  lv_obj_set_width(l, w);
   lv_label_set_long_mode(l, wrap ? LV_LABEL_LONG_WRAP : LV_LABEL_LONG_DOT);
   lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
   lv_obj_align(l, LV_ALIGN_TOP_MID, 0, y);
 }
 
 static void addButton(lv_obj_t* box, int str, QbAnswer a, lv_coord_t x, lv_coord_t w) {
-  if (str <= 0) return;
+  if (str < 0) return;
   lv_obj_t* b = lv_btn_create(box);
   lv_obj_set_size(b, w, QB_BTN_H);
   lv_obj_set_pos(b, x, QB_BTN_Y);
@@ -67,7 +67,7 @@ static void addButton(lv_obj_t* box, int str, QbAnswer a, lv_coord_t x, lv_coord
 
 lv_obj_t* questionBoxCreate(const char* title, const char* question, const char* hint,
                             int left_str, int mid_str, int right_str,
-                            volatile uint8_t* answer_out) {
+                            volatile uint8_t* answer_out, bool close) {
   if (answer_out) *answer_out = QB_NONE;
   lv_obj_t* scr = lv_obj_create(lv_scr_act());
   lv_obj_set_size(scr, 480, 320);
@@ -91,12 +91,28 @@ lv_obj_t* questionBoxCreate(const char* title, const char* question, const char*
   lv_obj_clear_flag(box, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_user_data(box, (void*)answer_out);
 
-  addLabel(box, title ? title : "", UI_COL_ACCENT, &lv_font_montserrat_ext_14, 16, false);
+  addLabel(box, title ? title : "", UI_COL_ACCENT, &lv_font_montserrat_ext_14, 16, false,
+           close ? 296 : 360);
   addLabel(box, question ? question : "", UI_COL_INK, &lv_font_montserrat_ext_18, 44, true);
   if (hint && hint[0]) addLabel(box, hint, UI_COL_CAPTION, &lv_font_montserrat_ext_14, 96, true);
 
   addButton(box, left_str,  QB_LEFT,  12,  QB_BTN_W);
   addButton(box, mid_str,   QB_MID,   138, QB_BTN_MID_W);
   addButton(box, right_str, QB_RIGHT, 270, QB_BTN_W);
+  if (close) {
+    lv_obj_t* x = lv_btn_create(box);
+    lv_obj_set_size(x, 44, 40);
+    lv_obj_align(x, LV_ALIGN_TOP_RIGHT, -4, 4);
+    lv_obj_set_style_radius(x, UI_RADIUS_BTN, 0);
+    lv_obj_set_style_shadow_width(x, 0, 0);
+    lv_obj_set_style_bg_color(x, lv_color_hex(UI_COL_SURFACE), 0);
+    lv_obj_set_style_bg_color(x, lv_color_hex(UI_COL_PRESS_FILL), LV_STATE_PRESSED);
+    lv_obj_add_event_cb(x, answerCb, LV_EVENT_CLICKED, (void*)(intptr_t)QB_CLOSE);
+    lv_obj_t* l = lv_label_create(x);
+    lv_label_set_text(l, LV_SYMBOL_CLOSE);
+    lv_obj_set_style_text_font(l, &lv_font_montserrat_ext_18, 0);
+    lv_obj_set_style_text_color(l, lv_color_hex(UI_COL_CAPTION), 0);
+    lv_obj_center(l);
+  }
   return scr;
 }

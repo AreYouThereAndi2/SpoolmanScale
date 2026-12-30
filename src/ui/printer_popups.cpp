@@ -26,7 +26,8 @@ enum PpStep : uint8_t {
   PP_SPOOL,          // is a spool empty, or does one need weighing
   PP_POWER_AFTER,    // switch the printer off after the print
   PP_POWER_ON,       // the chip, plug off: switch on?
-  PP_POWER_OFF       // the chip, plug on: off now, or once cool?
+  PP_POWER_OFF,      // the chip, plug on: off now, once cool, or after the print?
+  PP_POWER_PLANNED   // the chip, a switch-off is waiting: keep it on?
 };
 
 // How long "put the empty spool down" stays armed after the question.
@@ -62,10 +63,10 @@ void closePrinterPopup() {
 // ---- the box ---------------------------------------------------------------
 
 static void showBox(PpStep step, const char* title, const char* question, const char* hint,
-                    int left, int mid, int right) {
+                    int left, int mid, int right, bool close = false) {
   closePrinterPopup();
   s_step = step;
-  s_scr = questionBoxCreate(title, question, hint, left, mid, right, &s_answer);
+  s_scr = questionBoxCreate(title, question, hint, left, mid, right, &s_answer, close);
 }
 
 static void titleForJob(char* out, size_t n) {
@@ -94,11 +95,11 @@ static void askSpool() {
 }
 
 // The power step only for a plug that can be switched; without one the
-// question ends here.
+// question ends here. The same when the switch-off has been planned already.
 static void askPowerAfter() {
   printerWatchRefreshPlug();
   const BbPlug& p = printerWatchPlug();
-  if (!p.found || !p.controllable) {
+  if (!p.found || !p.controllable || printerWatchPlanned() != PW_PLANNED_NONE) {
     closePrinterPopup();
     return;
   }
@@ -112,7 +113,7 @@ static void askPowerAfter() {
     const int c = (p.off_by_temp && p.off_temp_c > 0) ? p.off_temp_c : PW_COOL_DEFAULT_C;
     snprintf(hint, sizeof(hint), T(STR_PD_POWER_HINT), c);
   }
-  showBox(PP_POWER_AFTER, title, q, hint, STR_PD_OFF_COOL, 0, STR_PD_LEAVE_ON);
+  showBox(PP_POWER_AFTER, title, q, hint, STR_PD_OFF_COOL, QB_NO_BUTTON, STR_PD_LEAVE_ON);
 }
 
 static void askPowerFromChip() {
@@ -120,15 +121,25 @@ static void askPowerFromChip() {
   char title[48];
   snprintf(title, sizeof(title), "%s", p.name[0] ? p.name : T(STR_PWR_TITLE));
   char q[64];
-  if (p.state_known && p.on) {
+  if (p.state_known && p.on && printerWatchPlanned() != PW_PLANNED_NONE) {
+    copyT(q, sizeof(q), STR_PWR_Q_PLANNED);
+    showBox(PP_POWER_PLANNED, title, q, nullptr, STR_PWR_KEEP_ON, QB_NO_BUTTON, STR_PWR_OFF_NOW, true);
+  } else if (p.state_known && p.on) {
     copyT(q, sizeof(q), STR_PWR_Q_OFF);
     char hint[96];
-    const int c = (p.off_by_temp && p.off_temp_c > 0) ? p.off_temp_c : PW_COOL_DEFAULT_C;
-    snprintf(hint, sizeof(hint), T(STR_PD_POWER_HINT), c);
-    showBox(PP_POWER_OFF, title, q, hint, STR_PD_OFF_COOL, STR_CANCEL, STR_PWR_OFF_NOW);
+    // With a print on it "once cool" would be dropped at the first look.
+    const bool printing = printerWatchPrintingNow();
+    if (printing) {
+      copyT(hint, sizeof(hint), STR_PWR_HINT_PRINTING);
+    } else {
+      const int c = (p.off_by_temp && p.off_temp_c > 0) ? p.off_temp_c : PW_COOL_DEFAULT_C;
+      snprintf(hint, sizeof(hint), T(STR_PD_POWER_HINT), c);
+    }
+    showBox(PP_POWER_OFF, title, q, hint, STR_PWR_AFTER, printing ? QB_NO_BUTTON : STR_PD_OFF_COOL,
+            STR_PWR_OFF_NOW, true);
   } else {
     copyT(q, sizeof(q), STR_PWR_Q_ON);
-    showBox(PP_POWER_ON, title, q, nullptr, STR_PWR_ON_NOW, STR_CANCEL, 0);
+    showBox(PP_POWER_ON, title, q, nullptr, STR_PWR_ON_NOW, STR_CANCEL, QB_NO_BUTTON, true);
   }
 }
 
@@ -141,8 +152,11 @@ static void paintChip() {
   uint32_t col = UI_COL_CAPTION;
   if (!p.found) {
     snprintf(buf, sizeof(buf), LV_SYMBOL_POWER " -");
-  } else if (printerWatchCooling()) {
+  } else if (printerWatchPlanned() == PW_PLANNED_COOLING) {
     snprintf(buf, sizeof(buf), LV_SYMBOL_POWER " %s", T(STR_PWR_COOLING));
+    col = UI_COL_WARN;
+  } else if (printerWatchPlanned() == PW_PLANNED_AFTER) {
+    snprintf(buf, sizeof(buf), LV_SYMBOL_POWER " %s", T(STR_PWR_AFTER_CHIP));
     col = UI_COL_WARN;
   } else if (!p.state_known) {
     snprintf(buf, sizeof(buf), LV_SYMBOL_POWER " ?");
@@ -206,6 +220,14 @@ static void offWhenCool() {
   }
 }
 
+static void offAfterPrint() {
+  switch (printerWatchPowerOffAfterPrint()) {
+    case PW_OFF_BAMBUDDY: statusMessageShow(T(STR_PD_POWER_BB), UI_COL_GOOD); break;
+    case PW_OFF_WAITING:  statusMessageShow(T(STR_PWR_AFTER_SET), UI_COL_WARN); break;
+    default: break;
+  }
+}
+
 static void handleAnswer() {
   const PpStep step = s_step;
   const uint8_t a = s_answer;
@@ -252,8 +274,19 @@ static void handleAnswer() {
       paintChip();
       return;
     case PP_POWER_OFF:
-      if (a == QB_LEFT) offWhenCool();
+      if (a == QB_LEFT) offAfterPrint();
+      else if (a == QB_MID) offWhenCool();
       else if (a == QB_RIGHT) reportSwitch(printerWatchSwitch(false), false);
+      paintChip();
+      return;
+    case PP_POWER_PLANNED:
+      if (a == QB_LEFT) {
+        printerWatchKeepOn();
+        s_was_cooling = false;   // ended by hand, the tick has nothing to add
+        statusMessageShow(T(STR_PWR_KEPT_ON), UI_COL_GOOD);
+      } else if (a == QB_RIGHT) {
+        reportSwitch(printerWatchSwitch(false), false);
+      }
       paintChip();
       return;
     default:
@@ -283,6 +316,10 @@ static void archiveTick() {
 }
 
 static void coolingTick() {
+  if (printerWatchTakeAfterFailed()) {
+    statusMessageShow(T(STR_PWR_AFTER_FAILED), UI_COL_WARN);
+    paintChip();
+  }
   const bool cooling = printerWatchCooling();
   if (cooling) {
     const int t = printerWatchCoolingTemp();
