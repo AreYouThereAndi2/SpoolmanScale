@@ -68,6 +68,7 @@ Das AMS liest nur die Chips von Bambu. Bei allen anderen Spulen muss BamBuddy er
 BamBuddy stellt danach Material, Farbe und Temperaturen am Drucker ein. Die Waage beobachtet dabei **alle Drucker**, nicht nur den angezeigten.
 
 - **Antippen geht weiterhin**, auch bevor die Spule im Fach ist.
+- **Mehrere Drucker:** Links über den Fächern steht, wessen AMS du siehst, zum Beispiel „1/2  P1S“. Tippe darauf, um zum nächsten Drucker zu wechseln. Zum Einlegen brauchst du nicht zu wechseln.
 - **Zeit:** 90 Sekunden. Der Balken im Knopf „Abbrechen“ zeigt, wie viel noch bleibt.
 - **Spule austauschen:** Die alte erst herausnehmen, etwa 10 Sekunden warten, dann die neue einlegen. Geht es schneller, erkennt die Waage den Wechsel nicht, dann das Fach antippen.
 - **Mehrere Fächer gleichzeitig gefüllt:** Die Waage rät nicht, das Fach antippen.
