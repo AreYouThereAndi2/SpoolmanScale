@@ -445,8 +445,15 @@ static void settingRowClicked(lv_event_t *e) {
     return;
   }
 
-  if (s->kind != SET_BOOL) return;
   const uint8_t now = settingGet(*s);
+  // A choice without a screen of its own steps on to the next value.
+  if (s->kind == SET_ENUM && s->opt_count) {
+    settingSet(*s, (uint8_t)((now + 1) % s->opt_count));
+    logSDf("BTN: Options -> %s %u", s->id, (unsigned)settingGet(*s));
+    requestOptionsRebuild();
+    return;
+  }
+  if (s->kind != SET_BOOL) return;
   settingSet(*s, now ? 0 : 1);
   logSDf("BTN: Options -> %s %s", s->id, now ? "OFF" : "ON");
   requestOptionsRebuild();

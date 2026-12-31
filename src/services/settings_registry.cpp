@@ -10,6 +10,8 @@
 #include "services/bambuddy_api.h"
 
 #include "services/ams_assign.h"
+#include "services/ams_dry_remind.h"
+#include "services/ams_dry_rules.h"
 #include "services/printer_watch.h"
 #include "services/backend.h"
 #include "services/prefs_store.h"
@@ -72,6 +74,10 @@ static bool bbDriedOptOk(uint8_t value) {
 
 static const uint16_t OPT_BB_DRIED[] = {
   STR_BB_DRIED_OFF, STR_BB_DRIED_SPOOLMAN, STR_BB_DRIED_NOTE
+};
+
+static const uint16_t OPT_BB_DRYREMIND[] = {
+  STR_OFF, STR_ADR_40, STR_ADR_50, STR_ADR_60
 };
 
 static const uint16_t OPT_AMS_MODE[] = {
@@ -220,6 +226,13 @@ const SettingDesc SETTINGS[] = {
     STR_BB_PRINTDONE, STR_BB_PRINTDONE_SUB, STR_BB_PRINTDONE_INFO, LV_SYMBOL_OK,
     1, 0, nullptr,
     nullptr, nullptr, nullptr, OPEN_NONE, nullptr, false },
+
+  // Says that a damp AMS wants drying, at the humidity picked. A tap steps
+  // through the values.
+  { "bb_dryremind", SET_ENUM, SC_BAMBUDDY, &g_ams_dry_at,
+    STR_ADR_NAME, 0, STR_ADR_INFO, LV_SYMBOL_TINT,
+    ADR_50, ADR_COUNT, OPT_BB_DRYREMIND,
+    nullptr, nullptr, nullptr, OPEN_NONE, nullptr, true },
 };
 
 const size_t SETTINGS_COUNT = sizeof(SETTINGS) / sizeof(SETTINGS[0]);

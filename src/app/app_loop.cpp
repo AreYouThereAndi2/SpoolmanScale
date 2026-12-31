@@ -20,6 +20,7 @@
 #include "app/perf_monitor.h"
 #include "app/render_bench.h"
 #include "app/scan_action.h"
+#include "services/ams_dry_remind.h"
 #include "services/printer_watch.h"
 #include "ui/gestures.h"
 #include "ui/printer_popups.h"
@@ -704,6 +705,7 @@ void appLoop() {
   // the printer questions and the power chip have parked.
   perfSection("printer");
   printerWatchTick();
+  amsDryRemindTick();
   printerPopupsTick();
   perfSection("sdlog");
   sdLoggerTick();

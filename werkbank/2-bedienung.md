@@ -77,6 +77,16 @@ BamBuddy stellt danach Material, Farbe und Temperaturen am Drucker ein. Die Waag
 
 Zwei Schalter unter Einstellungen → BamBuddy-Optionen: **„Nach dem Wiegen ins AMS“** muss an sein (ab Werk aus). **„Fach selbst erkennen“** ist ab Werk an.
 
+## Ans AMS-Trocknen erinnern (ab v0.10.25)
+
+Der P1S lässt das Trocknen nur an seinem eigenen Bildschirm starten. Die Waage kann dich aber daran erinnern: Ist ein AMS 2 Pro oder AMS HT zu feucht, liegt eine Spule darin und druckt der Drucker gerade nicht, erscheint „AMS trocknen“ mit dem Namen des Druckers.
+
+- **OK:** keine weitere Erinnerung, bis das AMS einmal trocken war.
+- **Später** oder das **x:** in 12 Stunden noch einmal.
+- Startest du das Trocknen am Drucker, verschwindet der Hinweis nach höchstens 10 Minuten von selbst.
+
+**Grenze einstellen:** Einstellungen → BamBuddy-Optionen → **„Ans AMS-Trocknen erinnern“**. Jeder Tipp schaltet weiter: Aus, 40, 50, 60 %. Ab Werk sind es 50 %. Das AMS lite (A1 mini) und das erste AMS können nicht trocknen, für sie kommt keine Erinnerung.
+
 ## Töne (Lautsprecher, ab v0.10.19)
 
 Mit einem [Lautsprecher am Display](1-aufbau.md#lautsprecher-optional-ab-v01019) hörst du, was gerade passiert:
