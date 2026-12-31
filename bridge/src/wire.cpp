@@ -4,6 +4,7 @@
 #include <ArduinoJson.h>
 
 #include "bridge.h"
+#include "buzzer.h"
 #include "dht11.h"
 #include "jobs.h"
 #include "light.h"
@@ -278,6 +279,7 @@ void wireLoop() {
     }
     if (s_in.type == WIRE_LIGHT && s_in.len >= 2)
       lightSet(s_in.payload[0], s_in.payload[1], s_in.len >= 3 ? s_in.payload[2] : 0);
+    else if (s_in.type == WIRE_SOUND && s_in.len >= 2) buzzerPlay(s_in.payload[0], s_in.payload[1]);
     else if (s_in.type == WIRE_REQUEST) handleRequest();
   }
   if (s_heard && millis() - s_heardAt > WIRE_QUIET_MS) {

@@ -7,6 +7,7 @@
 #include "auth.h"
 #include "bridge.h"
 #include "button.h"
+#include "buzzer.h"
 #include "dht11.h"
 #include "keys.h"
 #include "light.h"
@@ -42,6 +43,7 @@ void setup() {
   webBegin();
   dht11Begin();
   lightBegin();
+  buzzerBegin();
   wireBegin();
   logLine("Heap: %u free, %u largest block, IRAM %u more (32-bit only)", (unsigned)heapFree(),
           (unsigned)heapLargest(), (unsigned)(ESP.getFreeHeap() - heapFree()));

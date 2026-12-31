@@ -2718,8 +2718,8 @@ const char* const STRINGS[][2] = {
   { "Leise", "Quiet" },  // STR_W_SOUND_QUIET
   { "Normal", "Normal" },  // STR_W_SOUND_NORMAL
   { "Laut", "Loud" },  // STR_W_SOUND_LOUD
-  { "Braucht einen Lautsprecher am Anschluss SPK des Displays. Kurzer Ton: Spule erkannt. Zwei steigende: gespeichert. Zwei gleiche: unbekannter Tag oder Hinweis. Zwei fallende: Fehler. Beim Ändern kommt ein Probeton.",
-    "Needs a speaker on the display's SPK connector. One short tone: spool recognised. Two rising: saved. Two alike: unknown tag or a warning. Two falling: something failed. Changing it plays a sample." },  // STR_W_SOUND_HINT
+  { "Braucht einen Lautsprecher am Anschluss SPK des Displays oder einen passiven Buzzer an der Druckbrücke im Gehäuse. Kurzer Ton: Spule erkannt. Zwei steigende: gespeichert. Zwei gleiche: unbekannter Tag oder Hinweis. Zwei fallende: Fehler. Beim Ändern kommt ein Probeton.",
+    "Needs a speaker on the display's SPK connector or a passive buzzer on the print bridge in the housing. One short tone: spool recognised. Two rising: saved. Two alike: unknown tag or a warning. Two falling: something failed. Changing it plays a sample." },  // STR_W_SOUND_HINT
   { "Waagen-Chip",
     "Scale chip" },  // STR_W_C_SCALE_ADC
   { "Automatisch erkennen (empfohlen)",

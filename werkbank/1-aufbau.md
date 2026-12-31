@@ -395,12 +395,24 @@ Bei den runden Einzelplatinen steht alles auf der Rückseite, die Pfeile zeigen 
 
 Der Anschluss hinter der Diode ist Absicht: Mit vollen 5 V erwarten die LEDs ein höheres Datensignal, als der ESP32 mit 3,3 V sicher liefert.
 
+**Buzzer** (optional, Waage ab v0.10.25 und Druckbrücke ab 0.5.0): ein **passiver** Buzzer spielt dieselben [Töne](2-bedienung.md#töne-lautsprecher-oder-buzzer) wie ein Lautsprecher. Er kann den Lautsprecher ersetzen. Sind beide da, hörst du beide.
+
+| Buzzer-Modul | geht an |
+|---|---|
+| S | über **220 Ω** an **D19** der Druckbrücke |
+| − | GND |
+| mittlerer Stift | bleibt frei |
+
+- **Nie ohne den Widerstand und nie an 5 V.** Die Spule im Buzzer hat oft nur etwa 16 Ω und würde den Pin überlasten.
+- **Passiv oder aktiv?** 3,3 V über den 220-Ω-Widerstand kurz an S halten, − an GND. Ein passiver knackt nur, ein aktiver piept oder summt dauernd. Ein aktiver kann die Töne nicht spielen.
+
 **DHT11** (Temperatur und Luftfeuchte): VCC an **3V3** der Druckbrücke, GND an GND, DATA an **D4**. Ein nackter Sensor ohne Platine braucht zusätzlich 10 kΩ zwischen DATA und 3V3. Er wird von selbst erkannt und zählt nur, wenn kein SHT4x (Stufe 6) angeschlossen ist. Er ist deutlich ungenauer als ein SHT4x, laut Datenblatt etwa ±2 °C und ±5 % Luftfeuchte. Er gehört an die Luftschlitze, weg von Display und ESP32.
 
 **Prüfen:**
 
 - [ ] Weboberfläche der Waage → **Drucker**, Modell „TYPONOS PM240 (WLAN-Brücke)“: bei **Kabel zur Waage** steht „verbunden“ mit der Version. War noch kein Drucker eingerichtet, stellt sich die Waage selbst darauf ein.
 - [ ] Eine bekannte Spule auflegen: Das Statuslicht wird blau, nach dem Speichern kurz grün. Helligkeit und Aus stehen auf derselben Seite.
+- [ ] Mit Buzzer: Weboberfläche → Waage → **Töne**, Lautstärke umstellen. Es kommt ein Probeton.
 - [ ] Etwa eine Minute nach dem Start zeigt die Kopfzeile Luftfeuchte und Temperatur.
 
 Steht dort „keins erkannt“: RX2 und TX2 vertauscht, GND fehlt, die Druckbrücke ist älter als 0.3.0, oder der Scanner ist auf GPIO 43/44 eingestellt.

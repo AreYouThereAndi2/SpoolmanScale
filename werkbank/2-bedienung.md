@@ -87,9 +87,9 @@ Der P1S lässt das Trocknen nur an seinem eigenen Bildschirm starten. Die Waage 
 
 **Grenze einstellen:** Einstellungen → BamBuddy-Optionen → **„Ans AMS-Trocknen erinnern“**. Jeder Tipp schaltet weiter: Aus, 40, 50, 60 %. Ab Werk sind es 50 %. Das AMS lite (A1 mini) und das erste AMS können nicht trocknen, für sie kommt keine Erinnerung.
 
-## Töne (Lautsprecher, ab v0.10.19)
+## Töne (Lautsprecher oder Buzzer)
 
-Mit einem [Lautsprecher am Display](1-aufbau.md#lautsprecher-optional-ab-v01019) hörst du, was gerade passiert:
+Mit einem [Lautsprecher am Display](1-aufbau.md#lautsprecher-optional-ab-v01019) oder einem [passiven Buzzer an der Druckbrücke](1-aufbau.md#stufe-7-druckbrücke-im-gehäuse-mit-statuslicht-und-dht11-optional-ab-v01018) hörst du, was gerade passiert:
 
 | Ton | Bedeutung |
 |---|---|

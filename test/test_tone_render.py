@@ -30,6 +30,9 @@ int main() {
     for (size_t i = 0; i < steps; i++) { CHECK(b[at] == 0); at += TONE_RATE / 1000 * s[i].ms; CHECK(b[at - 1] == 0); }
     CHECK(at == n);
   }
+  // The numbers go over the cable: a bridge knows them by heart.
+  static_assert(SOUND_TAG == 2 && SOUND_GOOD == 3 && SOUND_WARN == 4 && SOUND_BAD == 5, "renumbered");
+  static_assert(VOLUME_QUIET == 1 && VOLUME_NORMAL == 2 && VOLUME_LOUD == 3, "renumbered");
   puts("ok");
 }
 """
@@ -37,5 +40,5 @@ int main() {
 with tempfile.TemporaryDirectory() as d:
     cpp, exe = os.path.join(d, "t.cpp"), os.path.join(d, "t")
     open(cpp, "w").write(SRC)
-    subprocess.run(["g++", "-std=c++17", "-Wall", "-Werror", "-I", os.path.join(ROOT, "src"), cpp, "-o", exe], check=True)
+    subprocess.run(["g++", "-std=c++17", "-Wall", "-Werror", "-I", os.path.join(ROOT, "src"), "-I", os.path.join(ROOT, "shared"), cpp, "-o", exe], check=True)
     subprocess.run([exe], check=True)
