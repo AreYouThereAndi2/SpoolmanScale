@@ -2568,6 +2568,24 @@ const char* const STRINGS[][2] = {
     "Outcome, empty spool, power" },  // STR_BB_PRINTDONE_SUB
   { "Wenn BamBuddy einen fertigen Druck ohne Bewertung archiviert hat, fragt die Waage nach: War er erfolgreich (wird in BamBuddy gespeichert), ist eine Spule leer (die nächste aufgelegte Spule wird zum Archivieren angeboten) oder soll sie nachgewogen werden, und soll der Drucker aus.\n\nGilt für den Drucker, der in der AMS-Ansicht gewählt ist. Ausschalten wartet, bis Düse und Bett abgekühlt sind, außer BamBuddy hat Auto Power Off für die Steckdose eingestellt.\n\nDer API-Schlüssel braucht dafür zusätzlich \"Manage Archives\" und \"Control Printer\".",
     "When BamBuddy has archived a finished print that nobody has judged yet, the scale asks: did it come out well (saved in BamBuddy), is a spool empty (the next spool put down is offered for archiving) or does it need weighing, and should the printer go off.\n\nApplies to the printer picked in the AMS view. Switching off waits until nozzle and bed have cooled, unless BamBuddy has Auto Power Off set for the plug.\n\nThe API key also needs \"Manage Archives\" and \"Control Printer\" for this." },  // STR_BB_PRINTDONE_INFO
+  { "Ans AMS-Trocknen erinnern",
+    "Remind to dry the AMS" },  // STR_ADR_NAME
+  { "Die Waage sieht alle 10 Minuten nach den AMS aller Drucker. Ist eines zu feucht, liegt eine Spule darin und druckt der Drucker gerade nicht, erinnert sie ans Trocknen.\n\nGilt für AMS 2 Pro und AMS HT, die anderen können nicht trocknen. Starten musst du am Bildschirm des Druckers: P1S und P1P nehmen den Befehl von außen nicht an.\n\nTippen wechselt zwischen Aus, 40, 50 und 60 %.",
+    "Every 10 minutes the scale looks at the AMS of all printers. When one is too damp, holds a spool and its printer is not printing, the scale reminds you to dry it.\n\nFor the AMS 2 Pro and the AMS HT, the others cannot dry. Start it on the printer's screen: the P1S and P1P do not take the command from outside.\n\nA tap steps through off, 40, 50 and 60 %." },  // STR_ADR_INFO
+  { "Ab 40 %",
+    "From 40 %" },  // STR_ADR_40
+  { "Ab 50 %",
+    "From 50 %" },  // STR_ADR_50
+  { "Ab 60 %",
+    "From 60 %" },  // STR_ADR_60
+  { "%s: AMS trocknen",
+    "%s: dry the AMS" },  // STR_ADR_TITLE
+  { "%s ist feucht: %d %%.",
+    "%s is damp: %d %%." },  // STR_ADR_Q
+  { "Trocknen am Bildschirm des Druckers starten.",
+    "Start drying on the printer's screen." },  // STR_ADR_HINT
+  { "OK",
+    "OK" },  // STR_ADR_OK
   { "Neue Spulen nur mit BamBuddy",
     "New spools need BamBuddy" },  // STR_NS_ONLY_BB
   { "Suche %s ...",

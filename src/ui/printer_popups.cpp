@@ -8,6 +8,7 @@
 #include "services/backend.h"
 #include "services/bambuddy_api.h"
 #include "services/printer_watch.h"
+#include "services/ams_dry_remind.h"
 #include "app/app_state.h"
 #include "hardware/sd_logger.h"
 #include "lang.h"
@@ -27,7 +28,8 @@ enum PpStep : uint8_t {
   PP_POWER_AFTER,    // switch the printer off after the print
   PP_POWER_ON,       // the chip, plug off: switch on?
   PP_POWER_OFF,      // the chip, plug on: off now, once cool, or after the print?
-  PP_POWER_PLANNED   // the chip, a switch-off is waiting: keep it on?
+  PP_POWER_PLANNED,  // the chip, a switch-off is waiting: keep it on?
+  PP_AMS_DRY         // a damp AMS, to be dried at the printer
 };
 
 // How long "put the empty spool down" stays armed after the question.
@@ -114,6 +116,18 @@ static void askPowerAfter() {
     snprintf(hint, sizeof(hint), T(STR_PD_POWER_HINT), c);
   }
   showBox(PP_POWER_AFTER, title, q, hint, STR_PD_OFF_COOL, QB_NO_BUTTON, STR_PD_LEAVE_ON);
+}
+
+static void remindDry() {
+  const AmsDryDue& d = amsDryRemindDue();
+  char title[64], q[80], hint[80], unit[32];
+  snprintf(title, sizeof(title), T(STR_ADR_TITLE), d.printer);
+  if (d.unit[0])            snprintf(unit, sizeof(unit), "%s", d.unit);
+  else if (d.ams_id >= 128) snprintf(unit, sizeof(unit), "AMS HT %d", d.ams_id - 127);
+  else                      snprintf(unit, sizeof(unit), "AMS %d", d.ams_id + 1);
+  snprintf(q, sizeof(q), T(STR_ADR_Q), unit, d.humidity);
+  copyT(hint, sizeof(hint), STR_ADR_HINT);
+  showBox(PP_AMS_DRY, title, q, hint, STR_ADR_OK, QB_NO_BUTTON, STR_PD_LATER, true);
 }
 
 static void askPowerFromChip() {
@@ -289,6 +303,9 @@ static void handleAnswer() {
       }
       paintChip();
       return;
+    case PP_AMS_DRY:
+      amsDryRemindAnswer(a == QB_LEFT);
+      return;
     default:
       return;
   }
@@ -368,12 +385,18 @@ void printerPopupsTick() {
   }
   coolingTick();
   archiveTick();
+  // Drying was started, or the printer went to work, with the box still up.
+  if (isPrinterPopupOpen() && s_step == PP_AMS_DRY && !amsDryRemindDue().printer_id) {
+    closePrinterPopup();
+  }
 
   if (!isPrinterPopupOpen() && !uiModalWaiting()) {
     const BbJob* j = printerWatchPendingJob();
     if (j && (!s_job.id || s_job.id != j->id || s_step == PP_NONE)) {
       s_job = *j;
       askVerdict();
+    } else if (!j && amsDryRemindDue().printer_id) {
+      remindDry();
     }
   }
 }
