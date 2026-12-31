@@ -13,8 +13,8 @@
 //  Nothing turns it on: a bridge that says hello is used, and
 //  services/print_bridge.cpp then sends its requests here instead
 //  of over the WLAN. The bridge also passes on a DHT11's readings
-//  (hardware/climate_sensor.h) and shows the status light
-//  (services/status_light.h).
+//  (hardware/climate_sensor.h), shows the status light and plays
+//  the sounds (app/status_light.h).
 // ============================================================
 
 // The address that stands for the cable where one is asked for. A bridge
@@ -33,6 +33,9 @@ const char* bridgeWireVersion();
 // What the light shows, sent on the next pass (a WireLight, the brightness of
 // a channel, and how far a 3D print is).
 void bridgeWireLight(uint8_t state, uint8_t level, uint8_t percent);
+// A sound for the buzzer on the bridge (a SoundId and a SoundVolume). Sent
+// once on the next pass, or dropped when the port is busy for too long.
+void bridgeWireSound(uint8_t id, uint8_t volume);
 
 // Nothing of the request reached the bridge: it may go another way.
 #define BRIDGE_WIRE_NOT_SENT  -2

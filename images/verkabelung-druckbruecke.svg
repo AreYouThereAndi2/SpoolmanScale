@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1880" viewBox="0 0 1280 1880" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
-<title>Verkabelung der SpoolmanScale mit Druckbrücke, Statuslicht und DHT11</title>
+<title>Verkabelung der SpoolmanScale mit Druckbrücke, Statuslicht, Buzzer und DHT11</title>
 <rect width="1280" height="1880" fill="#fff"/>
 <text x="40" y="58" font-size="36" fill="#1f2933" text-anchor="start" font-weight="700">SpoolmanScale: Verkabelung mit Druckbrücke</text>
-<text x="40" y="92" font-size="19" fill="#55626e" text-anchor="start" font-weight="400">v0.10.18 / Druckbrücke 0.3.0 · Punkt = verbunden, Kreuzung ohne Punkt = nicht verbunden</text>
+<text x="40" y="92" font-size="19" fill="#55626e" text-anchor="start" font-weight="400">v0.10.25 / Druckbrücke 0.5.0 · Punkt = verbunden, Kreuzung ohne Punkt = nicht verbunden</text>
 <rect x="20" y="118" width="1240" height="790" rx="20" fill="#f5f7f9"/>
 <text x="48" y="164" font-size="28" fill="#1f2933" text-anchor="start" font-weight="700">1  Waage: I/O-Buchse des Displays</text>
 <text x="48" y="194" font-size="18" fill="#55626e" text-anchor="start" font-weight="400">Die Farben von Pin 1 bis 7 entsprechen dem 7-poligen Kabel. Pin 8 bleibt frei. Grau steht für weiß.</text>
@@ -155,11 +155,11 @@
 <text x="995" y="822" font-size="16" fill="#55626e" text-anchor="start" font-weight="400">Schalter: 1 ON, 2 OFF (I2C)</text>
 <text x="995" y="842" font-size="16" fill="#55626e" text-anchor="start" font-weight="400">Kein Reset-Draht</text>
 <rect x="20" y="930" width="1240" height="700" rx="20" fill="#f5f7f9"/>
-<text x="48" y="976" font-size="28" fill="#1f2933" text-anchor="start" font-weight="700">2  Strom, Druckbrücke, Statuslicht und Temperatur</text>
-<text x="48" y="1006" font-size="18" fill="#55626e" text-anchor="start" font-weight="400">Neu in dieser Version. Die Debug-Buchse sitzt am selben Display wie die I/O-Buchse oben.</text>
+<text x="48" y="976" font-size="28" fill="#1f2933" text-anchor="start" font-weight="700">2  Strom, Druckbrücke, Statuslicht, Buzzer und Temperatur</text>
+<text x="48" y="1006" font-size="18" fill="#55626e" text-anchor="start" font-weight="400">Die Debug-Buchse sitzt am selben Display wie die I/O-Buchse oben.</text>
 <rect x="500" y="1036" width="220" height="500" rx="12" fill="#dfe9fb" stroke="#2b6fd9" stroke-width="2.5"/>
-<text x="610.0" y="1270" font-size="22" fill="#1f2933" text-anchor="middle" font-weight="700">Druckbrücke</text>
-<text x="610.0" y="1296" font-size="17" fill="#55626e" text-anchor="middle" font-weight="400">ELEGOO ESP32</text>
+<text x="610.0" y="1230" font-size="22" fill="#1f2933" text-anchor="middle" font-weight="700">Druckbrücke</text>
+<text x="610.0" y="1256" font-size="17" fill="#55626e" text-anchor="middle" font-weight="400">ELEGOO ESP32</text>
 <rect x="48" y="1036" width="210" height="150" rx="12" fill="#fff" stroke="#33414e" stroke-width="2.5"/>
 <text x="64" y="1068" font-size="19" fill="#1f2933" text-anchor="start" font-weight="700">USB-C-Buchse</text>
 <text x="64" y="1091" font-size="16" fill="#55626e" text-anchor="start" font-weight="400">hinten, Netzteil</text>
@@ -264,6 +264,25 @@
 <text x="1185" y="1236" font-size="17" fill="#1f2933" text-anchor="middle" font-weight="700">LED 3</text>
 <text x="860" y="1052" font-size="17" fill="#1f2933" text-anchor="start" font-weight="700">Statuslicht: 4 × WS2812B</text>
 <text x="860" y="1264" font-size="16" fill="#55626e" text-anchor="start" font-weight="400">Immer DOUT an das nächste DIN</text>
+<path d="M720 1298 L900 1298" fill="none" stroke="#fff" stroke-width="11"/>
+<path d="M720 1298 L900 1298" fill="none" stroke="#9aa3ad" stroke-width="5.5" stroke-linejoin="round" />
+<path d="M720 1332 L900 1332" fill="none" stroke="#fff" stroke-width="11"/>
+<path d="M720 1332 L900 1332" fill="none" stroke="#1c1c1c" stroke-width="5.5" stroke-linejoin="round" />
+<rect x="752" y="1287" width="60" height="22" rx="5" fill="#f3e3c4" stroke="#33414e" stroke-width="2"/>
+<text x="782" y="1279" font-size="17" fill="#1f2933" text-anchor="middle" font-weight="700">220 Ω</text>
+<rect x="900" y="1276" width="200" height="72" rx="12" fill="#fff" stroke="#33414e" stroke-width="2.5"/>
+<circle cx="720" cy="1298" r="6" fill="#fff" stroke="#33414e" stroke-width="2.5"/>
+<circle cx="900" cy="1298" r="6" fill="#fff" stroke="#33414e" stroke-width="2.5"/>
+<text x="706" y="1304" font-size="18" fill="#1f2933" text-anchor="end" font-weight="700">D19</text>
+<text x="916" y="1304" font-size="18" fill="#1f2933" text-anchor="start" font-weight="700">S</text>
+<circle cx="720" cy="1332" r="6" fill="#fff" stroke="#33414e" stroke-width="2.5"/>
+<circle cx="900" cy="1332" r="6" fill="#fff" stroke="#33414e" stroke-width="2.5"/>
+<text x="706" y="1338" font-size="18" fill="#1f2933" text-anchor="end" font-weight="700">GND</text>
+<text x="916" y="1338" font-size="18" fill="#1f2933" text-anchor="start" font-weight="700">−</text>
+<text x="1084" y="1310" font-size="21" fill="#1f2933" text-anchor="end" font-weight="700">Buzzer</text>
+<text x="1084" y="1332" font-size="16" fill="#55626e" text-anchor="end" font-weight="400">passiv</text>
+<text x="1112" y="1306" font-size="16" fill="#55626e" text-anchor="start" font-weight="400">Mittlerer Stift</text>
+<text x="1112" y="1326" font-size="16" fill="#55626e" text-anchor="start" font-weight="400">bleibt frei</text>
 <path d="M720 1424 L900 1424" fill="none" stroke="#fff" stroke-width="11"/>
 <path d="M720 1424 L900 1424" fill="none" stroke="#ef7d00" stroke-width="5.5" stroke-linejoin="round" />
 <circle cx="720" cy="1424" r="6" fill="#fff" stroke="#33414e" stroke-width="2.5"/>

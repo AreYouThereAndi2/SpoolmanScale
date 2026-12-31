@@ -14,6 +14,8 @@
 //  Scale -> bridge, on every change and every WIRE_HELLO_MS:
 //    L  status light: state, brightness, percent of a print
 //       (bridges before 0.4.0 read the first two only)
+//    S  a sound, once: number and volume (tones.h)
+//       (bridges before 0.5.0 pass over it)
 //  One request at a time, scale first; every frame of it is
 //  answered with A (taken) or N (damaged, send it again) before
 //  the next one goes, which is the flow control: the bridge says A
@@ -39,7 +41,8 @@
 
 enum WireType : uint8_t {
   WIRE_HELLO = 'H', WIRE_LIGHT = 'L', WIRE_REQUEST = 'Q', WIRE_DATA = 'D',
-  WIRE_REPLY = 'R', WIRE_END = 'E',   WIRE_ACK = 'A',     WIRE_NAK = 'N'
+  WIRE_REPLY = 'R', WIRE_END = 'E',   WIRE_ACK = 'A',     WIRE_NAK = 'N',
+  WIRE_SOUND = 'S'
 };
 
 // What the status light shows. A print outranks them all and is the bridge's

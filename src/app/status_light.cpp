@@ -75,5 +75,6 @@ void statusLightLoop() {
   }
   bridgeWireLight(state, LEVELS[statusLightLevel()], percent);
   tagSound();
-  speakerLoop();
+  const SoundId sound = speakerLoop();
+  if (sound > SOUND_WAKE) bridgeWireSound(sound, speakerVolume());
 }

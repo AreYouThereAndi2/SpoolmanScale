@@ -22,6 +22,8 @@
 // A frame without an answer goes out again after this long. Longer than the
 // bridge takes for a piece of a print, or repeats would pile up there.
 #define BW_REPEAT_MS      2000UL
+// A sound later than this no longer belongs to what is on the display.
+#define BW_SOUND_LATE_MS  1000UL
 
 static HardwareSerial& s_uart = Serial2;
 static bool s_open = false;
@@ -39,6 +41,9 @@ static uint8_t s_light[3] = { LIGHT_OFF, 0, 0 };
 static bool s_light_new = true;
 static uint32_t s_light_ms = 0;
 
+static uint8_t s_sound[2] = { 0, 0 };   // id 0: none waiting
+static uint32_t s_sound_ms = 0;
+
 bool bridgeWireUp() { return s_up; }
 const char* bridgeWireVersion() { return s_up ? s_hello.version : ""; }
 
@@ -48,6 +53,12 @@ void bridgeWireLight(uint8_t state, uint8_t level, uint8_t percent) {
   s_light[1] = level;
   s_light[2] = percent;
   s_light_new = true;
+}
+
+void bridgeWireSound(uint8_t id, uint8_t volume) {
+  s_sound[0] = id;
+  s_sound[1] = volume;
+  s_sound_ms = millis();
 }
 
 static void sendFrame(uint8_t type, uint8_t seq, const void* data, size_t len) {
@@ -119,6 +130,10 @@ void bridgeWireLoop() {
     s_light_new = false;
     s_light_ms = now;
     sendFrame(WIRE_LIGHT, 0, s_light, sizeof(s_light));
+  }
+  if (s_sound[0]) {
+    if (s_up && now - s_sound_ms < BW_SOUND_LATE_MS) sendFrame(WIRE_SOUND, 0, s_sound, sizeof(s_sound));
+    s_sound[0] = 0;
   }
   xSemaphoreGive(s_lock);
 }

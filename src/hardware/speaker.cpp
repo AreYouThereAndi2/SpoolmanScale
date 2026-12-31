@@ -118,17 +118,18 @@ static void speakerStart(SoundId id) {
   heap_caps_free(pcm);
 }
 
-void speakerLoop() {
+SoundId speakerLoop() {
   if (s_chan) {
-    if (millis() - s_start_ms < s_length_ms) return;
+    if (millis() - s_start_ms < s_length_ms) return SOUND_NONE;
     speakerStop();
   }
-  if (s_want == SOUND_NONE) return;
+  if (s_want == SOUND_NONE) return SOUND_NONE;
   const SoundId id = s_want;
   s_want = SOUND_NONE;
-  if (speakerVolume() == VOLUME_OFF) return;
-  if (id == s_last && millis() - s_last_ms < SPEAKER_REPEAT_MS) return;
+  if (speakerVolume() == VOLUME_OFF) return SOUND_NONE;
+  if (id == s_last && millis() - s_last_ms < SPEAKER_REPEAT_MS) return SOUND_NONE;
   s_last = id;
   s_last_ms = millis();
   speakerStart(id);
+  return id;
 }
