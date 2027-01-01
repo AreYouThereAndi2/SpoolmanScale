@@ -29,6 +29,23 @@ Statt fliegender Drähte sitzen Druckbrücke, Regler, Diode und Widerstand auf *
 
 Alles mit Links: [Einkaufsliste](einkaufsliste.md).
 
+### Einfacher: ohne Buchsenleisten und ohne Diode
+
+Beides lässt sich weglassen, Koordinaten und Drahtliste bleiben gleich.
+
+**ESP32 direkt auflöten**
+
+- **Vorher** die Firmware per USB aufspielen und die Druckbrücke einmal testen. Ausbauen ist danach mühsam.
+- Reihenfolge: Widerstände ganz flach, dann den ESP32, dann Buchsen und Drähte. Der 220-Ω-Widerstand liegt halb unter dem ESP32.
+- Die Stifte unten auf höchstens 3 mm kürzen. Die Drähte kommen an dieselben Lötpunkte.
+- Messen: erst alles ohne Strom. Vor dem ersten Einschalten 5 V und GND **im Stecker** für J1 prüfen, bevor er ins Board kommt.
+
+**Ohne Diode**
+
+- An ihre Stelle kommt eine **Drahtbrücke von 6/1 nach 10/1**. Die Versorgungen 1 und 2 sind dann verbunden, das ist richtig so.
+- **Nie das USB-Kabel an die Druckbrücke stecken, solange J1 steckt.** Sonst treffen zwei Stromquellen aufeinander, oder der Computer versorgt die ganze Waage mit. Updates über WLAN gehen normal.
+- Die LEDs können flackern oder falsche Farben zeigen, weil sie dann volle 5 V bekommen. Hilft dann: Draht 3 (10/1 nach 13/1) durch eine gewöhnliche Diode 1N4001 bis 1N4007 ersetzen, Strich zu 13/1. Sie versorgt nur die LEDs.
+
 ## Bestückungsseite
 
 ![Lochbord von oben mit allen Bauteilen](../images/lochbord-bestueckung.svg)

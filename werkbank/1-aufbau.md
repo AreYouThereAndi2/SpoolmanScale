@@ -380,7 +380,7 @@ Sauberer als fliegende Drähte: alles auf einem [Lochbord mit 50 × 70 mm](4-loc
 
 - **5 V direkt an der Einbaubuchse abzweigen**, nicht am I/O-Stecker des Displays: WLAN und Bluetooth ziehen kurze Stromspitzen.
 - **Netzteil mit 5 V und mindestens 2 A**, es versorgt jetzt zwei Boards.
-- Die Diode verhindert, dass der USB-Anschluss der Druckbrücke beim Flashen die ganze Waage mitversorgt. **Trotzdem beim Flashen am Kabel das Netzteil der Waage abziehen**: Nicht jedes Board schützt den Computer vor Fremdspannung.
+- Die Diode verhindert, dass der USB-Anschluss der Druckbrücke beim Flashen die ganze Waage mitversorgt. **Trotzdem beim Flashen am Kabel das Netzteil der Waage abziehen**: Nicht jedes Board schützt den Computer vor Fremdspannung. Es geht auch [ohne Diode](4-lochbord.md#einfacher-ohne-buchsenleisten-und-ohne-diode), dann muss beim Flashen die Stromzufuhr zur Druckbrücke ganz ab.
 
 **Statuslicht:** bis zu vier WS2812B hintereinander. Mit vier zeigen sie auch den [Druckfortschritt](2-bedienung.md#statuslicht-druckbrücke-am-kabel) (Druckbrücke ab 0.4.0, Waage ab v0.10.20). Die erste in der Kette steht für die ersten 25 %.
 
