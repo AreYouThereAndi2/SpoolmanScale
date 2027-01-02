@@ -312,7 +312,7 @@ RXD ist nur nötig, wenn die Waage dem Scanner etwas sagen soll: Licht und grün
 |---|---|
 | Scanner leuchtet nicht | Keine 3,3 V am Scanner: Regler und Pin 1/4 am Scanner-Stecker prüfen. |
 | Scanner leuchtet und piept, aber „Letzter Code“ bleibt leer | Weboberfläche → Einstellungen → Barcode-Scanner, Zeile **„Vom Scanner empfangen“** (ab v0.10.8). Steht dort **0 B**, kommt nichts an: Scanner-TXD erreicht den RX-Pin nicht (Pin 6, an der Debug-Buchse Pin 4), TXD und RXD sind vertauscht, oder der Scanner gibt über USB statt seriell aus. Dann im Handbuch des GM861 den Einstellcode **„Serial Output“** (Kapitel 2.1) scannen. Ändert die Lichteinstellung das Licht des Scanners, ist der Weg zum Scanner in Ordnung und nur der Rückweg fehlt. |
-| „Letzter Code“ zeigt Zeichensalat | Die Baudrate stimmt nicht. Der GM861 hat ab Werk 9600. |
+| „Letzter Code“ zeigt Zeichensalat | Baudrate oder Polarität stimmt nicht. Ab v0.10.26 sucht die Waage selbst: denselben Code bis zu 12-mal scannen, mit je 2 Sekunden Pause, bis er erkannt wird. Die passende Einstellung merkt sie sich. Findet sie nichts: GND und TXD prüfen und **TXD gegen GND im Ruhezustand** messen, es müssen etwa 3,3 V sein. Negative Spannung oder mehr als 3,6 V heißt RS-232 oder 5 V: **sofort abziehen**, das schadet dem Display. |
 | Licht/LED-Einstellung: „keine Antwort“ | RXD fehlt an Pin 8, oder in der Weboberfläche ist kein TX-Pin (21) eingetragen. |
 
 Hat dein Scanner eine eigene Platine, auf der **5 V** steht, gilt das Handbuch dieser Platine. Dann an 5 V betreiben und vorher mit dem Multimeter **TXD gegen GND im Ruhezustand** messen: Nur bei etwa 3,3 V darf er an Pin 6, sonst braucht es einen Pegelwandler oder Spannungsteiler (10 kΩ / 20 kΩ).

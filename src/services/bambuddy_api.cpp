@@ -51,6 +51,8 @@ static int  s_last_probe = 0;
 // by hand, which only stands in while BamBuddy refuses the question.
 static bool s_answered = false;
 static BbInventoryMode s_answer = BB_INV_LOCAL;
+// The server s_mode was learned from, "" before the first answer.
+static char s_mode_base[96] = "";
 // The Spoolman address the scale reaches, when BamBuddy's is not one it can
 // (a Docker name like http://spoolman:8000). NVS "bb_sm_url".
 static char s_sm_override[96] = "";
@@ -267,7 +269,11 @@ int bbDetectInventoryMode(const char* base_url, const char* api_key,
   JsonDocument doc;
   int code = getJson(url, api_key, doc, timeout_ms, nullptr, nullptr);
   s_last_probe = code;
+  // The server did not get to answer: a slow or restarting BamBuddy has not
+  // changed its inventory, and reads sent to the other one come back empty.
+  if ((code <= 0 || code >= 500) && strcmp(s_mode_base, base_url) == 0) return code;
   if (code != 200) {
+    s_mode_base[0] = '\0';
     // 403 means the key was created without "Read Status". Local mode is the
     // right guess then: it is what a fresh install runs, and a wrong guess
     // surfaces as a 404 on the first spool read rather than silently. A mode
@@ -314,6 +320,7 @@ int bbDetectInventoryMode(const char* base_url, const char* api_key,
   // The url first: a reader that sees the new mode then also sees its url.
   memcpy(s_spoolman_url, spoolman_url, sizeof(s_spoolman_url));
   s_mode = mode;
+  snprintf(s_mode_base, sizeof(s_mode_base), "%s", base_url);
 
   // Logged on the first look and on every change, not on every check - this
   // runs with the health check now and a line every 30 s would bury the log.
@@ -335,6 +342,34 @@ int bbDetectInventoryMode(const char* base_url, const char* api_key,
     spoolCacheForget("BamBuddy inventory moved");
   }
   return 200;
+}
+
+// "S <base> <spoolman url>" or "L <base>": one value, so that the mode can
+// never be read with the address of another server.
+void bbRememberMode(const char* base_url) {
+  if (!hasBaseUrl(base_url) || !s_answered || strcmp(s_mode_base, base_url) != 0) return;
+  static String saved = prefsGetString("bb_last", "");
+  String now = String(s_mode == BB_INV_SPOOLMAN ? "S " : "L ") + base_url;
+  if (s_mode == BB_INV_SPOOLMAN) now += String(" ") + s_spoolman_url;
+  if (now == saved) return;
+  if (prefsPutString("bb_last", now.c_str())) saved = now;
+}
+
+void bbRecallMode(const char* base_url) {
+  if (!hasBaseUrl(base_url) || s_mode_base[0]) return;
+  const String v = prefsGetString("bb_last", "");
+  const String head = String("S ") + base_url;
+  if (v == String("L ") + base_url) {
+    s_mode = BB_INV_LOCAL;
+  } else if (v.startsWith(head + " ")) {
+    snprintf(s_spoolman_url, sizeof(s_spoolman_url), "%s", v.c_str() + head.length() + 1);
+    s_mode = BB_INV_SPOOLMAN;
+  } else {
+    return;
+  }
+  snprintf(s_mode_base, sizeof(s_mode_base), "%s", base_url);
+  logSDf("BamBuddy: inventory mode %s as last time, until it answers",
+         s_mode == BB_INV_SPOOLMAN ? "Spoolman" : "local");
 }
 
 BbInventoryMode bbInventoryMode() { return s_mode; }

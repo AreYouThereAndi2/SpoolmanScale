@@ -62,6 +62,7 @@ bool backendLastListPartial() {
 void backendRefreshMode() {
   if (backendMode() != BACKEND_BAMBUDDY) return;
   bbDetectInventoryMode(backendBaseUrl(), bambuddyApiKey(), 4000);
+  bbRememberMode(backendBaseUrl());
 }
 
 void backendAfterConnect() {
@@ -72,6 +73,7 @@ void backendAfterConnect() {
   // Deliberately not cached behind a "done" flag: the address or the key can
   // change between two calls, and the answer is one small request.
   bbDetectInventoryMode(backendBaseUrl(), bambuddyApiKey());
+  bbRememberMode(backendBaseUrl());
 }
 
 // ============================================================
@@ -1119,6 +1121,32 @@ int backendPatchSpoolLocation(const char* base_url, int spool_id, const char* lo
   }
 }
 
+// The drying date in the Spoolman behind BamBuddy. Nothing has created the
+// field there: ensureSpoolmanField() looks at the scale's own Spoolman only,
+// and BamBuddy does not know the field, so every date came back as 400 (log
+// of 02.01.2027). Created on that answer, and only when the server's list
+// says it is missing: a 400 for another reason must not rewrite the field.
+static int bbSpoolmanDried(int spool_id, const char* iso, uint32_t timeout_ms) {
+  char base[96];   // a mode check may rewrite the address while this runs
+  snprintf(base, sizeof(base), "%s", bbSpoolmanUrl());
+  const int code = spoolmanPatchSpoolLastDried(base, spool_id, iso, timeout_ms);
+  if (code != 400) return code;
+
+  JsonDocument fields;
+  const int listed = spoolmanGetSpoolFieldsJson(base, fields, timeout_ms);
+  if (listed != 200 || !fields.is<JsonArrayConst>()) {
+    logSDf("extra fields: list of the Spoolman behind BamBuddy not read, HTTP %d", listed);
+    return code;
+  }
+  for (JsonObjectConst f : fields.as<JsonArrayConst>())
+    if (strcmp(f["key"] | "", LAST_DRIED_FIELD) == 0) return code;
+
+  const int made = spoolmanCreateSpoolField(base, LAST_DRIED_FIELD, FIELD_CREATE_TIMEOUT_MS);
+  logSDf("extra fields: '" LAST_DRIED_FIELD "' was missing behind BamBuddy, created, HTTP %d", made);
+  if (made != 200 && made != 201) return code;
+  return spoolmanPatchSpoolLastDried(base, spool_id, iso, timeout_ms);
+}
+
 int backendPatchSpoolLastDried(const char* base_url, int spool_id, const char* iso_datetime,
                                uint32_t timeout_ms) {
   HttpStallTime stall(__func__);   // the loop stands still for this call
@@ -1138,8 +1166,7 @@ int backendPatchSpoolLastDried(const char* base_url, int spool_id, const char* i
           if (bbInventoryMode() != BB_INV_SPOOLMAN || !bbSpoolmanUrl()[0]) {
             return notSupported("PatchSpoolLastDried");
           }
-          return spoolmanPatchSpoolLastDried(bbSpoolmanUrl(), spool_id,
-                                             iso_datetime, timeout_ms);
+          return bbSpoolmanDried(spool_id, iso_datetime, timeout_ms);
         case BB_DRIED_NOTE:
           return bbPatchDriedNote(backendBaseUrl(), bambuddyApiKey(), spool_id,
                                   iso_datetime, timeout_ms);
