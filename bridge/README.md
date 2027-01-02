@@ -5,6 +5,10 @@ Ein kleines ESP32-Board neben dem Etikettendrucker. Es nimmt Druckaufträge übe
 > [!NOTE]
 > Am echten Board mit PM240 geprüft: Kopplung und Übertragung über Bluetooth Classic klappen, der PM240 druckt `BITMAP`-Aufträge, aber kein `TEXT`, und braucht vor dem Auftrag keine Statusabfrage. Noch nicht alles ist am Drucker ausprobiert (siehe [Offen](#offen)); Rückmeldungen mit dem seriellen Log (115200 Baud) helfen.
 
+## Änderungen in 0.5.1
+
+- **Rolle einstellen:** Unter Druckdichte, Geschwindigkeit, Drehung, Versatz und Vorschub steht jetzt, in welche Richtung die Zahl wirkt, zum Beispiel „1 = langsamer → 15 = schneller“.
+
 ## Änderungen in 0.5.0
 
 - **Töne:** Ein passiver Buzzer an D19 (über 220 Ω) spielt die Töne der Waage: Spule erkannt, gespeichert, Hinweis, Fehler. Dafür braucht die Waage v0.10.25. Anschluss: [Werkbank, Stufe 7](../werkbank/1-aufbau.md#stufe-7-druckbrücke-im-gehäuse-mit-statuslicht-und-dht11-optional-ab-v01018).

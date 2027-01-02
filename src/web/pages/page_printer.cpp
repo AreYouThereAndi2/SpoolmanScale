@@ -95,6 +95,8 @@ static String stateJson() {
   j += jsonText(bridgeWireVersion());
   j += F("\",\"light\":");
   j += String((int)statusLightLevel());
+  j += F(",\"fit\":");
+  j += String((int)c.fit);
   j += F(",\"w\":");
   j += String((unsigned)c.media_width_mm);
   j += F(",\"h\":");
@@ -275,6 +277,20 @@ static String body() {
   h += T(STR_W_P_MEDIA_HINT);
   h += F("</span><span class='msg' id='ps-s'></span></div>");
 
+  h += F("<div class='field'><label for='pf'>");
+  h += T(STR_PRN_FIT);
+  h += F("</label><select id='pf'>");
+  for (int i = 0; i < LABEL_FIT_COUNT; i++) {
+    h += F("<option value='");
+    h += String(i);
+    h += F("'>");
+    h += T(STR_PRN_FIT_FILL + i);
+    h += F("</option>");
+  }
+  h += F("</select><span class='hint'>");
+  h += T(STR_W_P_FIT_HINT);
+  h += F("</span><span class='msg' id='pf-s'></span></div>");
+
   h += F("<div class='field'><div class='inrow'><button id='tb'>");
   h += T(STR_PRN_TEST);
   h += F("</button><span class='hint' style='flex:1'>");
@@ -352,6 +368,9 @@ static String body() {
          "<input id='xo' type='number' step='1'>"
          "<button class='quiet pp-step' id='xp' aria-label='+1 mm'>+</button>"
          "<span class='suffix'>mm</span></div>"
+         "<span class='hint'>");
+  h += T(STR_W_P_CAL_OFFSET_DIR);
+  h += F("</span>"
          "<span class='msg' id='xo-s'></span></div></div>"
          "<div class='field'><div class='inrow'><button id='cb'>");
   h += T(STR_W_P_CAL_PRINT);
@@ -454,6 +473,7 @@ static String body() {
          "$('fb').style.display=d.printer.configured?'':'none';"
          "$('pc').style.display=d.printer.configured?'':'none';"
          "$('pm').value=String(d.printer.model);"
+         "$('pf').value=String(d.printer.fit);"
          "$('ps').value=d.printer.w+'x'+d.printer.h;"
          // With rolls the bridge's loaded one decides the size and the place
          // on the head: no stock to pick, no offset to set here.
@@ -516,6 +536,8 @@ static String body() {
          "postFlash('/api/printer/model',$('pm').value,'pm-s',4000).then(load);});"
          "$('sl').addEventListener('change',function(){"
          "postFlash('/api/printer/light',$('sl').value,'sl-s',4000).then(load);});"
+         "$('pf').addEventListener('change',function(){"
+         "postFlash('/api/printer/fit',$('pf').value,'pf-s',4000).then(load);});"
          "$('ps').addEventListener('change',function(){"
          "postFlash('/api/printer/media',$('ps').value,'ps-s',4000).then(load);});"
          // The print takes about ten seconds on the scale; the verdict is
@@ -826,6 +848,18 @@ static void routes(WebServer &srv) {
   });
 
   // "WxH" in millimetres, checked against what the model takes.
+  srv.on("/api/printer/fit", HTTP_POST, [&srv]() {
+    if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_PRINTER))) return;
+    const String v = srv.arg("plain");
+    bool ok = v.length() == 1 && v[0] >= '0' && v[0] < '0' + LABEL_FIT_COUNT;
+    if (ok) {
+      LabelPrinterConfig c = labelPrinterLoadConfig();
+      c.fit = (uint8_t)(v[0] - '0');
+      ok = labelPrinterSaveConfig(c);
+    }
+    srv.send(ok ? 200 : 400, "application/json", ok ? "{\"ok\":true}" : "{\"ok\":false}");
+  });
+
   srv.on("/api/printer/media", HTTP_POST, [&srv]() {
     if (!webRequire(srv, GATE_CONFIG, T(STR_W_NAV_PRINTER))) return;
     const String v = srv.arg("plain");

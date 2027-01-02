@@ -73,6 +73,7 @@ struct LabelPrinterConfig {
   // switching between the two ways keeps both.
   char     bridge_host[LP_BRIDGE_HOST_LEN];
   char     bridge_key[LP_BRIDGE_KEY_LEN];
+  uint8_t  fit;        // LabelFit: how much of the label the print takes
   // The loaded roll of a bridge that keeps rolls (v0.2.0 on), filled by
   // labelPrinterPrepare() for one print and never stored: the label's size
   // in reading orientation, in dots, and the roll's id for the job. 0 and

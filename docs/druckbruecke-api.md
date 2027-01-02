@@ -125,8 +125,8 @@ Ohne Einstellung ist `typonos-50x30` eingelegt. Bei eingebauten Rollen lassen si
 | `sensor` | `gap` / `mark` / `null` | Etiketten: wie der Drucker das nächste Etikett findet. `gap` (Standard) = Lücke, TSPL `GAP <gap_mm> mm,0 mm`; `mark` = schwarze Markierung auf der Rückseite, TSPL `BLINE <mark_mm> mm,<mark_offset_mm> mm` statt `GAP`. Auch bei eingebauten Rollen änderbar. `null` bei Endlos (dort immer `GAP 0 mm,0 mm`) |
 | `mark_mm` | Zahl / `null` | Höhe der schwarzen Markierung, 0,5–20 mm (Standard 3); nur bei `sensor` `mark` benutzt, `null` bei Endlos |
 | `mark_offset_mm` | Zahl / `null` | Zusätzlicher Vorschub nach der Markierung, 0–50 mm (Standard 0); `null` bei Endlos |
-| `density` | 0–15 | Druckdichte (TSPL `DENSITY`) |
-| `speed` | Zahl / `null` | TSPL `SPEED` 1–15, `null` = Voreinstellung des Druckers |
+| `density` | 0–15 | Druckdichte (TSPL `DENSITY`): 0 = heller → 15 = dunkler, normal 10 |
+| `speed` | Zahl / `null` | TSPL `SPEED` 1–15 in Zoll pro Sekunde: 1 = langsamer (etwa 25 mm/s) → 15 = schneller. Nicht jeder Drucker kann jede Stufe. `null` = Voreinstellung des Druckers |
 | `rotation` | 0 / 90 / 180 / 270 | Wie das Etikett **gelesen** wird, relativ zum Vorschub. Clients legen in Leserichtung an, die Druckbrücke dreht. 90 = im Uhrzeigersinn. Endlos: nur 0 oder 180 |
 | `x_offset_dots` | Zahl | Wo der Druckbereich auf dem 384-Punkte-Kopf beginnt. Beim Schreiben `null` = mittig (`((384 − Breite) / 2)`, auf 8 abgerundet) |
 | `x_offset_auto` | bool | nur Antwort: `true`, wenn mittig gerechnet wird |

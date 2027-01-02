@@ -80,19 +80,20 @@ void labelRasterFree(LabelRaster* image) {
   *image = LabelRaster{};
 }
 
-// The canvas into the raster: black is anything darker than mid grey, and the
-// canvas starts at dot x0 of the print row, where the stock runs.
-static bool packCanvas(lv_obj_t* canvas, uint16_t content_w, uint16_t h,
+// The canvas, `box` of the label, into the raster of the whole label: black is
+// anything darker than mid grey, and the label starts at dot x0 of the print
+// row, where the stock runs.
+static bool packCanvas(lv_obj_t* canvas, const LabelBox& box, uint16_t content_w, uint16_t h,
                        uint16_t row_w, uint16_t x0, LabelRaster* out) {
   const uint16_t row_bytes = (row_w + 7) / 8;
   const size_t length = size_t(row_bytes) * h;
   uint8_t* px = (uint8_t*)heap_caps_calloc(length, 1, MALLOC_CAP_SPIRAM);
   if (!px) { logSD("Label: no PSRAM for the raster"); return false; }
-  for (uint16_t y = 0; y < h; y++) {
-    uint8_t* row = px + size_t(y) * row_bytes;
-    for (uint16_t x = 0; x < content_w; x++) {
+  for (uint16_t y = 0; y < box.h; y++) {
+    uint8_t* row = px + size_t(box.y + y) * row_bytes;
+    for (uint16_t x = 0; x < box.w; x++) {
       if (lv_color_brightness(lv_canvas_get_px(canvas, x, y)) < LR_BLACK_BELOW) {
-        const uint16_t rx = x0 + x;
+        const uint16_t rx = x0 + box.x + x;
         row[rx / 8] |= 0x80 >> (rx % 8);
       }
     }
@@ -275,13 +276,15 @@ static lv_coord_t drawQr(lv_obj_t* canvas, lv_coord_t x, lv_coord_t y,
 // on a black band, the filament's name as the title, all centred in the
 // column at x, w wide. Returns the first row under it.
 static lv_coord_t drawHeader(lv_obj_t* canvas, lv_coord_t x, lv_coord_t y, lv_coord_t w,
-                             const SpoolLabelData& d, bool tall) {
+                             const SpoolLabelData& d, const LabelShape& shape) {
+  const bool tall = shape.tall;
+  const int small = shape.small;
   const lv_color_t black = lv_color_black();
   const lv_color_t white = lv_color_white();
   if (d.vendor[0]) {
     static const lv_font_t* const base[] = { &lv_font_montserrat_ext_36, &lv_font_montserrat_ext_28, &lv_font_montserrat_ext_24 };
     // No 44 px on the larger sizes: that one line cost 85 KB of flash.
-    const lv_font_t* f = fitFont(d.vendor, w, base, 3);
+    const lv_font_t* f = fitFont(d.vendor, w, base + small, 3 - small);
     drawLine(canvas, x, y, w, f, black, LV_TEXT_ALIGN_CENTER, d.vendor);
     y += f->line_height + LR_GAP_PX;
   }
@@ -296,7 +299,7 @@ static lv_coord_t drawHeader(lv_obj_t* canvas, lv_coord_t x, lv_coord_t y, lv_co
   if (d.name[0]) {
     static const lv_font_t* const base[] = { &lv_font_montserrat_ext_28, &lv_font_montserrat_ext_24, &lv_font_montserrat_ext_20 };
     static const lv_font_t* const big[]  = { &lv_font_montserrat_ext_36, &lv_font_montserrat_ext_28, &lv_font_montserrat_ext_24, &lv_font_montserrat_ext_20 };
-    const lv_font_t* f = tall ? fitFont(d.name, w, big, 4) : fitFont(d.name, w, base, 3);
+    const lv_font_t* f = tall ? fitFont(d.name, w, big, 4) : fitFont(d.name, w, base + small, 3 - small);
     drawLine(canvas, x, y, w, f, black, LV_TEXT_ALIGN_CENTER, d.name);
     y += f->line_height + LR_GAP_PX;
   }
@@ -372,17 +375,15 @@ static StackPlan planStack(lv_coord_t W, lv_coord_t avail_h, int rows, bool tall
 // `wrap`, the first line as one paragraph wrapped into that column. On a
 // long flat label (a Dymo 99012 read landscape) the code stands in its own
 // column on the right at full height and everything else beside it.
-static bool renderLabel(const LabelPrinterConfig& printer, const SpoolLabelData& d,
-                        const FactLines& lines_in, bool wrap,
-                        const char* qr_text, const char* what, LabelRaster* out) {
-  if (!out) return false;
-  *out = LabelRaster{};
-  LabelLayout L;
-  if (!labelPrinterLayout(printer, &L)) return false;
-  const uint16_t content_w = L.content_w;
-  const uint16_t h = L.height;
+//
+// Drawn in `box` of the label. *coded says whether the code is on it.
+static bool renderLabelIn(const LabelLayout& L, const LabelBox& box, const SpoolLabelData& d,
+                          const FactLines& lines_in, bool wrap,
+                          const char* qr_text, const char* what, LabelRaster* out, bool* coded) {
+  const uint16_t content_w = box.w;
+  const uint16_t h = box.h;
   const uint16_t row_w = L.row_w;
-  const LabelShape shape = labelShapeFor(content_w, h);
+  const LabelShape shape = box.shape;
   FactLines lines = lines_in;
   if (!shape.roomy) while (dropLastOptional(&lines)) {}
 
@@ -415,7 +416,7 @@ static bool renderLabel(const LabelPrinterConfig& printer, const SpoolLabelData&
     if (qr > W / 3) qr = W / 3;
     code = has_qr && qr >= LR_QR_MIN_PX ? drawQr(nullptr, 0, 0, qr, qr_text) : 0;
     const lv_coord_t TW = code ? W - code - LR_SIDE_GAP_PX : W;
-    const lv_coord_t top = drawHeader(canvas, M, M, TW, d, tall);
+    const lv_coord_t top = drawHeader(canvas, M, M, TW, d, shape);
     const lv_coord_t avail_h = h - M - top;
     const lv_font_t* fact_font = tall ? &lv_font_montserrat_ext_20 : &lv_font_montserrat_ext_16;
     const lv_coord_t fact_line = tall ? LR_FACT_LINE_TALL_PX : LR_FACT_LINE_PX;
@@ -439,7 +440,7 @@ static bool renderLabel(const LabelPrinterConfig& printer, const SpoolLabelData&
     }
     if (code) drawQr(canvas, content_w - M - code, (h - code) / 2, code, qr_text);
   } else {
-    const lv_coord_t facts_top = drawHeader(canvas, M, M, W, d, tall);
+    const lv_coord_t facts_top = drawHeader(canvas, M, M, W, d, shape);
     const lv_coord_t avail_h = h - M - facts_top;
     const bool portrait = h > content_w;
     StackPlan plan = planStack(W, avail_h, wrap ? LR_WRAP_ROWS : lines.n, tall, portrait);
@@ -492,13 +493,34 @@ static bool renderLabel(const LabelPrinterConfig& printer, const SpoolLabelData&
   }
 
   const uint16_t x0 = L.x0;
-  const bool ok = packCanvas(canvas, content_w, h, row_w, x0, out);
+  const bool ok = packCanvas(canvas, box, L.content_w, L.height, row_w, x0, out);
   lv_obj_del(parent);
   heap_caps_free(buf);
+  *coded = code > 0;
   logSDf("Label: %s %ux%u at dot %u of a %u dot row, qr=%d %s, %d lines%s, %s", what,
          (unsigned)content_w, (unsigned)h, (unsigned)x0, (unsigned)row_w, (int)code,
          shape.side ? "side" : beside ? "beside" : "below", lines.n, tall ? ", large" : "",
          ok ? "ok" : "failed");
+  return ok;
+}
+
+static bool renderLabel(const LabelPrinterConfig& printer, const SpoolLabelData& d,
+                        const FactLines& lines, bool wrap,
+                        const char* qr_text, const char* what, LabelRaster* out) {
+  if (!out) return false;
+  *out = LabelRaster{};
+  LabelLayout L;
+  if (!labelPrinterLayout(printer, &L)) return false;
+  const LabelBox box = labelFitBox(L.content_w, L.height, printer.fit);
+  const LabelBox full = labelFitBox(L.content_w, L.height, LABEL_FIT_FILL);
+  bool coded = false;
+  bool ok = renderLabelIn(L, box, d, lines, wrap, qr_text, what, out, &coded);
+  // A long address makes a large code. Where it does not fit the smaller
+  // print, the whole label is worth more than a label without a code.
+  if (ok && !coded && qr_text && qr_text[0] && (box.w < full.w || box.h < full.h)) {
+    labelRasterFree(out);
+    ok = renderLabelIn(L, full, d, lines, wrap, qr_text, what, out, &coded);
+  }
   return ok;
 }
 
@@ -623,7 +645,7 @@ bool labelRenderCalibration(const LabelPrinterConfig& printer, LabelRaster* out)
     drawLine(canvas, tx, ly, tw, small, black, LV_TEXT_ALIGN_CENTER, info);
   }
 
-  const bool ok = packCanvas(canvas, row_w, h, row_w, 0, out);
+  const bool ok = packCanvas(canvas, LabelBox{row_w, h, 0, 0, {}}, row_w, h, row_w, 0, out);
   // The label's width, for the check against the loaded stock; the rest of
   // the row carries the ruler on purpose.
   out->content_width = content_w;
@@ -749,10 +771,11 @@ bool labelRasterFromBits(const LabelPrinterConfig& printer, const uint8_t* bits,
   const size_t length = size_t(row_bytes) * label_h;
   uint8_t* px = (uint8_t*)heap_caps_calloc(length, 1, MALLOC_CAP_SPIRAM);
   if (!px) { logSD("Label: no PSRAM for the raster"); return false; }
-  const uint16_t x0 = L.x0;
+  const uint16_t x0 = L.x0 + (content_w - cw) / 2;
+  const uint16_t y0 = (label_h - ch) / 2;
   for (uint16_t y = 0; y < ch; y++) {
     const uint8_t* src = bits + size_t(y) * src_bytes;
-    uint8_t* row = px + size_t(y) * row_bytes;
+    uint8_t* row = px + size_t(y0 + y) * row_bytes;
     for (uint16_t x = 0; x < cw; x++) {
       if (src[x / 8] & (0x80 >> (x % 8))) {
         const uint16_t rx = x0 + x;

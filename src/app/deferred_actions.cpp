@@ -67,6 +67,7 @@ bool ble_card_forget_printer_pending = false;
 bool show_printer_pending        = false;
 bool printer_cycle_model_pending = false;
 bool printer_cycle_media_pending = false;
+bool printer_cycle_fit_pending = false;
 bool printer_test_pending        = false;
 bool printer_calib_pending       = false;
 bool show_printer_offset_pending = false;

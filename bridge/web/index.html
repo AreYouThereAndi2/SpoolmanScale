@@ -23,6 +23,7 @@ button.sec{background:transparent;color:var(--acc);border:1px solid var(--acc)}
 button.sm{padding:4px 9px;margin:0 0 0 6px;font-size:13px}
 button:disabled{opacity:.5;cursor:default}
 .ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut);font-size:13px}
+small{display:block;margin-top:3px;color:var(--mut);font-size:12px;line-height:1.35}
 .msg{margin-top:8px;min-height:1.2em}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 ul.list{list-style:none;margin:8px 0 0;padding:0}
@@ -52,12 +53,12 @@ code{font-size:13px}
 <div id="l_senw"><label for="l_sen">Erkennung</label><select id="l_sen"><option value="gap">Lücke</option><option value="mark">Schwarze Markierung</option></select></div>
 <div id="l_gapw"><label for="l_gap">Lücke (mm)</label><input id="l_gap" type="number" step="0.1" min="0" max="20"></div>
 <div id="l_mkw"><label for="l_mk">Markierung hoch (mm)</label><input id="l_mk" type="number" step="0.1" min="0.5" max="20"></div>
-<div id="l_mow"><label for="l_mo">Vorschub nach Markierung (mm)</label><input id="l_mo" type="number" step="0.1" min="0" max="50"></div>
-<div id="l_feedw"><label for="l_feed">Vorschub danach (mm)</label><input id="l_feed" type="number" step="0.5" min="0" max="50"></div>
-<div><label for="l_den">Druckdichte (0–15)</label><input id="l_den" type="number" min="0" max="15"></div>
-<div><label for="l_spd">Geschwindigkeit (leer = Drucker)</label><input id="l_spd" type="number" min="1" max="15"></div>
-<div><label for="l_rot">Drehung</label><select id="l_rot"></select></div>
-<div><label for="l_off">Versatz in Punkten (leer = mittig)</label><input id="l_off" type="number" min="0" max="376"></div>
+<div id="l_mow"><label for="l_mo">Vorschub nach Markierung (mm)</label><input id="l_mo" type="number" step="0.1" min="0" max="50"><small>0 = direkt an der Markierung → größer = Papier weiter heraus.</small></div>
+<div id="l_feedw"><label for="l_feed">Vorschub danach (mm)</label><input id="l_feed" type="number" step="0.5" min="0" max="50"><small>Kleiner = spart Papier → größer = weiter heraus, leichter abzureißen.</small></div>
+<div><label for="l_den">Druckdichte (0–15)</label><input id="l_den" type="number" min="0" max="15"><small>0 = heller → 15 = dunkler, normal 10. Zu dunkel verschmiert Strichcodes.</small></div>
+<div><label for="l_spd">Geschwindigkeit (1–15, leer = Vorgabe des Druckers)</label><input id="l_spd" type="number" min="1" max="15"><small>1 = langsamer, sauberer → 15 = schneller. Zoll pro Sekunde, 1 sind etwa 25 mm/s. Nicht jeder Drucker kann jede Stufe.</small></div>
+<div><label for="l_rot">Drehung</label><select id="l_rot"></select><small>Im Uhrzeigersinn, 180° steht auf dem Kopf.</small></div>
+<div><label for="l_off">Versatz in Punkten (leer = mittig)</label><input id="l_off" type="number" min="0" max="376"><small>Am Druckkopf: 0 = ganz links → größer = weiter rechts. 8 Punkte sind 1 mm.</small></div>
 </div>
 <p class="mut">Neue Rolle eingelegt? Einmal die Vorschubtaste des Druckers doppelt drücken: Er misst die Lücke selbst ein, druckt eine Selbsttestseite und hält genau an der Lücke.</p>
 <button id="l_save">Speichern</button><button id="l_test" class="sec">Testdruck</button>
@@ -74,12 +75,12 @@ code{font-size:13px}
 <div id="r_senw"><label for="r_sen">Erkennung</label><select id="r_sen"><option value="gap">Lücke</option><option value="mark">Schwarze Markierung</option></select></div>
 <div id="r_gw"><label for="r_gap">Lücke (mm)</label><input id="r_gap" type="number" step="0.1" min="0" max="20" value="3"></div>
 <div id="r_mkw"><label for="r_mk">Markierung hoch (mm)</label><input id="r_mk" type="number" step="0.1" min="0.5" max="20" value="3"></div>
-<div id="r_mow"><label for="r_mo">Vorschub nach Markierung (mm)</label><input id="r_mo" type="number" step="0.1" min="0" max="50" value="0"></div>
-<div id="r_fw"><label for="r_feed">Vorschub danach (mm)</label><input id="r_feed" type="number" step="0.5" min="0" max="50" value="5"></div>
-<div><label for="r_den">Druckdichte (0–15)</label><input id="r_den" type="number" min="0" max="15" value="10"></div>
-<div><label for="r_spd">Geschwindigkeit (leer = Drucker)</label><input id="r_spd" type="number" min="1" max="15"></div>
-<div><label for="r_rot">Drehung</label><select id="r_rot"></select></div>
-<div><label for="r_off">Versatz in Punkten (leer = mittig)</label><input id="r_off" type="number" min="0" max="376"></div>
+<div id="r_mow"><label for="r_mo">Vorschub nach Markierung (mm)</label><input id="r_mo" type="number" step="0.1" min="0" max="50" value="0"><small>0 = direkt an der Markierung → größer = Papier weiter heraus.</small></div>
+<div id="r_fw"><label for="r_feed">Vorschub danach (mm)</label><input id="r_feed" type="number" step="0.5" min="0" max="50" value="5"><small>Kleiner = spart Papier → größer = weiter heraus, leichter abzureißen.</small></div>
+<div><label for="r_den">Druckdichte (0–15)</label><input id="r_den" type="number" min="0" max="15" value="10"><small>0 = heller → 15 = dunkler, normal 10. Zu dunkel verschmiert Strichcodes.</small></div>
+<div><label for="r_spd">Geschwindigkeit (1–15, leer = Vorgabe des Druckers)</label><input id="r_spd" type="number" min="1" max="15"><small>1 = langsamer, sauberer → 15 = schneller. Zoll pro Sekunde, 1 sind etwa 25 mm/s. Nicht jeder Drucker kann jede Stufe.</small></div>
+<div><label for="r_rot">Drehung</label><select id="r_rot"></select><small>Im Uhrzeigersinn, 180° steht auf dem Kopf.</small></div>
+<div><label for="r_off">Versatz in Punkten (leer = mittig)</label><input id="r_off" type="number" min="0" max="376"><small>Am Druckkopf: 0 = ganz links → größer = weiter rechts. 8 Punkte sind 1 mm.</small></div>
 </div>
 <button id="r_save">Anlegen</button><button id="r_new" class="sec">Neu</button>
 <div class="msg" id="m_r"></div></section>

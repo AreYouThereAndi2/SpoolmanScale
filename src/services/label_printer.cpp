@@ -26,6 +26,7 @@
 // device's address: that one is 17 characters, too short for a host name, and
 // it keys the BLE printer's offset.
 #define LP_KEY_BHOST "printer_bhost"
+#define LP_KEY_FIT   "printer_fit"
 #define LP_KEY_BKEY  "printer_bkey"
 // The offset belongs to one printer, not to the scale: "px" and the device's
 // address without colons, 14 characters. A second printer starts at 0, and
@@ -159,6 +160,7 @@ static LabelPrinterConfig normalized(const LabelPrinterConfig& in) {
   c.address[sizeof(c.address) - 1] = '\0';
   c.bridge_host[sizeof(c.bridge_host) - 1] = '\0';
   c.bridge_key[sizeof(c.bridge_key) - 1] = '\0';
+  if (c.fit >= LABEL_FIT_COUNT) c.fit = LABEL_FIT_FILL;
   // The roll's layout is for one print, never part of what is kept.
   c.layout_w = c.layout_h = 0;
   c.media_id[0] = '\0';
@@ -185,6 +187,7 @@ LabelPrinterConfig labelPrinterLoadConfig() {
   c.media_length_mm = prefsGetInt(LP_KEY_H, PROFILE_M220.default_length_mm);
   snprintf(c.bridge_host, sizeof(c.bridge_host), "%s", prefsGetString(LP_KEY_BHOST, "").c_str());
   snprintf(c.bridge_key, sizeof(c.bridge_key), "%s", prefsGetString(LP_KEY_BKEY, "").c_str());
+  c.fit = prefsGetUChar(LP_KEY_FIT, LABEL_FIT_FILL);
   c.x_offset = loadOffset(offsetId(c));
   s_want_w = c.media_width_mm;
   s_want_l = c.media_length_mm;
@@ -220,6 +223,7 @@ bool labelPrinterSaveConfig(const LabelPrinterConfig& in) {
     ok = prefsPutString(LP_KEY_BHOST, c.bridge_host) && ok;
   if (strcmp(c.bridge_key, before.bridge_key) != 0)
     ok = prefsPutString(LP_KEY_BKEY, c.bridge_key) && ok;
+  if (c.fit != before.fit) ok = prefsPutUChar(LP_KEY_FIT, c.fit) && ok;
   char key[20];
   if (offsetKey(offsetId(c), key, sizeof(key))) ok = prefsPutInt(key, c.x_offset) && ok;
   if (ok) { s_config = c; s_loaded = true; }

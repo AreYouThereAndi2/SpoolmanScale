@@ -120,8 +120,8 @@ const char* const STRINGS[][2] = {
 
   // Display
   { "Display", "Display" },  // STR_DISPLAY_TITLE
-  { LV_SYMBOL_IMAGE "  Helligkeit",
-    LV_SYMBOL_IMAGE "  Brightness" },  // STR_BRIGHT_LABEL
+  { LV_SYMBOL_IMAGE "  Helligkeit: links dunkler, rechts heller",
+    LV_SYMBOL_IMAGE "  Brightness: left darker, right brighter" },  // STR_BRIGHT_LABEL
   { LV_SYMBOL_EYE_OPEN "  Dimmen nach (Min.)",
     LV_SYMBOL_EYE_OPEN "  Dim after (min.)" },  // STR_DIM_LABEL
   { LV_SYMBOL_POWER "  Tiefschlaf nach (Min.)",
@@ -1093,8 +1093,8 @@ const char* const STRINGS[][2] = {
     "Display" },  // STR_W_C_DISPLAY
   { "Helligkeitsanhebung",
     "Brightness lift" },  // STR_W_GAIN
-  { "100 ist aus. Die Hintergrundbeleuchtung ist bei 255 schon am Anschlag, das hier ist der verbleibende Hebel auf ein dunkles Panel.",
-    "100 is off. The backlight is already at its ceiling at 255, so this is the only remaining lever on a dim panel." },  // STR_W_GAIN_HINT
+  { "Links aus (100), rechts heller (300). Die Hintergrundbeleuchtung ist bei 255 schon am Anschlag, das hier ist der verbleibende Hebel auf ein dunkles Panel.",
+    "Left is off (100), right is brighter (300). The backlight is already at its ceiling at 255, so this is the only remaining lever on a dim panel." },  // STR_W_GAIN_HINT
   { "Tag beschreiben",
     "Write a tag" },  // STR_W_C_WRITETAG
   { "Spule",
@@ -2331,6 +2331,7 @@ const char* const STRINGS[][2] = {
   { "Mitte",                  "Centre" },  // STR_W_P_CAL_CENTER
   { "Rechts",                 "Right" },  // STR_W_P_CAL_RIGHT
   { "Versatz",                "Offset" },  // STR_W_P_CAL_OFFSET
+  { "− nach links, + nach rechts", "− to the left, + to the right" },  // STR_W_P_CAL_OFFSET_DIR
   { "Kalibrierseite drucken", "Print calibration page" },  // STR_W_P_CAL_PRINT
   { "Trag die erste Zahl ein, die links auf dem Etikett steht. Sitzt der Rahmen danach nicht mittig, stell mit − und + nach.",
     "Enter the first number on the left of the label. If the frame is not centred afterwards, adjust with − and +." },  // STR_W_P_CAL_HINT
@@ -2836,6 +2837,14 @@ const char* const STRINGS[][2] = {
     "The print bridge knows which roll is loaded, and the scale prints the label at its size. The roll is chosen on the bridge's page or in the scale's browser, on the Printer page. On a receipt roll the label is 30 mm long." },  // STR_PRN_ROLL_HELP
   { "Eingelegte Rolle",
     "Loaded roll" },  // STR_W_P_ROLL
+  { "Druckgröße", "Print size" },  // STR_PRN_FIT
+  { "Etikett füllen", "Fill the label" },  // STR_PRN_FIT_FILL
+  { "90 %", "90 %" },  // STR_PRN_FIT_90
+  { "80 %", "80 %" },  // STR_PRN_FIT_80
+  { "70 %", "70 %" },  // STR_PRN_FIT_70
+  { "Normal, wie auf 50 x 30 mm", "Normal, as on 50 x 30 mm" },  // STR_PRN_FIT_50X30
+  { "Füllen = größer, 70 % = kleiner. Der Druck steht in der Mitte des Etiketts. Auf kleinen Etiketten wie 50 x 30 ändert sich wenig, sonst wäre der QR-Code nicht mehr lesbar.",
+    "Fill = larger, 70 % = smaller. The print sits in the middle of the label. On small labels such as 50 x 30 little changes, the QR code would not read otherwise." },  // STR_W_P_FIT_HINT
   { "Das Etikett wird in der Größe dieser Rolle gedruckt, die Brücke dreht es passend. Die Rolle wechseln braucht einen Schlüssel mit Admin-Recht; eigene Rollen werden auf der Seite der Brücke angelegt.",
     "The label is printed at this roll's size; the bridge turns it to fit. Changing the roll needs a key with the admin scope; custom rolls are created on the bridge's page." },  // STR_W_P_ROLL_HINT
   { "Eingelegt: %s",
