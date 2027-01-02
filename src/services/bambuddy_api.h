@@ -44,11 +44,18 @@ enum BbInventoryMode : uint8_t {
 
 // Asks GET /api/v1/settings/spoolman which mode the server runs in and
 // remembers the answer, along with the Spoolman url when there is one. Call
-// once after connecting; on failure the mode stays LOCAL, which is the
-// default a fresh BamBuddy install runs in.
+// once after connecting; without an answer the mode of the last one
+// stands, and LOCAL before any, the default of a fresh BamBuddy install.
 // Returns the HTTP code. 403 means the API key lacks "Read Status".
 int  bbDetectInventoryMode(const char* base_url, const char* api_key,
        uint32_t timeout_ms = 5000);
+
+// Keeps BamBuddy's last answer across a restart (NVS "bb_last"), and brings
+// it back at boot for the same address. Until the first answer the scale
+// otherwise took the local inventory for granted, and an AMS page opened in
+// that half minute showed every bay as empty. Loop task only: it writes flash.
+void bbRememberMode(const char* base_url);
+void bbRecallMode(const char* base_url);
 
 BbInventoryMode bbInventoryMode();
 

@@ -25,6 +25,7 @@
 #include "services/app_settings.h"
 #include "services/backend.h"
 #include "services/backend_api.h"
+#include "services/bambuddy_api.h"
 #include "services/breadcrumb.h"
 #include "services/device_name.h"
 #include "services/mdns_service.h"
@@ -171,6 +172,7 @@ void appSetup() {
   // so the line lands in the log, and well before the first backend_api call
   // in wifiConnect(). Logs only whether tokens are present, never their values.
   backendLoadSettings();
+  if (backendMode() == BACKEND_BAMBUDDY) bbRecallMode(backendBaseUrl());
   // The remembered networks, read beside the stored one; after initSD() as well.
   wifiKnownBoot();
 
