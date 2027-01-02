@@ -1430,6 +1430,7 @@ enum StringID {
   STR_W_P_CAL_CENTER,
   STR_W_P_CAL_RIGHT,
   STR_W_P_CAL_OFFSET,
+  STR_W_P_CAL_OFFSET_DIR,
   STR_W_P_CAL_PRINT,
   STR_W_P_CAL_HINT,
   STR_LBL_CAL_EDGE,
@@ -1735,6 +1736,13 @@ enum StringID {
   STR_PRN_ROLL_RECEIPT,
   STR_PRN_ROLL_HELP,
   STR_W_P_ROLL,
+  STR_PRN_FIT,
+  STR_PRN_FIT_FILL,   // the order of LabelFit
+  STR_PRN_FIT_90,
+  STR_PRN_FIT_80,
+  STR_PRN_FIT_70,
+  STR_PRN_FIT_50X30,
+  STR_W_P_FIT_HINT,
   STR_W_P_ROLL_HINT,
   STR_W_P_ROLL_LOADED,        // %s: the roll's name
   STR_W_P_ROLL_SIZE,          // {w} x {h} in mm, filled by the page

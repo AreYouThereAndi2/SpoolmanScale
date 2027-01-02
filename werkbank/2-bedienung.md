@@ -176,6 +176,7 @@ Der Kopf ist 48 mm breit (384 Punkte bei 203 dpi). Bei 50-mm-Etiketten druckt er
 3. In der Weboberfläche → **Drucker**: Modell „TYPONOS PM240 (WLAN-Brücke)“, darunter die **Adresse der Druckbrücke** eintragen (`printbridge.local` oder die IP, wahlweise mit `:Port`), und den **API-Schlüssel**, falls auf der Brücke einer gesetzt ist. Speichern.
 4. **Verbindung prüfen**: Die Waage fragt `GET /api/status` der Brücke und zeigt, ob sie erreichbar ist und welcher Drucker gewählt ist.
 5. Testdruck, an der Waage oder in der Weboberfläche.
+6. Ist der Druck zu groß, zum Beispiel auf dem Dymo 99012: **Druckgröße** (ab v0.10.27) in der Weboberfläche → **Drucker** oder an der Waage auf dem Druckerbildschirm. „Etikett füllen“ = größer → „70 %“ = kleiner; „Normal“ druckt wie auf 50 x 30 mm. Der Druck steht immer in der Mitte. Gilt auch für Etiketten im Layout von filament_to_bambuddy.
 
 Der Eintrag **PM240 (druckt nicht über BLE)** bleibt in der Liste, damit Waagen, die ihn schon gewählt hatten, nicht auf einen anderen Drucker springen. Er druckt auf dem PM240 nichts; der BLE-Weg bleibt für TSPL-Drucker der Phomemo-Klasse PM241/PM245, die über BLE drucken.
 

@@ -154,6 +154,7 @@ extern bool ble_card_forget_printer_pending;
 extern bool show_printer_pending;
 extern bool printer_cycle_model_pending;
 extern bool printer_cycle_media_pending;
+extern bool printer_cycle_fit_pending;
 extern bool printer_test_pending;
 extern bool printer_calib_pending;   // the calibration page, browser or device
 extern bool show_printer_offset_pending;

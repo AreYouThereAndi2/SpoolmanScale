@@ -44,6 +44,25 @@ int main() {
   assert(!labelLayoutForRoll({false, 50, 5, 0, 0, 0}, &w, &h));
   assert(!labelLayoutForRoll({false, 0, 30, 0, 0, 0}, &w, &h));
 
+  // The print size: the whole label, a share of it in the middle, or 50 x 30.
+  LabelBox b = labelFitBox(712, 288, LABEL_FIT_FILL);
+  assert(b.w == 712 && b.h == 288 && !b.x && !b.y && b.shape.side && b.shape.tall);
+  b = labelFitBox(712, 288, LABEL_FIT_80);
+  assert(b.w == 568 && b.h == 224 && b.x == 72 && b.y == 32 && b.shape.side && !b.shape.tall && b.shape.small == 1);
+  b = labelFitBox(712, 288, LABEL_FIT_70);
+  assert(b.w == 496 && b.h == 200 && b.shape.side);
+  b = labelFitBox(712, 288, LABEL_FIT_50X30);
+  assert(b.w == 400 && b.h == 240 && b.x == 156 && !b.shape.side && !b.shape.roomy);
+  // A small label stays whole: its code has no dots to give away.
+  for (uint8_t f = 0; f < LABEL_FIT_COUNT; f++) {
+    b = labelFitBox(320, 240, f);
+    assert(b.w == 320 && b.h == 240 && !b.x && !b.y);
+    b = labelFitBox(240, 160, f);
+    assert(b.w == 240 && b.h == 160);
+  }
+  b = labelFitBox(384, 560, LABEL_FIT_80);
+  assert(b.w == 320 && b.h == 448 && b.x == 32 && b.y == 56);
+
   // 50 x 30 and the receipt label: today's layout, no extra lines.
   LabelShape s = labelShapeFor(400, 240);
   assert(!s.side && !s.tall && !s.roomy);

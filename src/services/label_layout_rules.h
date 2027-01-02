@@ -89,6 +89,7 @@ struct LabelShape {
   bool side;    // the code in a column of its own on the right, full height
   bool tall;    // the larger band, title and fact type
   bool roomy;   // fact lines beyond the four of 50 x 30, where they fit
+  uint8_t small;  // steps the maker and the title start below their largest type
 };
 
 inline LabelShape labelShapeFor(uint16_t w, uint16_t h) {
@@ -98,4 +99,61 @@ inline LabelShape labelShapeFor(uint16_t w, uint16_t h) {
   s.tall = (w >= LABEL_TALL_PX && h >= LABEL_TALL_PX) || (s.side && h >= LABEL_SIDE_TALL_PX);
   s.roomy = dots >= LABEL_ROOMY_DOTS;
   return s;
+}
+
+// ---- how much of the label the print takes ---------------------------------
+// The layout grows with the label, so a Dymo 99012 came out filled to the edge
+// with very large type. A smaller print is laid out in a smaller box in the
+// middle of the label: a picture scaled down would leave the code's modules
+// too fine to read.
+enum LabelFit : uint8_t {
+  LABEL_FIT_FILL = 0,
+  LABEL_FIT_90,
+  LABEL_FIT_80,
+  LABEL_FIT_70,
+  LABEL_FIT_50X30,    // the type and the code as on a 50 x 30 label
+  LABEL_FIT_COUNT
+};
+
+// What a box has to keep for a readable code: on a flat label, where the code
+// has the full height, and with the code under or beside the facts.
+constexpr uint16_t LABEL_FIT_SIDE_MIN_H  = 200;
+constexpr uint16_t LABEL_FIT_STACK_MIN_W = 320;
+constexpr uint16_t LABEL_FIT_STACK_MIN_H = 240;
+constexpr uint16_t LABEL_FIT_NORMAL_W    = 400;
+constexpr uint16_t LABEL_FIT_NORMAL_H    = 240;
+
+struct LabelBox {
+  uint16_t w, h, x, y;    // dots, x and y from the label's corner
+  LabelShape shape;
+};
+
+inline uint16_t labelFitSide(uint16_t full, uint16_t want, uint16_t least) {
+  if (want < least) want = least;
+  want &= ~uint16_t(7);   // whole millimetres, what filament_to_bambuddy is asked for
+  return want < full ? want : full;
+}
+
+inline LabelBox labelFitBox(uint16_t w, uint16_t h, uint8_t fit) {
+  LabelBox b{};
+  b.w = w;
+  b.h = h;
+  b.shape = labelShapeFor(w, h);
+  if (fit == LABEL_FIT_50X30) {
+    b.w = labelFitSide(w, LABEL_FIT_NORMAL_W, 0);
+    b.h = labelFitSide(h, LABEL_FIT_NORMAL_H, 0);
+    b.shape = labelShapeFor(b.w, b.h);
+  } else if (fit >= LABEL_FIT_90 && fit <= LABEL_FIT_70) {
+    const uint32_t pct = fit == LABEL_FIT_90 ? 90 : fit == LABEL_FIT_80 ? 80 : 70;
+    const bool side = b.shape.side;
+    b.w = labelFitSide(w, uint16_t(w * pct / 100), side ? 0 : LABEL_FIT_STACK_MIN_W);
+    b.h = labelFitSide(h, uint16_t(h * pct / 100), side ? LABEL_FIT_SIDE_MIN_H : LABEL_FIT_STACK_MIN_H);
+    // The arrangement stays the label's own, only the type follows the box.
+    b.shape.small = fit - LABEL_FIT_90;
+    b.shape.tall = !b.shape.small && ((b.w >= LABEL_TALL_PX && b.h >= LABEL_TALL_PX) ||
+                   (side && b.h >= LABEL_SIDE_TALL_PX));
+  }
+  b.x = (w - b.w) / 2;
+  b.y = (h - b.h) / 2;
+  return b;
 }

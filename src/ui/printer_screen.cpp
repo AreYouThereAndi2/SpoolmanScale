@@ -229,6 +229,15 @@ void buildPrinterScreen() {
       printer_cycle_media_pending = true;
     }, LV_EVENT_CLICKED, NULL); }
 
+  // How much of the label the print takes, cycled with a tap.
+  { char buf_t[40]; copyT(buf_t, sizeof(buf_t), STR_PRN_FIT);
+    char buf_s[64]; copyT(buf_s, sizeof(buf_s), STR_PRN_FIT_FILL + c.fit);
+    lv_obj_t *btn = makeListBtn(list, LV_SYMBOL_EDIT, buf_t, buf_s);
+    lv_obj_add_event_cb(btn, [](lv_event_t *e){
+      logSD("BTN: Printer -> next print size");
+      printer_cycle_fit_pending = true;
+    }, LV_EVENT_CLICKED, NULL); }
+
   // The test print: the first thing to try with a new printer.
   { char buf_t[40]; copyT(buf_t, sizeof(buf_t), STR_PRN_TEST);
     char buf_s[64]; copyT(buf_s, sizeof(buf_s), STR_PRN_TEST_SUB);
@@ -321,6 +330,13 @@ void handlePrinterDeferredActions() {
     if (!labelPrinterSaveConfig(c)) showInfoPopup(STR_PRN_TITLE, STR_ERR_SAVE, INFO_WARN);
     rebuild();
   }
+  if (printer_cycle_fit_pending) {
+    printer_cycle_fit_pending = false;
+    LabelPrinterConfig c = labelPrinterLoadConfig();
+    c.fit = (c.fit + 1) % LABEL_FIT_COUNT;
+    if (!labelPrinterSaveConfig(c)) showInfoPopup(STR_PRN_TITLE, STR_ERR_SAVE, INFO_WARN);
+    rebuild();
+  }
   if (printer_forget_pending) {
     printer_forget_pending = false;
     labelPrinterForget();
@@ -375,8 +391,16 @@ void handlePrinterDeferredActions() {
         uint8_t* bits = nullptr;
         size_t len = 0;
         uint16_t w = 0, h = 0;
-        const uint16_t want_w = c.layout_w ? c.layout_w / LABEL_DOTS_PER_MM : c.media_width_mm;
-        const uint16_t want_l = c.layout_w ? c.layout_h / LABEL_DOTS_PER_MM : c.media_length_mm;
+        uint16_t want_w = c.layout_w ? c.layout_w / LABEL_DOTS_PER_MM : c.media_width_mm;
+        uint16_t want_l = c.layout_w ? c.layout_h / LABEL_DOTS_PER_MM : c.media_length_mm;
+        // A smaller print is asked for as a smaller label and lands in the
+        // middle of the loaded one.
+        LabelLayout L;
+        if (c.fit != LABEL_FIT_FILL && labelPrinterLayout(c, &L)) {
+          const LabelBox b = labelFitBox(L.content_w, L.height, c.fit);
+          if (b.w < L.content_w) want_w = b.w / LABEL_DOTS_PER_MM;
+          if (b.h < L.height) want_l = b.h / LABEL_DOTS_PER_MM;
+        }
         if (f2bFetchLabel(sm_id, want_w, want_l, &bits, &len, &w, &h) == 200)
           drawn = labelRasterFromBits(c, bits, w, h, &raster);
         if (bits) heap_caps_free(bits);
