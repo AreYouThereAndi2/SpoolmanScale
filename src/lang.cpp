@@ -2444,6 +2444,8 @@ const char* const STRINGS[][2] = {
     "Scan: no Wi-Fi" },  // STR_SCAN_NO_WIFI
   { "Code nicht erkannt",
     "Code not recognised" },  // STR_SCAN_UNKNOWN_CODE
+  { "Scanner wird eingestellt, bitte nochmal scannen",
+    "Setting up the scanner, please scan again" },  // STR_SCAN_TUNING
   { "Barcode-Scanner",
     "Barcode scanner" },  // STR_W_C_SCANNER
   { "Scanner angeschlossen",

@@ -319,6 +319,10 @@ void scanActionTick() {
   char code[SCANNER_CODE_MAX];
   if (!scannerPoll(code, sizeof(code))) return;
 
+  if (scannerLastGarbled()) {
+    scanStatus(UI_COL_WARN, STR_SCAN_TUNING, 0);
+    return;
+  }
   const ScanCode sc = scanClassify(code);
   logSDf("Scan: \"%s\" -> kind %d", code, (int)sc.kind);
   if (!wifi_ok && sc.kind != SCAN_UNKNOWN) {

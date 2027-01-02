@@ -85,6 +85,10 @@ void scannerReopen();
 // to send no terminator. Non-blocking, call every loop pass.
 bool scannerPoll(char* out, size_t out_size);
 
+// The code just handed back was garbage and the speed of the line is being
+// searched: the next scan is read with another setting.
+bool scannerLastGarbled();
+
 // The last code read, for the status page.
 const char* scannerLastCode();
 // Bytes received from the scanner since the UART opened. Zero while it

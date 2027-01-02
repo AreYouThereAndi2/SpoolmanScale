@@ -5,6 +5,7 @@
 
 #include "hardware/pins.h"
 #include "hardware/scale.h"
+#include "hardware/scanner_line_rules.h"
 #include "hardware/sd_logger.h"
 #include "services/nfc_reset.h"
 #include "services/prefs_store.h"
@@ -33,6 +34,15 @@ static volatile bool s_reopen_pending = false;
 static char     s_buf[SCANNER_CODE_MAX];
 static size_t   s_len = 0;
 static uint32_t s_last_byte_ms = 0;
+// The setting in use. Differs from the stored one only while it is searched.
+static ScannerLine s_line = {SCANNER_DEFAULT_BAUD, false};
+static bool     s_line_proven = false;    // has read a code as text
+static uint8_t  s_garbled_runs = 0;
+static bool     s_last_garbled = false;
+// After a change of setting the rest of the same code is still coming in. It
+// must not count against the new setting, so nothing is read until a pause.
+static bool     s_skip_rest = false;
+static constexpr uint32_t SCANNER_SKIP_QUIET_MS = 150;
 static bool     s_overflow = false;
 
 // Bytes that came in on our RX since the UART was opened, replies and codes
@@ -65,7 +75,7 @@ bool scannerPinAllowed(int pin, bool is_tx) {
 
 static uint32_t sanitizeBaud(uint32_t baud) {
   switch (baud) {
-    case 9600: case 19200: case 38400: case 57600: case 115200: return baud;
+    case 4800: case 9600: case 19200: case 38400: case 57600: case 115200: return baud;
     default: return SCANNER_DEFAULT_BAUD;
   }
 }
@@ -148,6 +158,12 @@ static void applyLights() {
 
 ScannerLightResult scannerLightResult() { return s_light_result; }
 
+static void openLine() {
+  s_uart.setRxBufferSize(512);
+  s_uart.begin(s_line.baud, SERIAL_8N1, g_scanner_rx_pin, g_scanner_tx_pin, s_line.inverted);
+  s_open = true;
+}
+
 static void scannerClose() {
   if (!s_open) return;
   s_uart.end();
@@ -177,12 +193,13 @@ void scannerBegin() {
     logSD("Scanner: switched off");
     return;
   }
-  s_uart.setRxBufferSize(512);
-  s_uart.begin(g_scanner_baud, SERIAL_8N1, g_scanner_rx_pin, g_scanner_tx_pin);
-  s_open = true;
-  logSDf("Scanner: UART open, RX=GPIO%d TX=%s%d %lu baud", (int)g_scanner_rx_pin,
+  s_line = {g_scanner_baud, prefsGetBool("scan_inv", false)};
+  s_garbled_runs = 0;
+  s_skip_rest = false;
+  openLine();
+  logSDf("Scanner: UART open, RX=GPIO%d TX=%s%d %lu baud%s", (int)g_scanner_rx_pin,
          g_scanner_tx_pin < 0 ? "none/" : "GPIO", (int)g_scanner_tx_pin,
-         (unsigned long)g_scanner_baud);
+         (unsigned long)g_scanner_baud, s_line.inverted ? ", inverted" : "");
   applyLights();
 }
 
@@ -192,6 +209,8 @@ void scannerConfigure(bool enabled, int rx, int tx, uint32_t baud, uint8_t lamp,
   if (led <= SCAN_LED_OFF)   prefsPutInt("scan_led", led);
   if (scannerPinAllowed(rx, false)) prefsPutInt("scan_rx", rx);
   if (scannerPinAllowed(tx, true) && tx != rx) prefsPutInt("scan_tx", tx);
+  // Another speed picked by hand starts with the normal polarity.
+  if (sanitizeBaud(baud) != g_scanner_baud) prefsPutBool("scan_inv", false);
   prefsPutUInt("scan_baud", sanitizeBaud(baud));
   s_reopen_pending = true;
 }
@@ -215,16 +234,60 @@ static size_t trimCode(char* s) {
   return n - lead;
 }
 
+// The bytes as they came: the text form of garbage hides most of them, and
+// they are what tells the speed and the polarity afterwards.
+static void logRawBytes(const char* raw, size_t n) {
+  char hex[2 * 48 + 1] = "";
+  for (size_t i = 0; i < n && i < 48; i++) snprintf(hex + 2 * i, 3, "%02X", (uint8_t)raw[i]);
+  logSDf("Scanner: %u bytes at %lu baud%s are not text: %s", (unsigned)n,
+         (unsigned long)s_line.baud, s_line.inverted ? ", inverted" : "", hex);
+}
+
+// A code came in as `n` bytes. Garbage moves the line on to the next setting,
+// text keeps the setting it was read with.
+static void judgeLine(const char* raw, size_t n) {
+  s_last_garbled = !scannerTextClean(raw, n) && n >= SCANNER_GARBLED_MIN;
+  if (s_last_garbled) {
+    logRawBytes(raw, n);
+    // A setting that has read codes gets a second chance.
+    if (++s_garbled_runs < (s_line_proven ? 2 : 1)) return;
+    s_garbled_runs = 0;
+    s_line_proven = false;
+    s_line = scannerLineAfter(s_line);
+    scannerClose();
+    openLine();
+    s_skip_rest = true;
+    s_last_byte_ms = millis();
+    logSDf("Scanner: trying %lu baud%s, scan again", (unsigned long)s_line.baud,
+           s_line.inverted ? ", inverted" : "");
+    return;
+  }
+  if (n < SCANNER_PROOF_MIN || !scannerTextClean(raw, n)) return;
+  s_garbled_runs = 0;
+  s_line_proven = true;
+  if (s_line.baud == g_scanner_baud && s_line.inverted == prefsGetBool("scan_inv", false)) return;
+  g_scanner_baud = s_line.baud;
+  prefsPutUInt("scan_baud", s_line.baud);
+  prefsPutBool("scan_inv", s_line.inverted);
+  logSDf("Scanner: %lu baud%s reads text, kept", (unsigned long)s_line.baud,
+         s_line.inverted ? ", inverted" : "");
+  s_reopen_pending = true;   // the lights were never heard at the old setting
+}
+
+bool scannerLastGarbled() { return s_last_garbled; }
+
 static bool finishCode(char* out, size_t out_size) {
   s_buf[s_len] = '\0';
   const bool overflow = s_overflow;
+  const size_t raw_len = s_len;
   s_len = 0;
   s_overflow = false;
   if (overflow) {
     logSD("Scanner: code longer than the buffer, dropped");
     return false;
   }
-  if (trimCode(s_buf) == 0) return false;
+  judgeLine(s_buf, raw_len);
+  if (trimCode(s_buf) == 0) return s_last_garbled && snprintf(out, out_size, "?") > 0;
 
   const uint32_t now = millis();
   if (strcmp(s_buf, s_last_code) == 0 && now - s_last_code_ms < SCANNER_REPEAT_MS) {
@@ -239,6 +302,11 @@ static bool finishCode(char* out, size_t out_size) {
 
 bool scannerPoll(char* out, size_t out_size) {
   if (!s_open || !out || out_size == 0) return false;
+  if (s_skip_rest) {
+    while (s_uart.available() > 0) { s_uart.read(); noteRx(); s_last_byte_ms = millis(); }
+    if (millis() - s_last_byte_ms < SCANNER_SKIP_QUIET_MS) return false;
+    s_skip_rest = false;
+  }
   while (s_uart.available() > 0) {
     const int c = s_uart.read();
     if (c < 0) break;
