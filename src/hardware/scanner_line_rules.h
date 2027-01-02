@@ -14,10 +14,15 @@ struct ScannerLine {
   bool     inverted;
 };
 
+// What a user's GM861 sends at: no standard rate, but
+// every byte logged at seven other settings comes out of "http://.../inventory
+// ?spool=41" and a CR at this one (02.01.2027).
+constexpr uint32_t SCANNER_BAUD_ODD = 6575;
+
 // In the order they are tried, the likely ones first. Inverted is what a
 // scanner behind an RS-232 driver or an inverting level shifter sends.
 constexpr ScannerLine SCANNER_LINES[] = {
-  {9600, false}, {9600, true}, {19200, false}, {4800, false}, {115200, false},
+  {9600, false}, {SCANNER_BAUD_ODD, false}, {9600, true}, {19200, false}, {4800, false}, {115200, false},
   {38400, false}, {57600, false}, {19200, true}, {4800, true}, {115200, true},
   {38400, true}, {57600, true},
 };

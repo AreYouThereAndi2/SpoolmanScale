@@ -14,6 +14,7 @@
 
 #include "app/app_state.h"
 #include "hardware/barcode_scanner.h"
+#include "hardware/scanner_line_rules.h"
 #include "hardware/display.h"
 #include "hardware/pins.h"
 #include "hardware/sd_logger.h"
@@ -301,7 +302,7 @@ static String body() {
       }
       h += F("</select></div>");
     }
-    static const uint32_t kBauds[] = {4800, 9600, 19200, 38400, 57600, 115200};
+    static const uint32_t kBauds[] = {4800, SCANNER_BAUD_ODD, 9600, 19200, 38400, 57600, 115200};
     h += F("<div class='field'><label>");
     h += T(STR_W_SCANNER_BAUD);
     h += F("</label><select id='sc-bd'>");

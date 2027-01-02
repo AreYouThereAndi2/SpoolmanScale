@@ -26,6 +26,8 @@ int main() {
   for (int s : seen) assert(s == 1);
   assert(l.baud == 9600 && !l.inverted);
   assert(scannerLineAfter({1234, false}).baud == 9600);
+  // The odd one comes right after the factory setting.
+  assert(scannerLineAfter({9600, false}).baud == SCANNER_BAUD_ODD);
   return 0;
 }
 """
