@@ -75,7 +75,7 @@ bool scannerPinAllowed(int pin, bool is_tx) {
 
 static uint32_t sanitizeBaud(uint32_t baud) {
   switch (baud) {
-    case 4800: case 9600: case 19200: case 38400: case 57600: case 115200: return baud;
+    case 4800: case SCANNER_BAUD_ODD: case 9600: case 19200: case 38400: case 57600: case 115200: return baud;
     default: return SCANNER_DEFAULT_BAUD;
   }
 }
